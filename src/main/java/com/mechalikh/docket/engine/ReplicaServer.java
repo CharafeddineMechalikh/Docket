@@ -380,6 +380,10 @@ public class ReplicaServer extends SimEntity {
 			return false;
 		}
 		int chunk = Math.min(spec.prefillChunkTokens(target - already), target - already);
+		// A resumed prefill that starts with an empty cache repeats the whole target, including
+		// tokens already emitted to the client. The first prefill has no accumulated prefill time.
+		if (already == 0 && request.getPrefillSeconds() > 0)
+			request.addRecomputedTokens(target);
 		if (!pool.reserve(request.getRequestId(), already + chunk)) {
 			cacheRefusals++;
 			suspendPrefill(request);

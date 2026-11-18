@@ -55,7 +55,9 @@ investigation. This file is a working ledger, not a claim of completion.
   the pool reservation and `cachedTokens`, so a resumed prompt is recomputed in full; no cache contents
   survive without blocks. The misleading Javadoc in `suspendPrefill` was corrected. No implementation
   change was needed; a regression test for this path remains item 6.7.
-- [OPEN] 5.8 TTFT/TPOT timeline under preemption; client-visible token semantics.
+- [DONE-CODE] 5.8 Emitted tokens stay committed; resume rebuilds KV state without re-emitting.
+  Added `recomputed_tokens` to the request, recorder and artifacts; paper lifecycle states the
+  TTFT/TPOT convention explicitly. A timeline figure remains item 3.6/example 12.6.
 - [OPEN] 5.9 Algorithm 2: ordering bias, partial reservation, context-limit completion.
 
 ### 6. KV-cache, scheduling, preemption
@@ -89,7 +91,7 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] 8.3 Policy examples moved to supplement; compact capability table.
 - [OPEN] 8.4 Table 7 add SD/CI, offered/completed, token ratio, configuration.
 - [OPEN] 8.5 Repeatability vs independence vs cross-machine reproducibility.
-- [DONE-CODE] 8.6 Test-count discrepancy: verified 272 total, 170 unit, 26 integration, 2 invariant,
+- [DONE-CODE] 8.6 Test-count discrepancy: verified 273 total, 170 unit, 27 integration, 2 invariant,
   3 regression, 16 CLI, 55 examples (GQA and truncation tests added); all docs corrected.
 - [OPEN] 8.7 Simulation throughput per wall-clock second.
 
@@ -119,7 +121,8 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] 12.1 Table 16 queue length, cache occupancy, confidence intervals.
 - [OPEN] 12.2 Section 6.9 scheduling/chunking interaction experiment or narrow conclusion.
 - [OPEN] 12.3 Table 18 fragmentation metrics.
-- [OPEN] 12.4 Table 19 more seeds, per-seed results, recomputed work, stall duration, completion-conditioned latency caveat.
+- [OPEN] 12.4 Table 19 more seeds, per-seed results, stall duration, completion-conditioned latency caveat.
+  Recomputed work is now available per request through `recomputed_tokens`.
 - [OPEN] 12.5 Figure 15 redesign into outcomes vs diagnostic counters.
 - [OPEN] 12.6 Table 20 second worked request with preemption.
 - [OPEN] 12.7 Section 6.13 restructure evidence categories.

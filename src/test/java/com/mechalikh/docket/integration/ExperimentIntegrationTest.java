@@ -135,6 +135,22 @@ class ExperimentIntegrationTest {
 				"a suspended prefill that keeps its blocks must not leave the replica with nothing runnable");
 	}
 
+	@Test
+	void recomputedTokensAreRecordedForRequestsThatLostTheirCache() {
+		Scenario scenario = ScenarioTestSupport.load(ScenarioTestSupport.LOADED,
+				"experiment.repetitions=1", "experiment.seed=1");
+		RunResult run = new Experiment(scenario).runRepetition(1);
+		int preempted = 0;
+		int recomputed = 0;
+		for (com.mechalikh.docket.domain.InferenceRequest request : run.getRequests()) {
+			if (request.getPreemptionCount() > 0)
+				preempted++;
+			recomputed += request.getRecomputedTokens();
+		}
+		assertTrue(preempted > 0, "the loaded scenario must exercise preemption");
+		assertTrue(recomputed > 0, "a preempted request must record the tokens its resume recomputes");
+	}
+
 	private double utilisationAt(int ratePerMinute) {
 		Scenario scenario = ScenarioTestSupport.load(ScenarioTestSupport.LIGHT,
 				"workload.ratePerMinute=" + ratePerMinute, "experiment.repetitions=1");

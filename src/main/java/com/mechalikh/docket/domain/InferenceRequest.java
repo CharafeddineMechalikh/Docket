@@ -136,6 +136,8 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	protected double energyJoule;
 	/** Number of times the request lost its cached state and had to be queued again. */
 	protected int preemptionCount;
+	/** Prompt-plus-generated tokens recomputed after the cache was lost. */
+	protected int recomputedTokens;
 
 	/**
 	 * Creates a request for the given model and prompt length.
@@ -1091,5 +1093,30 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	 */
 	public void incrementPreemptions() {
 		preemptionCount++;
+	}
+
+	/**
+	 * Number of prompt-plus-generated tokens whose cache had to be recomputed after an eviction.
+	 * <p>
+	 * The counter is zero for a request that never lost its cache. It grows by the full prefill
+	 * target each time a resumed request starts from an empty cache, including tokens that had
+	 * already been emitted to the client, because the serving engine rebuilds their key-value
+	 * state before it can continue decoding.
+	 *
+	 * @return recomputed tokens, {@code 0} when the request was never recomputed
+	 */
+	public int getRecomputedTokens() {
+		return recomputedTokens;
+	}
+
+	/**
+	 * Records the work a resumed prefill has to repeat.
+	 *
+	 * @param tokens tokens whose cache is rebuilt, at least zero
+	 */
+	public void addRecomputedTokens(int tokens) {
+		if (tokens < 0)
+			throw new IllegalArgumentException("Recomputed tokens cannot be negative, found " + tokens);
+		recomputedTokens += tokens;
 	}
 }

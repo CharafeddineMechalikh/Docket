@@ -58,7 +58,7 @@ public class RequestRecorder {
 			"arrival_time_s", "admitted_time_s", "queue_entry_time_s", "prefill_start_time_s", "first_token_time_s",
 			"last_token_time_s", "terminal_time_s", "delivery_time_s", "final_state", "outcome_reason", "input_tokens",
 			"output_tokens_requested", "output_tokens_generated", "predicted_output_tokens", "cached_tokens",
-			"allocated_blocks", "ttft_s", "tpot_s", "mean_itl_s", "max_itl_s", "e2e_s", "queueing_s", "prefill_s",
+			"recomputed_tokens", "allocated_blocks", "ttft_s", "tpot_s", "mean_itl_s", "max_itl_s", "e2e_s", "queueing_s", "prefill_s",
 			"decode_s", "uplink_s", "downlink_s", "energy_j", "energy_wh", "preemptions", "ttft_target_s",
 			"e2e_target_s", "tpot_target_s", "cancellation_time_s", "ttft_met", "e2e_met", "tpot_met", "all_slo_met",
 			"decode_iterations_expected", "fidelity_level", "output_token_budget"));
@@ -196,6 +196,7 @@ public class RequestRecorder {
 		values.add(Integer.toString(request.getGeneratedTokens()));
 		values.add(Integer.toString(request.getPredictedOutputTokens()));
 		values.add(Integer.toString(request.getCachedTokens()));
+		values.add(Integer.toString(request.getRecomputedTokens()));
 		values.add(Integer.toString(request.getAllocatedBlocks()));
 		values.add(seconds(request.ttftSeconds()));
 		values.add(seconds(request.tpotSeconds()));

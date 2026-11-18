@@ -44,7 +44,7 @@ caption for the first three and the fidelity policy).
 
 | Quantity | Old | New | Source |
 |---|---:|---:|---|
-| Tests | 242 (abstract, contributions, code availability, test suite), 220 (reproduction) | **272** | `mvn test`: `Tests run: 272, Failures: 0, Errors: 0` |
+| Tests | 242 (abstract, contributions, code availability, test suite), 220 (reproduction) | **273** | `mvn test`: `Tests run: 273, Failures: 0, Errors: 0` |
 | Unit tests | 147 | **168** | same run |
 | Integration tests | 19 | **26** | same run |
 | Worked examples | 12 / 13 | **14** | `examples/` directory |
@@ -84,7 +84,7 @@ caption for the first three and the fidelity policy).
 
 - `SloChecks.allMet` now ignores objectives that a request did not state; it returns `null` only when
   none of the three was stated. A regression test in `MetricsTest` covers a single-objective request
-  that meets or misses its target and a token-pace-only request. Suite: 272 tests, all passing.
+  that meets or misses its target and a token-pace-only request. Suite: 273 tests, all passing.
 - The paper states the rule where goodput is defined and where Example 14 is introduced: an objective
   at zero is not applicable, and a request contributes when the stated targets hold. The comparison
   table narrative carries no flag semantics.
@@ -94,7 +94,7 @@ caption for the first three and the fidelity policy).
 - `aggregate.py`, `FINDINGS.md` and the Example 14 README describe the same rule.
 - Conclusion: the future-work paragraph now names the missing context-dependent compute curve and
   power telemetry; the calibration paragraph states that the CPU and T4 coefficients belong to their
-  named scenarios and must not be mixed. Test counts are 272 throughout.
+  named scenarios and must not be mixed. Test counts are 273 throughout.
 
 ## Review round 1 – model correctness
 
@@ -106,7 +106,7 @@ caption for the first three and the fidelity policy).
 - Energy equations now use `H_eff = max(H, t_last)`; utilisation still uses the arrival horizon.
 - Context-limit termination now ends in a new `TRUNCATED` state rather than `COMPLETED`, with a test;
   downlink is charged for partial answers. Paper lifecycle text names the five terminal states.
-- Test counts are 272 total, 170 unit, 26 integration, 2 invariant, 3 regression, 16 CLI, 55 examples.
+- Test counts are 273 total, 170 unit, 26 integration, 2 invariant, 3 regression, 16 CLI, 55 examples.
 
 ## Not changed
 

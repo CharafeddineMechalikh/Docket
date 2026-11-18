@@ -891,7 +891,7 @@ Every run writes under `<experiment.outputDir>/<experiment.name>/`:
 summary.csv           one row per repetition: aggregates and per-metric summaries
 slo.csv               attainment per service class and objective, one row per combination
 config.txt            the resolved scenario, the provenance of the weakest input, and caveats
-rep01/requests.csv    one row per request, 53 columns
+rep01/requests.csv    one row per request, 54 columns
 rep01/requests.jsonl  the same rows as JSON lines
 rep01/samples.csv     periodic resource samples, one row per replica and instant
 rep02/...
@@ -915,7 +915,7 @@ histogram (`outcomes`, as `reason:count` pairs).
 
 ### `requests.csv`
 
-One row per terminal request, 53 columns:
+One row per terminal request, 54 columns:
 
 | Group | Columns |
 |---|---|
@@ -923,11 +923,11 @@ One row per terminal request, 53 columns:
 | Identity | `request_id`, `model_id`, `replica_id`, `tenant_id`, `service_class`, `priority`, `session_id` |
 | Timeline | `arrival_time_s`, `admitted_time_s`, `queue_entry_time_s`, `prefill_start_time_s`, `first_token_time_s`, `last_token_time_s`, `terminal_time_s`, `delivery_time_s` |
 | Outcome | `final_state`, `outcome_reason` |
-| Work | `input_tokens`, `output_tokens_requested`, `output_tokens_generated`, `predicted_output_tokens`, `cached_tokens`, `allocated_blocks` |
+| Work | `input_tokens`, `output_tokens_requested`, `output_tokens_generated`, `predicted_output_tokens`, `cached_tokens`, `recomputed_tokens`, `allocated_blocks` |
 | Latency | `ttft_s`, `tpot_s`, `mean_itl_s`, `max_itl_s`, `e2e_s`, `queueing_s`, `prefill_s`, `decode_s` |
 | Access link | `uplink_s`, `downlink_s` |
 | Energy | `energy_j`, `energy_wh` |
-| Preemption | `preemptions` |
+| Preemption | `preemptions`, `recomputed_tokens` |
 | Targets | `ttft_target_s`, `e2e_target_s`, `tpot_target_s`, `cancellation_time_s` |
 | SLO flags | `ttft_met`, `e2e_met`, `tpot_met`, `all_slo_met` |
 | Accounting | `decode_iterations_expected` |
@@ -1091,13 +1091,13 @@ The suite runs on JUnit 5 against the real engine, with no stubs and no simulate
 | Layer | Tests | What it establishes |
 |---|---|---|
 | Unit | 170 | Request lifecycle and latency math, the roofline model against hand-computed anchors, paged-cache rounding and refusals, the energy integral, percentile and SLO helpers, the quality curves and their validation, the strict settings reader, the two device-fleet forms and their error paths, the bearer arithmetic and its queue, and the prefill/decode hand-off onto a disaggregated pool with its instant and queued fabric forms |
-| Integration | 26 | The same seed reproduces a run, a different repetition salt changes it, utilisation rises with offered load, a trace whose suspended prefills fill the cache still completes every request, an access link delivers each prompt exactly when its queue releases it, a disaggregated deployment prefills on one pool, transfers the cache and decodes on the other, and granted fidelity and delivered tokens are accounted as distinct goodput views |
+| Integration | 27 | The same seed reproduces a run, a different repetition salt changes it, utilisation rises with offered load, a trace whose suspended prefills fill the cache still completes every request, an access link delivers each prompt exactly when its queue releases it, a disaggregated deployment prefills on one pool, transfers the cache and decodes on the other, and granted fidelity and delivered tokens are accounted as distinct goodput views |
 | Invariant | 2 | Nineteen assertions re-derive the accounting from the exposed counters of a finished run |
 | Regression | 3 | The two scenarios are pinned to freshly measured goldens |
 | Command line | 16 | Exit codes, `-D` overrides, artifact layout, the unused-key warning, JSON quoting |
 | Examples | 55 | The class-loading hook and its three error paths, each example policy against a hand-built load snapshot including the tier order and budget guard of the edge-placement example, the prompt-size crossover of the offloading example and the pack-onto-the-fullest rule and its batch cap of the consolidation example, every example scenario loading and running, and the disaggregation example's sibling scenarios splitting their deployment flag |
 
-Total: 272 tests. A full run takes about twenty seconds on the development machine.
+Total: 273 tests. A full run takes about twenty seconds on the development machine.
 
 The invariant layer is the important one for published results. The result object verifies itself
 when it is built: every arrived request is terminal exactly once, completed requests do not
@@ -1196,7 +1196,7 @@ effort. Items marked `1.1` shipped after the 1.0.1 release and are part of the c
       (0.8175 on the Qwen objectives run) instead of not applicable.
 - [x] Fourteen worked examples, each with its own tests and measured result.
 - [x] A strict properties loader, a CLI with exit codes, and CSV, JSONL and console artifacts.
-- [x] Reproducible repetitions and 272 tests, including an accounting invariant per run.
+- [x] Reproducible repetitions and 273 tests, including an accounting invariant per run.
 - [x] `1.1` A fleet of unlike device profiles, one replica per machine, each with its own serving
       limits, so a phone and a datacenter card can answer the same model.
 - [x] `1.1` One access link per bearer, a first-in first-out store-and-forward queue in each
