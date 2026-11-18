@@ -1,0 +1,13 @@
+experiment,repetition,service_class,objective,offered,completed,applicable,met,attainment
+loaded-7b-memory-pressure,1,interactive,ttft,59,27,59,40,0.6779661016949152
+loaded-7b-memory-pressure,1,interactive,e2e,59,27,59,27,0.4576271186440678
+loaded-7b-memory-pressure,1,interactive,tpot,59,27,40,39,0.975
+loaded-7b-memory-pressure,1,interactive,all,59,27,59,26,0.4406779661016949
+loaded-7b-memory-pressure,2,interactive,ttft,75,31,75,49,0.6533333333333333
+loaded-7b-memory-pressure,2,interactive,e2e,75,31,75,31,0.41333333333333333
+loaded-7b-memory-pressure,2,interactive,tpot,75,31,49,49,1.0
+loaded-7b-memory-pressure,2,interactive,all,75,31,75,31,0.41333333333333333
+loaded-7b-memory-pressure,3,interactive,ttft,71,26,71,44,0.6197183098591549
+loaded-7b-memory-pressure,3,interactive,e2e,71,26,71,26,0.36619718309859156
+loaded-7b-memory-pressure,3,interactive,tpot,71,26,44,44,1.0
+loaded-7b-memory-pressure,3,interactive,all,71,26,71,26,0.36619718309859156

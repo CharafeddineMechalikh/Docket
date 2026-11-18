@@ -1,0 +1,4 @@
+arm,peak_cache,cache_refusals,preemptions,completed
+block_8,1.000000,153,2,34
+block_16,1.000000,224,1,35
+block_32,1.000000,101,0,34

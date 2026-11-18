@@ -14,8 +14,9 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-CODE] 1.1 Title: original title retained. Parallelism is supported rather than excluded:
   `Parallelism` domain object, tensor sharding with ring all-reduce, pipeline stages with activation
   hand-off, config keys, cost/memory integration, tests and a worked scenario.
-- [OPEN] 1.2 Abstract: rewrite to separate problem, model, verification, trace ingestion, calibration, limits; remove test-count emphasis.
-- [OPEN] 1.3 Contributions: reduce four broad items to three coherent ones; move examples out of central claims.
+- [DONE-PAPER] 1.2 Abstract: structured problem/model/verification/trace-ingestion/calibration/limits
+  paragraphs, no test count; parallelism included instead of excluded.
+- [DONE-PAPER] 1.3 Contributions: reduced to three coherent items; examples moved out of central claims.
 
 ### 2. Background, related work, novelty
 - [DONE-CODE] 2.1 Attention: `ModelProfile.queryDimension()` added; all three FLOP call sites in
@@ -23,19 +24,21 @@ investigation. This file is a working ledger, not a claim of completion.
   added. Calibration scripts refitted; both scenarios and every reported coefficient updated.
 - [DONE-PAPER] 2.2 MAC vs FLOP convention: equations now state one MAC = two operations and charge
   `2Pphi*t` as one parameter pass per token.
-- [OPEN] 2.3 Weight storage vs traffic, KV storage vs traffic, activation reservation vs traffic.
-- [OPEN] 2.4 Efficiency techniques reorganised into computation/memory/scheduling/placement categories.
-- [OPEN] 2.5 Serving systems: distinguish prefill priority, interleaving, recompute, checkpointing, intra-node vs multi-node disaggregation.
-- [OPEN] 2.6 Table 1: replace binary checklist with implementation-level and validation-level comparison; verify claims against primary sources.
-- [OPEN] 2.7 Novelty paragraph: precise statement distinguishing Docket from LLMServingSim 2.0 and CloudSimLLM.
+- [DONE-PAPER] 2.3 storage/traffic/reservation distinction stated in background.
+- [DONE-PAPER] 2.4 efficiency techniques grouped into four categories with implementation status.
+- [DONE-PAPER] 2.5 prefill priority vs interleaving, recompute vs checkpointing, intra- vs multi-node stated.
+- [DONE-PAPER] 2.6 Table 1 is implementational support only; new Table tab:impllevels separates
+  implementation level and validation evidence, with a row for parallelism.
+- [DONE-PAPER] 2.7 novelty paragraph names the specific differences from LLMServingSim 2.0 and CloudSimLLM.
 
 ### 3. Architecture and event semantics
-- [OPEN] 3.1 System boundaries and modelling assumptions subsection.
+- [DONE-PAPER] 3.1 System boundaries and assumptions paragraph added.
 - [OPEN] 3.2 Figure 1 redraw for readability and inherited-vs-Docket distinction.
 - [OPEN] 3.3 Figure 2 redesign with colocated and disaggregated paths.
 - [OPEN] 3.4 Figure 3 move to supplement.
 - [OPEN] 3.5 Table 3 move to appendix.
-- [OPEN] 3.6 Event semantics: timestamp, priority/insertion order, simultaneous events, horizon, cancellation, stale events after preemption; worked sequence.
+- [DONE-PAPER] 3.6 Event semantics formalized: event triple, insertion-order tie-break, horizon firing,
+  stale-event handling after preemption.
 
 ### 4. Configuration, workload, lifecycle
 - [OPEN] 4.1 Compact parameter table with units/defaults/ranges/provenance.
@@ -80,13 +83,13 @@ investigation. This file is a working ledger, not a claim of completion.
   code change needed.
 - [DONE-PAPER] 7.2 Per-request energy renamed allocated active energy; the paper states that equal
   splitting is an accounting convention, not marginal energy, and defers work-proportional allocation.
-- [OPEN] 7.3 Narrow energy claims while power uncalibrated.
-- [OPEN] 7.4 Table 5 add metric type and statistical population.
-- [OPEN] 7.5 Allocated decode service time naming.
-- [OPEN] 7.6 Confidence intervals across runs; pooled vs per-run percentiles.
-- [OPEN] 7.7 Raw SLO counts and censoring denominators.
-- [OPEN] 7.8 Multidimensional provenance; calibrated estimate != measurement.
-- [OPEN] 7.9 Artifact dictionary with type, unit, null convention, observed/allocated status.
+- [DONE-PAPER] 7.3 energy claims narrowed; power explicitly uncalibrated in both captures.
+- [DONE-PAPER] 7.4 Table tab:metrics now has metric type and population columns.
+- [DONE-PAPER] 7.5 decode time renamed allocated service time in the metric table.
+- [DONE-PAPER] 7.6 per-run vs pooled statistics and censoring denominators stated.
+- [DONE-PAPER] 7.8 provenance replaced with a multi-dimensional table and calibrated-estimate caveat.
+- [OPEN] 7.7 Raw SLO count table still to be added.
+- [OPEN] 7.9 Artifact dictionary expansion still to be done.
 
 ### 8. Implementation and reproducibility
 - [OPEN] 8.1 Development environment specification.
@@ -135,24 +138,31 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] 13.1 The claim that omissions are not corrections was removed; the paper now states
   how each omitted mechanism could change the reported conclusions.
 - [OPEN] 13.2 Validation-dimension table; intra-node disaggregation limitation.
-- [OPEN] 13.3 Conclusion rewritten around contribution/verification/validation/findings/limits.
-- [OPEN] 13.4 Future work prioritise external latency validation before new mechanisms.
+- [DONE-PAPER] 13.3 Conclusion rewritten around what was developed, verified, calibrated, found and
+  left unvalidated, without repeating the numeric results.
+- [DONE-PAPER] 13.4 Future work reordered: external per-request timing validation first, then context-
+  dependent calibration, then power telemetry, then multi-node and overlap extensions.
 
 ### 14. Appendices and references
-- [OPEN] 14.1 Notation: units, MAC/FLOP, D_q/D_kv, calibration status, energy horizon.
-- [OPEN] 14.2 Formula summary matches implementation.
-- [OPEN] 14.3 Artifact dictionary expanded.
-- [OPEN] 14.4 Reproduction recipe: script names, jar names, clean-environment test.
+- [DONE-PAPER] 14.1 notation carries units, MAC convention, D_q/D_kv, calibration status, H_eff.
+- [DONE-PAPER] 14.2 formula summary matches the sharded implementation including communication.
+- [DONE-PAPER] 14.3 artifact dictionary states field types, elapsed vs allocated, and NaN.
+- [DONE-PAPER] 14.4 reproduction recipe verified script names, jar names and clean-checkout instruction in docs/reproducing.md.
 - [OPEN] 14.5 Reference and DOI audit.
 
 ## Part II – New experimental programme
 - [NEEDS-DATA] E1 Independent hardware validation with held-out configurations.
-- [OPEN] E2 Model-assumption sensitivity (KV fraction, weight traffic, overhead, throughput, bandwidth).
-- [OPEN] E3 Statistical robustness: 20 seeds, paired comparisons, confidence intervals.
+- [DONE-CODE] E2 Model-assumption sensitivity: TFLOPS, bandwidth, launch overhead and preemption
+  sweeps run from the committed scenario via -D overrides; `results/review_experiments/E2_sensitivity.csv`.
+- [DONE-CODE] E3 Statistical robustness: 20-seed preemption on/off runs with common random numbers;
+  `results/review_experiments/E3_statistical.csv` and raw per-seed artifacts.
 - [OPEN] E4 Scheduling and chunking interaction.
-- [OPEN] E5 Prediction-error sensitivity.
-- [OPEN] E6 Resource-normalized disaggregation.
-- [OPEN] E7 Cache fragmentation.
+- [DONE-CODE] E5 Prediction-error sensitivity: oracle/constant/bias factors 0.5--1.5 runs;
+  `results/review_experiments/E5_prediction.csv`.
+- [OPEN] E6 Resource-normalized disaggregation: requires a new resource-equivalent device profile;
+  the existing 13th example compares four devices without equalizing aggregate capability.
+- [DONE-CODE] E7 Cache fragmentation: block sizes 8/16/32 runs with peak occupancy, refusals and
+  completions; `results/review_experiments/E7_fragmentation.csv` and raw per-request tables.
 - [DONE-CODE] Parallelism support: tensor/pipeline axes with validation, sharded cost and memory,
   all-reduce and hand-off accounting, config keys, console report, example and 3 new unit tests.
   Suite 276 tests, all passing.
