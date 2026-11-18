@@ -56,7 +56,7 @@ prefill   256 tokens :   86.23 tok/s,   2.9688 s
 prefill   512 tokens :   88.05 tok/s,   5.8146 s
 prefill  1024 tokens :   83.28 tok/s,  12.2956 s
 decode depth    0      :   10.21 tok/s
-achieved FLOPS            : 8.4401e+10  (0.0844 TFLOPS)
+achieved FLOPS            : 8.6811e+10  (0.0868 TFLOPS)
 effective bandwidth       : 1.009595e+10  (10.096 GB/s)
 ```
 
@@ -78,9 +78,9 @@ thirty seconds apart, so every request is alone on the device and nothing queues
 
 | Point | Measured | Simulated | Difference |
 |---|---|---|---|
-| Prefill 256 tokens | 2.9688 s | 3.0018 s | +1.1% |
-| Prefill 512 tokens | 5.8146 s | 6.0131 s | +3.4% |
-| Prefill 1024 tokens | 12.2956 s | 12.0644 s | -1.9% |
+| Prefill 256 tokens | 2.9688 s | 2.9467 s | -0.7% |
+| Prefill 512 tokens | 5.8146 s | 5.9584 s | +2.5% |
+| Prefill 1024 tokens | 12.2956 s | 12.1765 s | -1.0% |
 | Batch-1 decode, context 63 | 0.09795 s | 0.09794 s | 0.0% |
 | Batch-1 decode, context 512 | 0.1126 s | 0.09849 s | -12.5% |
 
@@ -96,7 +96,7 @@ The console of the committed run:
 cost model           : roofline-calibrated, measured, calibrated on llama.cpp b12014, ...
 overall provenance   : measured
 rep      offered completed  success  ttft p50  ttft p99   e2e p99   tpot p99  goodput  tokens/s energy J
-1              3         3   1.0000    6.0131    6.0131   12.2204   0.09853     0.0000      2.1      0.00
+1              3         3   1.0000    5.9584    5.9584   12.1657   0.09853     0.0000      2.1      0.00
 ```
 
 `overall provenance : measured` is the point of the example. The same profiles priced by
@@ -138,8 +138,8 @@ the residuals below are systematic rather than warm-up noise. The raw capture is
 |---|---|
 | Prefill 256 / 512 / 1024 tokens | 7,128 / 9,892 / 7,134 tokens/s |
 | Decode batch 1, depth 0 / 512 / 2048 | 33.76 / 32.98 / 30.32 tokens/s |
-| Achieved throughput | 7.6947 TFLOPS |
-| Effective bandwidth | 33.388 GB/s (about one tenth of the T4's ~320 GB/s HBM) |
+| Achieved throughput | 7.9147 TFLOPS |
+| Effective bandwidth | 33.384 GB/s (about one tenth of the T4's ~320 GB/s HBM) |
 
 `scenarios/t4-gpu-qwen05b.properties` declares those coefficients, `cost.model=roofline-calibrated`
 and the benchmark in `cost.calibration.source`; its console prints `overall provenance : measured`.
@@ -147,17 +147,17 @@ The committed run offers three 512-token prompts with 64-token answers, thirty s
 
 | Point | Measured | Simulated | Difference |
 |---|---:|---:|---:|
-| Prefill 256 tokens | 0.0359 s | 0.0329 s | −8.3% |
-| Prefill 512 tokens | 0.0518 s | 0.0660 s | **+27.4%** |
-| Prefill 1024 tokens | 0.1435 s | 0.1323 s | −7.8% |
-| Batch-1 decode, depth 0 | 0.0296 s | 0.0296 s | +0.0% |
-| Batch-1 decode, depth 512 | 0.0303 s | 0.0298 s | −1.7% |
-| Batch-1 decode, depth 2048 | 0.0330 s | 0.0304 s | −7.9% |
+| Prefill 256 tokens | 0.0359 s | 0.0323 s | −10.0% |
+| Prefill 512 tokens | 0.0518 s | 0.0653 s | **+26.1%** |
+| Prefill 1024 tokens | 0.1435 s | 0.1335 s | −6.9% |
+| Batch-1 decode, depth 0 | 0.0296 s | 0.0296 s | +0.1% |
+| Batch-1 decode, depth 512 | 0.0303 s | 0.0298 s | −1.6% |
+| Batch-1 decode, depth 2048 | 0.0330 s | 0.0304 s | −8.0% |
 
 The decode side reproduces within two percent inside the fitted range and degrades by eight percent
-outside it, as the CPU fit does. Prefill does not: at 512 tokens the backend reaches about 9.8
-TFLOPS while 256 and 1024 tokens reach about 7.1, a kernel regime the single roofline coefficient
-cannot express. The capture reports that 27% residual instead of fitting it away, and the scenario
+outside it, as the CPU fit does. Prefill does not: at 512 tokens the backend reaches about 10.0
+TFLOPS while 256 and 1024 tokens reach 7.1 and 7.4, a kernel regime the single roofline coefficient
+cannot express. The capture reports that 26% residual instead of fitting it away, and the scenario
 keeps the 512-token point as the dressed workload so the artifact carries the caveat.
 
 ## Limits

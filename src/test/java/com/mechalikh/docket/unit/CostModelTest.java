@@ -65,6 +65,24 @@ class CostModelTest {
 	}
 
 	@Test
+	void groupedQueryAttentionUsesQueryWidthForFlopsAndKvWidthForBytes() {
+		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
+		// Four query heads of two scalars, one key-value head: query width 8, cache width 2.
+		ModelProfile gqa = new ModelProfile().setId("gqa").setParameterCount(1000).setLayers(1)
+				.setHiddenDimension(8).setAttentionHeads(4).setKvHeads(1).setHeadDimension(2)
+				.setMaxContextTokens(1024).setPrecision("fp16").setBytesPerParameter(2).setKvBytesPerScalar(2);
+		assertEquals(8, gqa.queryDimension());
+		assertEquals(2, gqa.kvDimension());
+		// projections 2*1000*2 = 4000; attention 4*1*8*(2*3/2) = 96.
+		assertEquals(4096.0, cost.prefillFlops(gqa, 2, 0), 1e-9);
+		DecodeBatch batch = DecodeBatch.uniform(2, 4);
+		// projections 4000; attention 4*1*8*8 = 256.
+		assertEquals(4256.0, cost.decodeFlops(gqa, batch), 1e-9);
+		// weights 2000; KV bytes per token 2*1*1*2*2 = 8, so read 8*8 = 64 and write 8*2 = 16.
+		assertEquals(2080.0, cost.decodeBytes(gqa, batch), 1e-9);
+	}
+
+	@Test
 	void decodeArithmeticMatchesTheHandCount() {
 		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
 		ModelProfile model = tiny();

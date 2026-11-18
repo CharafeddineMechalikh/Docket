@@ -395,7 +395,13 @@ public class ReplicaServer extends SimEntity {
 	}
 
 	/**
-	 * Returns a partially prefilled request to the queue, keeping the chunks already cached.
+	 * Returns a partially prefilled request to the queue with its cache reservation intact.
+	 * <p>
+	 * The chunks stay reserved while the request is queued, so a prompt that can resume before the
+	 * pool fills is not recomputed. If the pool fills and {@link #releaseWaitingCaches()} runs, the
+	 * reservation and the cached-token count are both cleared and the next prefill recomputes the
+	 * whole prompt, including tokens generated before the suspension. No cache contents are ever
+	 * kept without their blocks.
 	 *
 	 * @param request the request that cannot continue its prefill now
 	 */

@@ -27,8 +27,10 @@ HERE = Path(__file__).resolve().parent
 # Qwen2.5-0.5B-Instruct f16, from the GGUF header and the publisher config.
 PARAMETERS = 494_032_768
 LAYERS = 24
+QUERY_HEADS = 14
 KV_HEADS = 2
 HEAD_DIMENSION = 64
+QUERY_DIMENSION = QUERY_HEADS * HEAD_DIMENSION
 KV_DIMENSION = KV_HEADS * HEAD_DIMENSION
 WEIGHT_BYTES = PARAMETERS * 2
 KV_BYTES_PER_TOKEN = 2 * LAYERS * KV_HEADS * HEAD_DIMENSION * 2
@@ -36,7 +38,7 @@ KV_BYTES_PER_TOKEN = 2 * LAYERS * KV_HEADS * HEAD_DIMENSION * 2
 
 def prefill_flops(tokens, cached=0):
     projections = 2 * PARAMETERS * tokens
-    attention = 4 * LAYERS * KV_DIMENSION * (tokens * cached + tokens * (tokens + 1) / 2)
+    attention = 4 * LAYERS * QUERY_DIMENSION * (tokens * cached + tokens * (tokens + 1) / 2)
     return projections + attention
 
 

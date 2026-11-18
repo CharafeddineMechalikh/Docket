@@ -18,7 +18,9 @@
     "kv_heads": 2,
     "head_dimension": 64,
     "kv_dimension": 128,
-    "weight_bytes": 988208640,
+    "query_heads": 14,
+    "query_dimension": 896,
+    "weight_bytes": 988065536,
     "kv_bytes_per_token": 12288,
     "vocabulary_size": 151936
   },
@@ -34,25 +36,26 @@
   ],
   "fit": {
     "method": "examples/calibration/fit.py: total prefill FLOPs / total prefill seconds; decode bytes per token at depth 0 / seconds per token",
-    "achieved_flops": 7.6947e12,
-    "achieved_tflops": 7.6947,
-    "decode_bytes_per_token": 989001216,
-    "effective_bandwidth_bytes_s": 3.338795e10,
-    "effective_bandwidth_gbs": 33.388,
+    "achieved_flops": 7.9147e12,
+    "achieved_tflops": 7.9147,
+    "decode_bytes_per_token": 988858112,
+    "effective_bandwidth_bytes_s": 3.338385e10,
+    "effective_bandwidth_gbs": 33.384,
     "hbm_peak_gbs_datasheet": 320,
     "effective_bandwidth_fraction_of_peak": 0.104
   },
   "validation": [
-    {"point": "prefill 256", "measured_s": 0.0359, "predicted_s": 0.0329, "diff_pct": -8.3},
-    {"point": "prefill 512", "measured_s": 0.0518, "predicted_s": 0.0660, "diff_pct": 27.4},
-    {"point": "prefill 1024", "measured_s": 0.1435, "predicted_s": 0.1323, "diff_pct": -7.8},
-    {"point": "decode depth 0", "measured_s": 0.0296, "predicted_s": 0.0296, "diff_pct": 0.0},
-    {"point": "decode depth 512", "measured_s": 0.0303, "predicted_s": 0.0298, "diff_pct": -1.7},
-    {"point": "decode depth 2048", "measured_s": 0.0330, "predicted_s": 0.0304, "diff_pct": -7.9}
+    {"point": "prefill 256", "measured_s": 0.0359, "predicted_s": 0.0323, "diff_pct": -10.0},
+    {"point": "prefill 512", "measured_s": 0.0518, "predicted_s": 0.0653, "diff_pct": 26.1},
+    {"point": "prefill 1024", "measured_s": 0.1435, "predicted_s": 0.1335, "diff_pct": -6.9},
+    {"point": "decode depth 0", "measured_s": 0.0296, "predicted_s": 0.0296, "diff_pct": 0.1},
+    {"point": "decode depth 512", "measured_s": 0.0303, "predicted_s": 0.0298, "diff_pct": -1.6},
+    {"point": "decode depth 2048", "measured_s": 0.0330, "predicted_s": 0.0304, "diff_pct": -8.0}
   ],
   "caveats": [
-    "33.388 GB/s is an engine-effective rate: the Python decode loop, not HBM, sets the per-token time. It is about one tenth of the T4 datasheet bandwidth.",
-    "The 512-token prefill is a backend kernel regime the single roofline coefficient cannot capture: it is 27% faster than predicted in both runs. The residual is reported, not fitted away.",
+    "33.384 GB/s is an engine-effective rate: the Python decode loop, not HBM, sets the per-token time. It is about one tenth of the T4 datasheet bandwidth.",
+    "Attention FLOPs use the query-head width; cache bytes use the KV-head width, which differ under grouped-query attention in this model.",
+    "The 512-token prefill is a backend kernel regime the single roofline coefficient cannot capture: it is 26% faster than predicted in both runs. The residual is reported, not fitted away.",
     "One GPU only, despite the two-GPU Kaggle allocation.",
     "No power telemetry: idle and active watts are zero and energy is not modelled.",
     "Two runs at 5 and 10 reps, fixed and shuffled order, gave the same non-monotonic prefill pattern, so the deviation is systematic rather than warm-up noise."

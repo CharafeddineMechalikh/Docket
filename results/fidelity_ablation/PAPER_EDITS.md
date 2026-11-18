@@ -44,8 +44,8 @@ caption for the first three and the fidelity policy).
 
 | Quantity | Old | New | Source |
 |---|---:|---:|---|
-| Tests | 242 (abstract, contributions, code availability, test suite), 220 (reproduction) | **270** | `mvn test`: `Tests run: 270, Failures: 0, Errors: 0` |
-| Unit tests | 147 | **167** | same run |
+| Tests | 242 (abstract, contributions, code availability, test suite), 220 (reproduction) | **271** | `mvn test`: `Tests run: 271, Failures: 0, Errors: 0` |
+| Unit tests | 147 | **168** | same run |
 | Integration tests | 19 | **26** | same run |
 | Worked examples | 12 / 13 | **14** | `examples/` directory |
 | Java-policy examples | 9 | **10** | Example 14 adds two routing classes |
@@ -71,12 +71,12 @@ caption for the first three and the fidelity policy).
   same systematic pattern, so the residual is not warm-up noise).
 - Scenario and committed artifacts: `examples/calibration/scenarios/t4-gpu-qwen05b.properties` and
   `examples/calibration/results/t4-gpu-qwen05b/`. The console prints `overall provenance : measured`.
-- Fit: 7.6947 TFLOP/s, 33.388 GB/s engine-effective bandwidth (about 10% of the T4's ~320 GB/s HBM),
+- Fit: 7.9147 TFLOP/s, 33.384 GB/s engine-effective bandwidth (about 10% of the T4's ~320 GB/s HBM),
   one Tesla T4 only despite a T4x2 allocation, no power telemetry.
 - Paper edits: abstract and contribution 3 now name both calibrations; §Calibration gained
   `tab:calibration-gpu` and the narrow-label paragraph; §7 no longer says a GPU estimate is absent
   but states the engine/batch gap; the findings table, conclusion and reproduction recipe were
-  updated. The 512-token prefill residual (+27.4%) is reported in all of them, not fitted away.
+  updated. The 512-token prefill residual (+26.1%) is reported in all of them, not fitted away.
 - Calibration README and the root README gained GPU sections with the full validation table and the
   engine-effective-bandwidth caveat.
 
@@ -84,7 +84,7 @@ caption for the first three and the fidelity policy).
 
 - `SloChecks.allMet` now ignores objectives that a request did not state; it returns `null` only when
   none of the three was stated. A regression test in `MetricsTest` covers a single-objective request
-  that meets or misses its target and a token-pace-only request. Suite: 270 tests, all passing.
+  that meets or misses its target and a token-pace-only request. Suite: 271 tests, all passing.
 - The paper states the rule where goodput is defined and where Example 14 is introduced: an objective
   at zero is not applicable, and a request contributes when the stated targets hold. The comparison
   table narrative carries no flag semantics.
@@ -94,7 +94,7 @@ caption for the first three and the fidelity policy).
 - `aggregate.py`, `FINDINGS.md` and the Example 14 README describe the same rule.
 - Conclusion: the future-work paragraph now names the missing context-dependent compute curve and
   power telemetry; the calibration paragraph states that the CPU and T4 coefficients belong to their
-  named scenarios and must not be mixed. Test counts are 270 throughout.
+  named scenarios and must not be mixed. Test counts are 271 throughout.
 
 ## Not changed
 

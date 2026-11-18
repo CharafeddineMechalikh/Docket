@@ -258,19 +258,19 @@ A fifth scenario replays the Qwen window with per-class objectives written into 
 
 `examples/calibration/` replaces the hand-chosen device coefficients with two figures fitted to a
 real engine on a real machine: llama.cpp b12014 on an Intel Core i7-8550U, serving
-Qwen2.5-0.5B-Instruct in f16. Prefill gives 0.0844 achieved TFLOPS and batch-1 decode gives
+Qwen2.5-0.5B-Instruct in f16. Prefill gives 0.0868 achieved TFLOPS and batch-1 decode gives
 10.096 GB/s effective bandwidth. The scenario uses `cost.model=roofline-calibrated` and names the
 benchmark, so its console prints `overall provenance : measured` and every artifact row carries
 `cost_calibration=calibrated`.
 
 The fitted coefficients reproduce the benchmark inside the fitted range: the 256, 512 and 1,024
-token prefills differ by +1.1%, +3.4% and -1.9%, and batch-1 decode at the benchmarked context
+token prefills differ by -0.7%, +2.5% and -1.0%, and batch-1 decode at the benchmarked context
 agrees to 0.0%. Outside that range the roofline is optimistic: at a 512-token context the CPU
 backend decodes 12.5% slower than the model predicts, because its attention kernel does not reach
 the effective bandwidth the weights do. The example reports that residual instead of tuning it
-away. A second capture fits the same model on one Tesla T4 with HuggingFace Transformers: 7.6947
-achieved TFLOPS and 33.388 GB/s effective bandwidth. Its decode agrees within two percent inside the
-fit, but the 512-token prefill is 27% faster than the roofline predicts, a backend kernel regime the
+away. A second capture fits the same model on one Tesla T4 with HuggingFace Transformers: 7.9147
+achieved TFLOPS and 33.384 GB/s effective bandwidth. Its decode agrees within two percent inside the
+fit, but the 512-token prefill is 26% faster than the roofline predicts, a backend kernel regime the
 single coefficient cannot express; the residual is reported, not tuned away. The GPU bandwidth is an
 engine-effective rate about one tenth of the card's HBM bandwidth, not a hardware figure, and neither
 capture claims another device engine or a wider batch.
@@ -1090,14 +1090,14 @@ The suite runs on JUnit 5 against the real engine, with no stubs and no simulate
 
 | Layer | Tests | What it establishes |
 |---|---|---|
-| Unit | 167 | Request lifecycle and latency math, the roofline model against hand-computed anchors, paged-cache rounding and refusals, the energy integral, percentile and SLO helpers, the quality curves and their validation, the strict settings reader, the two device-fleet forms and their error paths, the bearer arithmetic and its queue, and the prefill/decode hand-off onto a disaggregated pool with its instant and queued fabric forms |
+| Unit | 169 | Request lifecycle and latency math, the roofline model against hand-computed anchors, paged-cache rounding and refusals, the energy integral, percentile and SLO helpers, the quality curves and their validation, the strict settings reader, the two device-fleet forms and their error paths, the bearer arithmetic and its queue, and the prefill/decode hand-off onto a disaggregated pool with its instant and queued fabric forms |
 | Integration | 26 | The same seed reproduces a run, a different repetition salt changes it, utilisation rises with offered load, a trace whose suspended prefills fill the cache still completes every request, an access link delivers each prompt exactly when its queue releases it, a disaggregated deployment prefills on one pool, transfers the cache and decodes on the other, and granted fidelity and delivered tokens are accounted as distinct goodput views |
 | Invariant | 2 | Nineteen assertions re-derive the accounting from the exposed counters of a finished run |
 | Regression | 3 | The two scenarios are pinned to freshly measured goldens |
 | Command line | 16 | Exit codes, `-D` overrides, artifact layout, the unused-key warning, JSON quoting |
 | Examples | 55 | The class-loading hook and its three error paths, each example policy against a hand-built load snapshot including the tier order and budget guard of the edge-placement example, the prompt-size crossover of the offloading example and the pack-onto-the-fullest rule and its batch cap of the consolidation example, every example scenario loading and running, and the disaggregation example's sibling scenarios splitting their deployment flag |
 
-Total: 270 tests. A full run takes about twenty seconds on the development machine.
+Total: 271 tests. A full run takes about twenty seconds on the development machine.
 
 The invariant layer is the important one for published results. The result object verifies itself
 when it is built: every arrived request is terminal exactly once, completed requests do not
@@ -1196,7 +1196,7 @@ effort. Items marked `1.1` shipped after the 1.0.1 release and are part of the c
       (0.8175 on the Qwen objectives run) instead of not applicable.
 - [x] Fourteen worked examples, each with its own tests and measured result.
 - [x] A strict properties loader, a CLI with exit codes, and CSV, JSONL and console artifacts.
-- [x] Reproducible repetitions and 270 tests, including an accounting invariant per run.
+- [x] Reproducible repetitions and 271 tests, including an accounting invariant per run.
 - [x] `1.1` A fleet of unlike device profiles, one replica per machine, each with its own serving
       limits, so a phone and a datacenter card can answer the same model.
 - [x] `1.1` One access link per bearer, a first-in first-out store-and-forward queue in each

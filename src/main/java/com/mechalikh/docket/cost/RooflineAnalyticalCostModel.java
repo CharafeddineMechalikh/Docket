@@ -143,7 +143,7 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 		int v = draftTokens + 1;
 
 		double projections = 2.0 * model.activeParameters() * batch.sequences() * v;
-		double attention = 4.0 * model.getLayers() * model.kvDimension()
+		double attention = 4.0 * model.getLayers() * model.queryDimension()
 				* (v * (double) batch.totalContextTokens() + batch.sequences() * v * (v + 1.0) / 2.0);
 		double weights = model.weightBytes();
 		double cacheRead = model.kvBytesPerToken() * v * (double) batch.totalContextTokens();
@@ -163,7 +163,7 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	 */
 	public double prefillFlops(ModelProfile model, int tokens, int cachedPrefixTokens) {
 		double projections = 2.0 * model.activeParameters() * tokens;
-		double attention = 4.0 * model.getLayers() * model.kvDimension()
+		double attention = 4.0 * model.getLayers() * model.queryDimension()
 				* (tokens * (double) cachedPrefixTokens + tokens * (tokens + 1.0) / 2.0);
 		return projections + attention;
 	}
@@ -191,7 +191,7 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	 */
 	public double decodeFlops(ModelProfile model, DecodeBatch batch) {
 		double projections = 2.0 * model.activeParameters() * batch.sequences();
-		double attention = 4.0 * model.getLayers() * model.kvDimension() * batch.totalContextTokens();
+		double attention = 4.0 * model.getLayers() * model.queryDimension() * batch.totalContextTokens();
 		return projections + attention;
 	}
 

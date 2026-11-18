@@ -43,10 +43,14 @@ DTYPES = {"fp16": torch.float16, "bf16": torch.bfloat16, "fp32": torch.float32}
 
 
 # ---- Docket's arithmetic, copied from RooflineAnalyticalCostModel / fit.py -------------------
-def prefill_flops(parameters: int, layers: int, kv_dimension: int, tokens: int, cached: int = 0) -> float:
-    """FLOPs for one prefill of `tokens` new tokens with `cached` prefix tokens already in the KV cache."""
+def prefill_flops(parameters: int, layers: int, query_dimension: int, tokens: int, cached: int = 0) -> float:
+    """FLOPs for one prefill of `tokens` new tokens with `cached` prefix tokens already in the KV cache.
+
+    Attention arithmetic uses the query-head width; the KV-head width sizes cache storage and
+    traffic, which is a separate quantity under grouped-query attention.
+    """
     projections = 2.0 * parameters * tokens
-    attention = 4.0 * layers * kv_dimension * (tokens * cached + tokens * (tokens + 1.0) / 2.0)
+    attention = 4.0 * layers * query_dimension * (tokens * cached + tokens * (tokens + 1.0) / 2.0)
     return projections + attention
 
 
@@ -156,8 +160,10 @@ def main() -> None:
     cfg = model.config
     parameters = sum(p.numel() for p in model.parameters())  # exact, including tied embeddings
     layers = cfg.num_hidden_layers
-    kv_heads = getattr(cfg, "num_key_value_heads", cfg.num_attention_heads)
-    head_dim = getattr(cfg, "head_dim", cfg.hidden_size // cfg.num_attention_heads)
+    query_heads = cfg.num_attention_heads
+    kv_heads = getattr(cfg, "num_key_value_heads", query_heads)
+    head_dim = getattr(cfg, "head_dim", cfg.hidden_size // query_heads)
+    query_dimension = query_heads * head_dim
     kv_dimension = kv_heads * head_dim
     bytes_per_scalar = 4 if args.dtype == "fp32" else 2
     weight_bytes = parameters * bytes_per_scalar
@@ -185,7 +191,7 @@ def main() -> None:
     decode = [decode_by_d[d] for d in depths]
 
     # Fit exactly as examples/calibration/fit.py does: prefill totals, decode at depth 0.
-    total_flops = sum(prefill_flops(parameters, layers, kv_dimension, r["tokens"]) for r in prefill)
+    total_flops = sum(prefill_flops(parameters, layers, query_dimension, r["tokens"]) for r in prefill)
     total_seconds = sum(r["seconds"] for r in prefill)
     achieved_flops = total_flops / total_seconds
     d0 = next(r for r in decode if r["depth"] == 0)
@@ -194,7 +200,7 @@ def main() -> None:
 
     validation = []
     for r in prefill:
-        predicted = prefill_flops(parameters, layers, kv_dimension, r["tokens"]) / achieved_flops
+        predicted = prefill_flops(parameters, layers, query_dimension, r["tokens"]) / achieved_flops
         validation.append({"point": f"prefill {r['tokens']}", "measured_s": r["seconds"],
                            "predicted_s": predicted, "diff_pct": pct(predicted, r["seconds"])})
     for r in decode:
@@ -216,8 +222,9 @@ def main() -> None:
         "model": args.model,
         "precision": args.dtype,
         "model_constants": {
-            "parameters": parameters, "layers": layers, "kv_heads": kv_heads,
-            "head_dimension": head_dim, "kv_dimension": kv_dimension,
+            "parameters": parameters, "layers": layers, "query_heads": query_heads,
+            "kv_heads": kv_heads, "head_dimension": head_dim,
+            "query_dimension": query_dimension, "kv_dimension": kv_dimension,
             "weight_bytes": weight_bytes, "kv_bytes_per_token": kv_bytes_per_token,
             "vocabulary_size": vocab,
         },

@@ -1,0 +1,160 @@
+# Q1 review revision ledger
+
+Every item from the reviewer's report is listed below. Status values:
+`OPEN` (not yet investigated), `DONE-CODE`, `DONE-PAPER`, `VERIFIED` (investigated, no change needed),
+`NEEDS-DATA` (requires measurements not present in the repository; must not be fabricated),
+`SCOPE` (deliberately out of scope, with justification).
+
+No item is marked done without a corresponding implementation, artifact, or explicitly recorded
+investigation. This file is a working ledger, not a claim of completion.
+
+## Part I – Critical technical corrections
+
+### 1. Title, abstract, contributions
+- [OPEN] 1.1 Title: clarify multi-replica/disaggregated scope and exclude tensor/pipeline parallelism.
+- [OPEN] 1.2 Abstract: rewrite to separate problem, model, verification, trace ingestion, calibration, limits; remove test-count emphasis.
+- [OPEN] 1.3 Contributions: reduce four broad items to three coherent ones; move examples out of central claims.
+
+### 2. Background, related work, novelty
+- [DONE-CODE] 2.1 Attention: `ModelProfile.queryDimension()` added; all three FLOP call sites in
+  `RooflineAnalyticalCostModel` use the query-head width, cache bytes keep the KV-head width. GQA test
+  added. Calibration scripts refitted; both scenarios and every reported coefficient updated.
+- [DONE-PAPER] 2.2 MAC vs FLOP convention: equations now state one MAC = two operations and charge
+  `2Pphi*t` as one parameter pass per token.
+- [OPEN] 2.3 Weight storage vs traffic, KV storage vs traffic, activation reservation vs traffic.
+- [OPEN] 2.4 Efficiency techniques reorganised into computation/memory/scheduling/placement categories.
+- [OPEN] 2.5 Serving systems: distinguish prefill priority, interleaving, recompute, checkpointing, intra-node vs multi-node disaggregation.
+- [OPEN] 2.6 Table 1: replace binary checklist with implementation-level and validation-level comparison; verify claims against primary sources.
+- [OPEN] 2.7 Novelty paragraph: precise statement distinguishing Docket from LLMServingSim 2.0 and CloudSimLLM.
+
+### 3. Architecture and event semantics
+- [OPEN] 3.1 System boundaries and modelling assumptions subsection.
+- [OPEN] 3.2 Figure 1 redraw for readability and inherited-vs-Docket distinction.
+- [OPEN] 3.3 Figure 2 redesign with colocated and disaggregated paths.
+- [OPEN] 3.4 Figure 3 move to supplement.
+- [OPEN] 3.5 Table 3 move to appendix.
+- [OPEN] 3.6 Event semantics: timestamp, priority/insertion order, simultaneous events, horizon, cancellation, stale events after preemption; worked sequence.
+
+### 4. Configuration, workload, lifecycle
+- [OPEN] 4.1 Compact parameter table with units/defaults/ranges/provenance.
+- [OPEN] 4.2 Figure 4 as code listing.
+- [OPEN] 4.3 Bounded distribution sampling procedure.
+- [OPEN] 4.4 Prediction-error sensitivity experiment and worked example.
+- [OPEN] 4.5 Table 4 expanded with precision, reservations, policies, drain policy.
+- [OPEN] 4.6 Figure 5 split into colocated and disaggregated lifecycles.
+
+### 5. Execution-cost and memory equations
+- [OPEN] 5.1 Disaggregation transfer model: size, bandwidth, latency, concurrency, reservation, cancellation, energy.
+- [DONE-CODE] 5.2 Attention FLOP correction using D_q; GQA unit test added (`CostModelTest`), suite 271.
+- [DONE-PAPER] 5.3 MAC/FLOP convention stated in the cost-model section, with units and the GQA
+  distinction; a worked prefill example is already in Section 6.12 and now uses the corrected form.
+- [OPEN] 5.4 Per-chunk weight-traffic assumption and sensitivity alternative.
+- [OPEN] 5.5 Decode full-cache-read assumption and alpha sensitivity.
+- [OPEN] 5.6 Launch-overhead definition and double-counting check.
+- [VERIFIED] 5.7 Partial-prefill semantics: code inspection shows `releaseWaitingCaches()` releases both
+  the pool reservation and `cachedTokens`, so a resumed prompt is recomputed in full; no cache contents
+  survive without blocks. The misleading Javadoc in `suspendPrefill` was corrected. No implementation
+  change was needed; a regression test for this path remains item 6.7.
+- [OPEN] 5.8 TTFT/TPOT timeline under preemption; client-visible token semantics.
+- [OPEN] 5.9 Algorithm 2: ordering bias, partial reservation, context-limit completion.
+
+### 6. KV-cache, scheduling, preemption
+- [OPEN] 6.1 Activation reservation provenance.
+- [OPEN] 6.2 Internal fragmentation metrics and block-size experiment.
+- [OPEN] 6.3 Figure 7 memory-budget redraw.
+- [OPEN] 6.4 Strict prefill-priority conditional statement.
+- [OPEN] 6.5 Algorithm 3 distinct stall diagnostics.
+- [OPEN] 6.6 Victim policy definitions corrected; optional largest-cache comparator.
+- [OPEN] 6.7 Kimi liveness defect sequence diagram and regression evidence.
+- [OPEN] 6.8 End-of-horizon outcome distinctions.
+
+### 7. Energy, metrics, provenance
+- [DONE-PAPER] 7.1 Energy horizon: equations and appendix now use H_eff = max(H, t_last), with the
+  arrival horizon kept for utilisation. Code already charges full steps and enforces the floor; no
+  code change needed.
+- [OPEN] 7.2 Rename per-request energy as allocated active energy; compare allocation rules.
+- [OPEN] 7.3 Narrow energy claims while power uncalibrated.
+- [OPEN] 7.4 Table 5 add metric type and statistical population.
+- [OPEN] 7.5 Allocated decode service time naming.
+- [OPEN] 7.6 Confidence intervals across runs; pooled vs per-run percentiles.
+- [OPEN] 7.7 Raw SLO counts and censoring denominators.
+- [OPEN] 7.8 Multidimensional provenance; calibrated estimate != measurement.
+- [OPEN] 7.9 Artifact dictionary with type, unit, null convention, observed/allocated status.
+
+### 8. Implementation and reproducibility
+- [OPEN] 8.1 Development environment specification.
+- [OPEN] 8.2 Immutable release, commit hash, checksums, clean-clone reproduction.
+- [OPEN] 8.3 Policy examples moved to supplement; compact capability table.
+- [OPEN] 8.4 Table 7 add SD/CI, offered/completed, token ratio, configuration.
+- [OPEN] 8.5 Repeatability vs independence vs cross-machine reproducibility.
+- [DONE-CODE] 8.6 Test-count discrepancy: verified 271 total, 169 unit, 26 integration, 2 invariant,
+  3 regression, 16 CLI, 55 examples (GQA test added); all docs corrected.
+- [OPEN] 8.7 Simulation throughput per wall-clock second.
+
+### 9. Synthetic and trace-driven evaluation
+- [OPEN] 9.1 Evidence classification terminology: verified/simulated/trace-driven/calibrated/independently validated.
+- [OPEN] 9.2 Table 8 caption "Simulated", add uncertainty.
+- [OPEN] 9.3 Figure 8 multi-seed cache occupancy and saturation statistics.
+- [OPEN] 9.4 Table 9 expanded workload statistics.
+- [OPEN] 9.5 Figure 9 log scale for Kimi prompts.
+- [OPEN] 9.6 Table 10 rename; completion/rejection/timeout ratios.
+- [OPEN] 9.7 Figure 10 completion fraction in each panel.
+
+### 10. SLO and disaggregation
+- [OPEN] 10.1 Table 11 raw counts; assumed-SLO label.
+- [OPEN] 10.2 Table 12 aggregate resource vectors, utilization, transfer bytes/time, resource-normalized comparison.
+
+### 11. Calibration and arrival-rate
+- [OPEN] 11.1 CPU calibration: split fit/validation/extrapolation observations.
+- [OPEN] 11.2 GPU calibration: investigate 27.4% residual, controlled protocol.
+- [OPEN] 11.3 Tables 13/14 add measurement counts, SD, CI, residual metrics, fit/validation class.
+- [OPEN] 11.4 Figure 11 annotate fit vs held-out; Figure 12 replaced by residual plot.
+- [OPEN] 11.5 Energy calibration limitation kept visible.
+- [OPEN] 11.6 Table 15 split admission rejections, cache reservation failures, preemptions, stalls, unfinished.
+- [OPEN] 11.7 Figure 13 confidence intervals; 20 seeds or justified stopping rule; "observed knee" not "capacity".
+
+### 12. Sweeps and ablations
+- [OPEN] 12.1 Table 16 queue length, cache occupancy, confidence intervals.
+- [OPEN] 12.2 Section 6.9 scheduling/chunking interaction experiment or narrow conclusion.
+- [OPEN] 12.3 Table 18 fragmentation metrics.
+- [OPEN] 12.4 Table 19 more seeds, per-seed results, recomputed work, stall duration, completion-conditioned latency caveat.
+- [OPEN] 12.5 Figure 15 redesign into outcomes vs diagnostic counters.
+- [OPEN] 12.6 Table 20 second worked request with preemption.
+- [OPEN] 12.7 Section 6.13 restructure evidence categories.
+
+### 13. Threats and conclusion
+- [OPEN] 13.1 Remove "omissions are extensions not corrections" claim; specify constraints.
+- [OPEN] 13.2 Validation-dimension table; intra-node disaggregation limitation.
+- [OPEN] 13.3 Conclusion rewritten around contribution/verification/validation/findings/limits.
+- [OPEN] 13.4 Future work prioritise external latency validation before new mechanisms.
+
+### 14. Appendices and references
+- [OPEN] 14.1 Notation: units, MAC/FLOP, D_q/D_kv, calibration status, energy horizon.
+- [OPEN] 14.2 Formula summary matches implementation.
+- [OPEN] 14.3 Artifact dictionary expanded.
+- [OPEN] 14.4 Reproduction recipe: script names, jar names, clean-environment test.
+- [OPEN] 14.5 Reference and DOI audit.
+
+## Part II – New experimental programme
+- [NEEDS-DATA] E1 Independent hardware validation with held-out configurations.
+- [OPEN] E2 Model-assumption sensitivity (KV fraction, weight traffic, overhead, throughput, bandwidth).
+- [OPEN] E3 Statistical robustness: 20 seeds, paired comparisons, confidence intervals.
+- [OPEN] E4 Scheduling and chunking interaction.
+- [OPEN] E5 Prediction-error sensitivity.
+- [OPEN] E6 Resource-normalized disaggregation.
+- [OPEN] E7 Cache fragmentation.
+- [NEEDS-DATA] E8 Energy validation against measured telemetry.
+
+## Part III – Figures and tables consolidation
+- [OPEN] Rebuild figure plan (13 principal figures) and table plan (17 principal tables) without duplicating evidence.
+
+## Part IV – Author checklist A-E
+- Each item above maps to checklist entries; no checkmark without evidence as defined at the top.
+
+## Part VI – Acceptance criteria
+- [OPEN] Mathematical model and implementation agreement.
+- [OPEN] Lifecycle and resource-release consistency.
+- [OPEN] Energy conservation and horizon consistency.
+- [NEEDS-DATA] Independent validation within defined domain.
+- [OPEN] Statistical uncertainty for stochastic experiments.
+- [OPEN] Reproducible released version.

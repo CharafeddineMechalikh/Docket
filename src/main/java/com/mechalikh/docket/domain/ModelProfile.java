@@ -158,6 +158,19 @@ public class ModelProfile {
 	}
 
 	/**
+	 * Returns the width of the query tensors, which governs attention arithmetic.
+	 * <p>
+	 * Under grouped-query attention there are more query heads than key-value heads. Attention
+	 * scores and weighted values are computed for every query head, so the arithmetic uses this
+	 * width while {@link #kvDimension()} sizes the cache and its traffic.
+	 *
+	 * @return {@code attentionHeads * headDimension}, in scalars
+	 */
+	public int queryDimension() {
+		return attentionHeads * headDimension;
+	}
+
+	/**
 	 * Checks that the dimensions describe a usable dense transformer.
 	 *
 	 * @throws IllegalArgumentException when a dimension is missing, non-positive, or when the
