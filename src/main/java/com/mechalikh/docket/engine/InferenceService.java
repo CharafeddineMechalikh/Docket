@@ -594,7 +594,8 @@ public class InferenceService extends SimEntity {
 	protected void chargeDownlink(InferenceRequest request, RequestState outcome, double clock) {
 		AccessLink link = request.getReplicaId() >= 0 ? replicaById(request.getReplicaId()).getLink() : null;
 		request.setDeliveryTime(clock);
-		if (link != null && outcome == RequestState.COMPLETED && request.getGeneratedTokens() > 0)
+		if (link != null && (outcome == RequestState.COMPLETED || outcome == RequestState.TRUNCATED)
+				&& request.getGeneratedTokens() > 0)
 			request.setDeliveryTime(link.sendDownlink(request, clock));
 	}
 

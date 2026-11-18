@@ -682,7 +682,7 @@ public class ReplicaServer extends SimEntity {
 	 */
 	protected void stopAtContextLimit(InferenceRequest request) {
 		publishPrefix(request);
-		service.finish(request, RequestState.COMPLETED, OutcomeReason.CONTEXT_LIMIT_REACHED);
+		service.finish(request, RequestState.TRUNCATED, OutcomeReason.CONTEXT_LIMIT_REACHED);
 		releaseResourcesOf(request);
 	}
 

@@ -66,7 +66,9 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] 6.5 Algorithm 3 distinct stall diagnostics.
 - [OPEN] 6.6 Victim policy definitions corrected; optional largest-cache comparator.
 - [OPEN] 6.7 Kimi liveness defect sequence diagram and regression evidence.
-- [OPEN] 6.8 End-of-horizon outcome distinctions.
+- [DONE-CODE] 6.8 Context-limit outcomes: added `TRUNCATED` terminal state; `stopAtContextLimit`
+  now ends there instead of `COMPLETED`, and downlink is still charged for the partial answer.
+  A unit test asserts terminal-but-not-completed and undefined E2E.
 
 ### 7. Energy, metrics, provenance
 - [DONE-PAPER] 7.1 Energy horizon: equations and appendix now use H_eff = max(H, t_last), with the
@@ -87,8 +89,8 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] 8.3 Policy examples moved to supplement; compact capability table.
 - [OPEN] 8.4 Table 7 add SD/CI, offered/completed, token ratio, configuration.
 - [OPEN] 8.5 Repeatability vs independence vs cross-machine reproducibility.
-- [DONE-CODE] 8.6 Test-count discrepancy: verified 271 total, 169 unit, 26 integration, 2 invariant,
-  3 regression, 16 CLI, 55 examples (GQA test added); all docs corrected.
+- [DONE-CODE] 8.6 Test-count discrepancy: verified 272 total, 170 unit, 26 integration, 2 invariant,
+  3 regression, 16 CLI, 55 examples (GQA and truncation tests added); all docs corrected.
 - [OPEN] 8.7 Simulation throughput per wall-clock second.
 
 ### 9. Synthetic and trace-driven evaluation

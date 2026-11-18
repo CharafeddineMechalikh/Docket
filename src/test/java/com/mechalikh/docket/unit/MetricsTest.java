@@ -189,6 +189,16 @@ class MetricsTest {
 	}
 
 	@Test
+	void aTruncatedRequestIsTerminalButNotCompleted() {
+		InferenceRequest request = served(10, 0, 0.5, 1.5, 3);
+		request.transitionTo(RequestState.DECODING);
+		request.finish(RequestState.TRUNCATED, "", 1.5);
+		assertTrue(request.getState().isTerminal());
+		assertFalse(request.isCompleted());
+		assertTrue(Double.isNaN(request.endToEndSeconds()));
+	}
+
+	@Test
 	void fieldAndApplicableHelpersEncodeTheTriState() {
 		assertEquals("", SloChecks.field(null));
 		assertEquals("true", SloChecks.field(Boolean.TRUE));

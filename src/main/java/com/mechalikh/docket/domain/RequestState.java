@@ -55,6 +55,8 @@ public enum RequestState {
 	PREEMPTED,
 	/** Every requested token was generated. */
 	COMPLETED,
+	/** The context window filled before every requested token was generated. */
+	TRUNCATED,
 	/** The request was refused before any GPU work started. */
 	REJECTED,
 	/** A deadline was missed and the request was abandoned. */
@@ -65,11 +67,11 @@ public enum RequestState {
 	/**
 	 * Returns whether the state ends the lifecycle of a request.
 	 *
-	 * @return {@code true} for {@link #COMPLETED}, {@link #REJECTED}, {@link #TIMED_OUT}
-	 *         and {@link #CANCELLED}
+	 * @return {@code true} for {@link #COMPLETED}, {@link #TRUNCATED}, {@link #REJECTED},
+	 *         {@link #TIMED_OUT} and {@link #CANCELLED}
 	 */
 	public boolean isTerminal() {
-		return this == COMPLETED || this == REJECTED || this == TIMED_OUT || this == CANCELLED;
+		return this == COMPLETED || this == TRUNCATED || this == REJECTED || this == TIMED_OUT || this == CANCELLED;
 	}
 
 	/**
@@ -121,7 +123,7 @@ public enum RequestState {
 			// client that gives up or a deadline that passes ends the request mid-transfer.
 			return EnumSet.of(QUEUED, TIMED_OUT, CANCELLED);
 		case DECODING:
-			return EnumSet.of(DECODING, COMPLETED, PREEMPTED, TIMED_OUT, CANCELLED);
+			return EnumSet.of(DECODING, COMPLETED, TRUNCATED, PREEMPTED, TIMED_OUT, CANCELLED);
 		case PREEMPTED:
 			return EnumSet.of(QUEUED, REJECTED, TIMED_OUT, CANCELLED);
 		default:
