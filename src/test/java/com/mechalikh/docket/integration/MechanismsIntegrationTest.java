@@ -115,8 +115,22 @@ class MechanismsIntegrationTest {
 		InferenceRequest row = run.getRequests().get(0);
 		assertEquals(RequestState.COMPLETED, row.getState(), "the request did not finish inside the horizon");
 		assertEquals(OUTPUT_TOKENS, row.getGeneratedTokens());
-		// The prefill emits the first token, then every post-prefill token costs exactly one iteration.
+		// The prefill's last position produces the first token's logit, so the first token is emitted
+		// at prefill completion and only the remaining N-1 tokens cost decode iterations.
 		assertEquals(OUTPUT_TOKENS - 1, decodeIterations(run), "the plain loop did not emit one token per iteration");
+		assertEquals(row.getFirstTokenTime(), row.getPrefillStartTime() + row.getPrefillSeconds(), 1e-6,
+				"the first token was not emitted at prefill completion");
+	}
+
+	@Test
+	void aSingleTokenRequestCostsNoDecodeIteration() {
+		RunResult run = run(colocated("workload.maxRequests", "1",
+				"workload.outputDistribution.name", "constant", "workload.outputDistribution.value", "1"));
+		InferenceRequest row = run.getRequests().get(0);
+		assertEquals(RequestState.COMPLETED, row.getState());
+		assertEquals(1, row.getGeneratedTokens());
+		assertEquals(0, decodeIterations(run), "the first token should be produced by prefill alone");
+		assertEquals(0.0, row.tpotSeconds(), 1e-9, "a single token has no per-token interval");
 	}
 
 	@Test

@@ -102,7 +102,7 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] 8.3 examples referenced by compact capability grouping in the text.
 - [DONE-PAPER] 8.4 factorial table states fixed-trace design, zero per-seed SD and no CI claim; token ratio and grid documented in FINDINGS.md.
 - [DONE-PAPER] 8.5 three reproducibility concepts distinguished in Determinism.
-- [DONE-CODE] 8.6 Test-count discrepancy: verified 273 total, 170 unit, 27 integration, 2 invariant,
+- [DONE-CODE] 8.6 Test-count discrepancy: verified 277 total, 170 unit, 27 integration, 2 invariant,
   3 regression, 16 CLI, 55 examples (GQA and truncation tests added); all docs corrected.
 - [DONE-PAPER] 8.7 ~60 requests/s wall clock reported in Implementation and docs.
 
@@ -190,7 +190,7 @@ investigation. This file is a working ledger, not a claim of completion.
   completions; `results/review_experiments/E7_fragmentation.csv` and raw per-request tables.
 - [DONE-CODE] Parallelism support: tensor/pipeline axes with validation, sharded cost and memory,
   all-reduce and hand-off accounting, config keys, console report, example and 3 new unit tests.
-  Suite 276 tests, all passing.
+  Suite 277 tests, all passing.
 - [DONE-CODE] E8: dense background-threaded NVML capture on the T4. Idle 10.571 W (371 samples);
   fit workload 46.15 W (408 samples, 1003.58 J measured); held-out workload 40.787 W (543 samples,
   1184.39 J measured). Two-level prediction from fit watts gives 1340.15 J, a 13.15% error, reported
