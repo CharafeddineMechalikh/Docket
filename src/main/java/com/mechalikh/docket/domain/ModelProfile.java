@@ -69,6 +69,8 @@ public class ModelProfile {
 	protected String precision = "fp16";
 	/** Bytes occupied by one weight scalar at {@link #precision}. */
 	protected double bytesPerParameter = 2;
+	/** How this model is spread over devices; neutral by default. */
+	protected Parallelism parallelism = Parallelism.NONE;
 	/** Storage type of the cached keys and values, for instance {@code fp16}. */
 	protected String kvDataType = "fp16";
 	/** Bytes occupied by one cached scalar. */
@@ -168,6 +170,30 @@ public class ModelProfile {
 	 */
 	public int queryDimension() {
 		return attentionHeads * headDimension;
+	}
+
+	/**
+	 * Sets how the model is spread over devices. The specification is validated against this model's
+	 * geometry so an uneven split is refused at load time.
+	 *
+	 * @param parallelism the tensor and pipeline layout, not null
+	 * @return this profile
+	 */
+	public ModelProfile setParallelism(Parallelism parallelism) {
+		if (parallelism == null)
+			throw new IllegalArgumentException("parallelism cannot be null");
+		parallelism.validate(this);
+		this.parallelism = parallelism;
+		return this;
+	}
+
+	/**
+	 * Returns the device layout of this model.
+	 *
+	 * @return the parallelism specification, neutral when none was declared
+	 */
+	public Parallelism parallelism() {
+		return parallelism;
 	}
 
 	/**

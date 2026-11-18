@@ -20,11 +20,38 @@ repository.
 The PureEdgeSim engine is a normal Maven dependency, so the first build downloads it. Nothing is
 compiled from a local checkout and no environment variable points at one.
 
+### Environment of the published runs
+
+The console captures in this repository were produced on a Windows 11 host with an Intel Core
+i7-8550U (4 physical cores, 4 threads), 7.84 GiB of RAM, Maven 3.8.1 on JDK 17 and a JDK 23 runtime
+for the jar. The CPU calibration capture names its engine and device in
+`examples/calibration/README.md`; the GPU capture names the Kaggle Tesla T4, Transformers 5.20.2 and
+PyTorch 2.11.0+cu130 in `examples/calibration/measurements/`. The JVM was started with default
+settings; no `-X` flags were used. Reproductions on a different JDK can move a boundary case by one
+block because `log` and `exp` come from the platform library, as described under Determinism below.
+
+### Reproducibility contract
+
+A published number is tied to the exact source revision, the scenario file and its resolved
+configuration, the seed and the repetition count. The repository records the revision in the
+`version` field of the manifest produced with each release. For a new submission the release tag
+must be immutable; a GitHub URL without a tag or commit hash is not a reproducibility guarantee.
+Trace datasets carry SHA-256 manifests under `examples/real-traces/data/manifest.json`, and the
+fidelity factorial records its design and artifact hashes under
+`results/fidelity_ablation/metadata.json`.
+
 ## Build
 
 ```bash
 mvn clean package
 ```
+
+To verify a fresh clone before quoting a number, run this whole page from a clean checkout and
+compare every generated `summary.csv` with the committed artifact. A run that merely exits zero is
+not a reproduction: the values must agree within the tolerances stated with each table. All script
+names in this page (`run_sweeps.sh`, `plot_sweeps.py`, `run_replays.sh`, `run_ex14.ps1`,
+`aggregate.py`) are the names in `scripts/` and `examples/`; verify them against the tree before an
+audit.
 
 This writes three things into `target/`:
 
@@ -187,6 +214,20 @@ model is not part of this check; the second and third goodput columns are docume
 
 For a quick single-overhead replay with three repetitions, use
 `examples/14-fidelity-aware-edge-routing/run.sh` instead; it does not regenerate the findings.
+
+## Cost of a run
+
+On the development machine listed above, three repetitions of the loaded scenario complete in
+about 3.0 s of wall clock including JVM start-up and artifact writing. With roughly 180 requests
+offered across those repetitions this is on the order of 60 requests per second of wall time; the
+figure is indicative, not a benchmark, and should be re-measured on the auditing machine with the
+same command:
+
+```bash
+java -jar target/docket-1.0.1.jar -r 3 scenarios/loaded-7b-memory-pressure.properties
+```
+
+The 19-configuration sweep, three repetitions each, completes in a few minutes on the same host.
 
 ## Determinism
 

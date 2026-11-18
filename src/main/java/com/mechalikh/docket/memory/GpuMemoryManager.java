@@ -75,7 +75,7 @@ public class GpuMemoryManager {
 		this.device = device;
 		this.model = model;
 		this.runtimeOverheadBytes = runtimeOverheadBytes;
-		this.weightsBytes = model.weightBytes();
+		this.weightsBytes = model.weightBytes() / model.parallelism().deviceCount();
 		this.activationReservationBytes = model.getActivationBytesPerSequence() * reservedSequenceSlots;
 		this.kvPoolBytes = device.usableMemoryBytes() - weightsBytes - runtimeOverheadBytes - activationReservationBytes;
 
@@ -87,7 +87,7 @@ public class GpuMemoryManager {
 					+ formatSignedGb(kvPoolBytes) + " GB for the key-value cache, out of "
 					+ gb(device.usableMemoryBytes()) + " GB usable. Reduce the quantization, lower the reserved slots, "
 					+ "or choose a device with more memory.");
-		double tokensFit = Math.floor(kvPoolBytes / model.kvBytesPerToken());
+		double tokensFit = Math.floor(kvPoolBytes / kvBytesPerToken(model));
 		if (tokensFit < 1)
 			throw new IllegalStateException("Device \"" + device.getId() + "\" keeps " + gb(kvPoolBytes)
 					+ " GB for the cache of model \"" + model.getId() + "\", which is less than one token at "
@@ -159,7 +159,17 @@ public class GpuMemoryManager {
 	 * @return cached tokens, truncated
 	 */
 	public long maxCachedTokens() {
-		return (long) Math.floor(kvPoolBytes / model.kvBytesPerToken());
+		return (long) Math.floor(kvPoolBytes / kvBytesPerToken(model));
+	}
+
+	/**
+	 * Returns the cache bytes one token occupies on one tensor shard.
+	 *
+	 * @param model the sharded model
+	 * @return bytes per cached token on this device
+	 */
+	public static double kvBytesPerToken(ModelProfile model) {
+		return model.kvBytesPerToken() / model.parallelism().deviceCount();
 	}
 
 	/**

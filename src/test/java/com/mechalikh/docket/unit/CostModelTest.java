@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 
 import com.mechalikh.docket.cost.CostEstimate;
 import com.mechalikh.docket.cost.DecodeBatch;
+import com.mechalikh.docket.domain.Parallelism;
 import com.mechalikh.docket.cost.RooflineAnalyticalCostModel;
 import com.mechalikh.docket.domain.GpuProfile;
 import com.mechalikh.docket.domain.ModelProfile;
@@ -80,6 +81,45 @@ class CostModelTest {
 		assertEquals(4256.0, cost.decodeFlops(gqa, batch), 1e-9);
 		// weights 2000; KV bytes per token 2*1*1*2*2 = 8, so read 8*8 = 64 and write 8*2 = 16.
 		assertEquals(2080.0, cost.decodeBytes(gqa, batch), 1e-9);
+	}
+
+	@Test
+	void tensorParallelismShardsWeightsAndAddsAllReduce() {
+		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
+		ModelProfile plain = tiny();
+		ModelProfile sharded = tiny().setParallelism(new Parallelism(2, 1));
+		// Each of two shards holds half the projections and half the cache; the all-reduce adds
+		// 2*(2-1)/2 * hidden(8) * bytes(2) = 16 bytes per step.
+		assertEquals(cost.prefillFlops(plain, 4, 0) / 2, cost.prefillFlops(sharded, 4, 0), 1e-9);
+		double weightsPlain = plain.weightBytes();
+		double shardedBytes = cost.prefillBytes(sharded, 4, 0);
+		assertEquals(weightsPlain / 2 + plain.kvBytesPerToken() / 2 * 4 + 16, shardedBytes, 1e-9);
+		assertTrue(shardedBytes < cost.prefillBytes(plain, 4, 0), "sharding must reduce per-device traffic");
+	}
+
+	@Test
+	void pipelineParallelismShardsLayersAndAddsHandoff() {
+		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
+		ModelProfile plain = tiny().setLayers(2);
+		ModelProfile staged = tiny().setLayers(2).setParallelism(new Parallelism(1, 2));
+		DecodeBatch batch = DecodeBatch.uniform(1, 4);
+		// Half the layers and half the weights per stage, but the hand-off adds hidden*bytes =
+		// 8*2 = 16 bytes per sequence.
+		assertEquals(cost.decodeFlops(plain, batch) / 2, cost.decodeFlops(staged, batch), 1e-9);
+		assertEquals(plain.weightBytes() / 2 + plain.kvBytesPerToken() / 2 * 5 + 16,
+				cost.decodeBytes(staged, batch), 1e-9);
+	}
+
+	@Test
+	void parallelismRejectsUnevenSplits() {
+		assertThrows(IllegalArgumentException.class,
+				() -> tiny().setParallelism(new Parallelism(3, 1)), "hidden 8 is not divisible by three shards");
+		ModelProfile oneLayer = tiny();
+		assertEquals(1, oneLayer.getLayers());
+		assertThrows(IllegalArgumentException.class,
+				() -> oneLayer.setParallelism(new Parallelism(1, 2)), "one layer cannot split into two stages");
+		ModelProfile twoLayers = tiny().setLayers(2);
+		assertEquals(2, twoLayers.setParallelism(new Parallelism(1, 2)).parallelism().pipelineStages());
 	}
 
 	@Test

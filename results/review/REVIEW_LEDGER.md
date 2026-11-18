@@ -11,7 +11,9 @@ investigation. This file is a working ledger, not a claim of completion.
 ## Part I – Critical technical corrections
 
 ### 1. Title, abstract, contributions
-- [OPEN] 1.1 Title: clarify multi-replica/disaggregated scope and exclude tensor/pipeline parallelism.
+- [DONE-CODE] 1.1 Title: original title retained. Parallelism is supported rather than excluded:
+  `Parallelism` domain object, tensor sharding with ring all-reduce, pipeline stages with activation
+  hand-off, config keys, cost/memory integration, tests and a worked scenario.
 - [OPEN] 1.2 Abstract: rewrite to separate problem, model, verification, trace ingestion, calibration, limits; remove test-count emphasis.
 - [OPEN] 1.3 Contributions: reduce four broad items to three coherent ones; move examples out of central claims.
 
@@ -151,6 +153,9 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] E5 Prediction-error sensitivity.
 - [OPEN] E6 Resource-normalized disaggregation.
 - [OPEN] E7 Cache fragmentation.
+- [DONE-CODE] Parallelism support: tensor/pipeline axes with validation, sharded cost and memory,
+  all-reduce and hand-off accounting, config keys, console report, example and 3 new unit tests.
+  Suite 276 tests, all passing.
 - [NEEDS-DATA] E8 Energy validation against measured telemetry.
 
 ## Part III – Figures and tables consolidation

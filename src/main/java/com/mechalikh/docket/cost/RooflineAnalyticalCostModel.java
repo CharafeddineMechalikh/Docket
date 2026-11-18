@@ -142,13 +142,16 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 					+ " draft tokens");
 		int v = draftTokens + 1;
 
-		double projections = 2.0 * model.activeParameters() * batch.sequences() * v;
-		double attention = 4.0 * model.getLayers() * model.queryDimension()
+		double projections = 2.0 * model.parallelism().parametersPerDevice(model) * batch.sequences() * v;
+		double attention = 4.0 * model.parallelism().layersPerStage(model)
+				* model.parallelism().queryDimensionPerShard(model)
 				* (v * (double) batch.totalContextTokens() + batch.sequences() * v * (v + 1.0) / 2.0);
-		double weights = model.weightBytes();
-		double cacheRead = model.kvBytesPerToken() * v * (double) batch.totalContextTokens();
-		double cacheWrite = model.kvBytesPerToken() * batch.sequences() * v;
-		double bytes = weights + cacheRead + cacheWrite + model.getActivationBytesPerSequence() * batch.sequences();
+		double weights = model.weightBytes() / model.parallelism().deviceCount();
+		double kvPerToken = model.kvBytesPerToken() / model.parallelism().deviceCount();
+		double cacheRead = kvPerToken * v * (double) batch.totalContextTokens();
+		double cacheWrite = kvPerToken * batch.sequences() * v;
+		double bytes = weights + cacheRead + cacheWrite + model.getActivationBytesPerSequence() * batch.sequences()
+				+ communicationBytes(model, batch.sequences() * v);
 		int stepTokens = batch.sequences() * v;
 		return score(model, device, projections + attention, bytes, stepTokens, batch);
 	}
@@ -162,8 +165,9 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	 * @return floating-point operations
 	 */
 	public double prefillFlops(ModelProfile model, int tokens, int cachedPrefixTokens) {
-		double projections = 2.0 * model.activeParameters() * tokens;
-		double attention = 4.0 * model.getLayers() * model.queryDimension()
+		double projections = 2.0 * model.parallelism().parametersPerDevice(model) * tokens;
+		double attention = 4.0 * model.parallelism().layersPerStage(model)
+				* model.parallelism().queryDimensionPerShard(model)
 				* (tokens * (double) cachedPrefixTokens + tokens * (tokens + 1.0) / 2.0);
 		return projections + attention;
 	}
@@ -177,9 +181,21 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	 * @return bytes
 	 */
 	public double prefillBytes(ModelProfile model, int tokens, int cachedPrefixTokens) {
-		double weights = model.weightBytes();
-		double cache = model.kvBytesPerToken() * (cachedPrefixTokens + tokens);
-		return weights + cache + model.getActivationBytesPerSequence();
+		double weights = model.weightBytes() / model.parallelism().deviceCount();
+		double cache = model.kvBytesPerToken() / model.parallelism().deviceCount() * (cachedPrefixTokens + tokens);
+		double comm = communicationBytes(model, 1);
+		return weights + cache + model.getActivationBytesPerSequence() + comm;
+	}
+
+	/**
+	 * Returns the collective and stage-transfer bytes one device pays for a step over {@code sequences}.
+	 * Tensor all-reduce moves the hidden activation of every token; pipeline hand-off sends the same
+	 * activation to the next stage. Both are charged at the device bandwidth in {@link #score}.
+	 */
+	protected double communicationBytes(ModelProfile model, int sequences) {
+		long elements = (long) model.getHiddenDimension() * sequences;
+		return model.parallelism().allReduceBytes(elements, model.getBytesPerParameter())
+				+ model.parallelism().pipelineHandoffBytes(sequences, model);
 	}
 
 	/**
@@ -190,8 +206,9 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	 * @return floating-point operations
 	 */
 	public double decodeFlops(ModelProfile model, DecodeBatch batch) {
-		double projections = 2.0 * model.activeParameters() * batch.sequences();
-		double attention = 4.0 * model.getLayers() * model.queryDimension() * batch.totalContextTokens();
+		double projections = 2.0 * model.parallelism().parametersPerDevice(model) * batch.sequences();
+		double attention = 4.0 * model.parallelism().layersPerStage(model)
+				* model.parallelism().queryDimensionPerShard(model) * batch.totalContextTokens();
 		return projections + attention;
 	}
 
@@ -203,10 +220,12 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	 * @return bytes
 	 */
 	public double decodeBytes(ModelProfile model, DecodeBatch batch) {
-		double weights = model.weightBytes();
-		double cacheRead = model.kvBytesPerToken() * batch.totalContextTokens();
-		double cacheWrite = model.kvBytesPerToken() * batch.sequences();
-		return weights + cacheRead + cacheWrite + model.getActivationBytesPerSequence() * batch.sequences();
+		double weights = model.weightBytes() / model.parallelism().deviceCount();
+		double kvPerToken = model.kvBytesPerToken() / model.parallelism().deviceCount();
+		double cacheRead = kvPerToken * batch.totalContextTokens();
+		double cacheWrite = kvPerToken * batch.sequences();
+		return weights + cacheRead + cacheWrite + model.getActivationBytesPerSequence() * batch.sequences()
+				+ communicationBytes(model, batch.sequences());
 	}
 
 	/**

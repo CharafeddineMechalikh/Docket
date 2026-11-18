@@ -119,6 +119,10 @@ public class Report {
 				+ fmt(scenario.getModel().getParameterCount() / 1e6, 1) + "M parameters, "
 				+ scenario.getModel().getQuantization() + "), provenance "
 				+ scenario.getModel().getProvenance().label());
+		if (!scenario.getModel().parallelism().isNone())
+			out.println("parallelism          : " + scenario.getModel().parallelism()
+					+ ", each device holds 1/" + scenario.getModel().parallelism().deviceCount()
+					+ " of the weights and cache");
 		out.println("device               : " + deviceSummary(scenario) + ", provenance "
 				+ scenario.deviceProvenance());
 		out.println("replicas             : " + runs.get(0).getReplicaStats().size());

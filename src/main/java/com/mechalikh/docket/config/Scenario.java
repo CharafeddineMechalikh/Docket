@@ -35,6 +35,7 @@ import com.mechalikh.docket.cost.ExecutionCostModel;
 import com.mechalikh.docket.cost.RooflineAnalyticalCostModel;
 import com.mechalikh.docket.domain.GpuProfile;
 import com.mechalikh.docket.domain.ModelProfile;
+import com.mechalikh.docket.domain.Parallelism;
 import com.mechalikh.docket.domain.Provenance;
 import com.mechalikh.docket.domain.TraceRecord;
 import com.mechalikh.docket.engine.ReplicaSpec;
@@ -299,6 +300,9 @@ public class Scenario {
 		model.setActiveParameterFraction(settings.number("model.activeParameterFraction", 1));
 		model.setProvenance(Provenance.parse(settings.text("model.provenance", "synthetic"), "model.provenance"));
 		model.applyDefaults();
+		Parallelism parallelism = Parallelism.parse(settings.text("model.tensorParallelSize", "1"),
+				settings.text("model.pipelineStages", "1"));
+		model.setParallelism(parallelism);
 		return model;
 	}
 

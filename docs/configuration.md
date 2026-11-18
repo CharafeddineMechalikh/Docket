@@ -101,6 +101,8 @@ invocation that produced it.
 | `model.name` | `model.id` | Free text |
 | `model.version` | empty | Free text, echoed |
 | `model.architecture` | `dense-transformer` | Free text, echoed |
+| `model.tensorParallelSize` | `1` | Devices sharing each layer; `hiddenDimension` must divide evenly, weights/heads/flops are sharded and a ring all-reduce of `2(n-1)/n` hidden activations is charged per step |
+| `model.pipelineStages` | `1` | Consecutive layer stages; `layers` must divide evenly, each stage holds `1/s` of layers and KV and pays a point-to-point activation hand-off |
 | `model.parameterCount` | required | Number with optional `K`, `M`, `B`, `T` suffix; commas allowed |
 | `model.layers` | required | Positive integer |
 | `model.hiddenDimension` | required | Positive integer, divisible by the number of heads |

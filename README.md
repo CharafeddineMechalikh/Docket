@@ -472,6 +472,8 @@ invocation.
 | `model.name` | `model.id` | Human-readable name |
 | `model.version` | empty | Free-form version label |
 | `model.architecture` | `dense-transformer` | Free-form architecture label |
+| `model.tensorParallelSize` | `1` | Devices sharing each layer; weights, heads and flops are sharded and an all-reduce is charged |
+| `model.pipelineStages` | `1` | Consecutive layer stages; layers and KV are split and an activation hand-off is charged |
 | `model.parameterCount` | required | Parameters, with optional `K`, `M`, `B` or `T` suffix, for example `7B` |
 | `model.layers` | required | Transformer layers |
 | `model.hiddenDimension` | required | Hidden size |
