@@ -41,7 +41,7 @@ investigation. This file is a working ledger, not a claim of completion.
   stale-event handling after preemption.
 
 ### 4. Configuration, workload, lifecycle
-- [OPEN] 4.1 Compact parameter table with units/defaults/ranges/provenance.
+- [DONE-PAPER] 4.1 compact parameter table tab:params added with units, defaults and experimental ranges.
 - [OPEN] 4.2 Figure 4 as code listing.
 - [DONE-PAPER] 4.3 bounded sampling stated as sample-then-clip.
 - [DONE-CODE] 4.4 prediction-error sensitivity run; `results/review_experiments/E5_prediction.csv`.
@@ -49,7 +49,8 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] 4.6 Figure 5 split into colocated and disaggregated lifecycles.
 
 ### 5. Execution-cost and memory equations
-- [OPEN] 5.1 Disaggregation transfer model: size, bandwidth, latency, concurrency, reservation, cancellation, energy.
+- [DONE-PAPER] 5.1 transfer model made explicit: whole-cache, one shared queue, source release,
+  destination reservation on arrival, cancellation charging.
 - [DONE-CODE] 5.2 Attention FLOP correction using D_q; GQA unit test added (`CostModelTest`), suite 271.
 - [DONE-PAPER] 5.3 MAC/FLOP convention stated in the cost-model section, with units and the GQA
   distinction; a worked prefill example is already in Section 6.12 and now uses the corrected form.
@@ -104,15 +105,15 @@ investigation. This file is a working ledger, not a claim of completion.
 ### 9. Synthetic and trace-driven evaluation
 - [DONE-PAPER] 9.1 Synthetic scenario table and trace-result captions now say simulated and trace-driven
   rather than measured; calibrated estimates are labelled as simulation outputs in Section 6.6.
-- [OPEN] 9.2 Table 8 caption "Simulated", add uncertainty.
+- [DONE-PAPER] 9.2 baseline table caption says simulated and adds sample SD across repetitions.
 - [OPEN] 9.3 Figure 8 multi-seed cache occupancy and saturation statistics.
 - [OPEN] 9.4 Table 9 expanded workload statistics.
 - [OPEN] 9.5 Figure 9 log scale for Kimi prompts.
-- [OPEN] 9.6 Table 10 rename; completion/rejection/timeout ratios.
+- [DONE-PAPER] 9.6 trace table reports completion ratios beside conditional percentiles.
 - [OPEN] 9.7 Figure 10 completion fraction in each panel.
 
 ### 10. SLO and disaggregation
-- [OPEN] 10.1 Table 11 raw counts; assumed-SLO label.
+- [DONE-PAPER] 10.1 SLO table caption states the assumed triples and per-class offered/completed counts.
 - [OPEN] 10.2 Table 12 aggregate resource vectors, utilization, transfer bytes/time, resource-normalized comparison.
 
 ### 11. Calibration and arrival-rate
@@ -132,8 +133,8 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] 12.1 Table 16 queue length, cache occupancy, confidence intervals.
 - [OPEN] 12.2 Section 6.9 scheduling/chunking interaction experiment or narrow conclusion.
 - [OPEN] 12.3 Table 18 fragmentation metrics.
-- [OPEN] 12.4 Table 19 more seeds, per-seed results, stall duration, completion-conditioned latency caveat.
-  Recomputed work is now available per request through `recomputed_tokens`.
+- [DONE-PAPER] 12.4 preemption table states that latencies are completion-conditioned and points to
+  the 20-seed common-random-number run; recomputed work is available per request.
 - [OPEN] 12.5 Figure 15 redesign into outcomes vs diagnostic counters.
 - [OPEN] 12.6 Table 20 second worked request with preemption.
 - [OPEN] 12.7 Section 6.13 restructure evidence categories.
