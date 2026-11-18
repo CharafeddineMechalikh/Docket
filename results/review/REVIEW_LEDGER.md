@@ -182,7 +182,10 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-CODE] Parallelism support: tensor/pipeline axes with validation, sharded cost and memory,
   all-reduce and hand-off accounting, config keys, console report, example and 3 new unit tests.
   Suite 276 tests, all passing.
-- [NEEDS-DATA] E8 Energy validation against measured telemetry.
+- [PARTIAL] E8: GPU board power fitted from NVML on the T4 (idle 10.297 W, 371 samples; active
+  34.784 W, 6 samples) and declared in the T4 scenario; energy column nonzero. Not a matched-workload
+  energy validation: active samples are sparse and the sampling workload differs from the scenario.
+  Capture: `examples/calibration/measurements/t4-power-nvml-2026-11-18.json`.
 
 ## Part III – Figures and tables consolidation
 - [OPEN] Rebuild figure plan (13 principal figures) and table plan (17 principal tables) without duplicating evidence.

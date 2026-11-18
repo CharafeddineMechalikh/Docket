@@ -1,0 +1,37 @@
+{
+  "device": "Tesla T4",
+  "power_source": "pynvml",
+  "scope": "GPU board power (NVML), not whole-system; no CPU/RAM/host/network",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "precision": "fp16",
+  "protocol": {
+    "idle_s": 20,
+    "active_s": 20,
+    "sample_every_s": 0.05,
+    "warmup": true
+  },
+  "idle_watts": {
+    "n": 371,
+    "mean_w": 10.297,
+    "sd_w": 0.342,
+    "median_w": 10.262,
+    "p95_w": 10.957,
+    "min_w": 9.765,
+    "max_w": 11.549
+  },
+  "active_watts": {
+    "n": 6,
+    "mean_w": 34.784,
+    "sd_w": 4.008,
+    "median_w": 36.391,
+    "p95_w": 38.146,
+    "min_w": 29.231,
+    "max_w": 38.245
+  },
+  "delta_watts": 24.487,
+  "caveats": [
+    "Active power has only six samples: a synchronous generate call blocks the Python sampling loop for roughly three seconds each, so the nominal 0.05 s cadence was not achieved during the active phase. The active mean and SD are reported as measured but are much less certain than the idle figures.",
+    "The workload that produced the active samples (repeated 128-token greedy generations from 512-token prompts) is not the same as the scenario's three-request stream, so this is a device-level power fit, not a validation of Docket's predicted energy against a matched workload.",
+    "NVML reports GPU board power only. CPU, RAM, host and network power are not included, so the figures are not whole-system Watts and must not be compared with the laptop battery estimate."
+  ]
+}

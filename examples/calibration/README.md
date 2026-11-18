@@ -117,12 +117,19 @@ python examples/calibration/measure_power.py idle --seconds 60
 python examples/calibration/measure_power.py load --seconds 90
 ```
 
-No power capture is committed yet. The machine used for the benchmark runs on AC, and the script
-refuses to record a discharge rate while `PowerOnline` is true, so the two power figures in the
-scenario are still zero and its energy column is zero. When an unplugged capture exists it will be
-committed under `measurements/battery-power-*.json` and the two values copied into
-`device.idlePowerWatts` and `device.activePowerWatts`. Until then this example calibrates service
-time only, and the results above say so.
+No whole-system capture is available for the laptop: it runs on AC and the script refuses to record
+a discharge rate while `PowerOnline` is true. Its two power figures remain zero and its energy column
+is zero; this example calibrates service time only.
+
+The GPU capture has device-level power instead. NVML on the same Kaggle T4 reported idle 10.297 W
+(371 samples, SD 0.342) and active 34.784 W (6 samples, SD 4.008) while the 0.5B model generated
+128-token responses; the raw capture is in `measurements/t4-power-nvml-2026-11-18.json`. These are
+GPU board Watts, not whole-system Watts, so they fit the `device` abstraction but cannot be compared
+with a battery discharge figure. The active phase yielded only six samples because each synchronous
+`generate` call blocks the Python sampling loop for about three seconds, so the active mean is far
+less certain than the idle mean. The fitted watts are now declared in `t4-gpu-qwen05b.properties` and
+its energy column is nonzero, but no matched-workload energy validation was performed: the sampling
+workload is not the scenario's request stream. This is a device-level power fit, not an E8 validation.
 
 ## A second capture on one GPU
 
