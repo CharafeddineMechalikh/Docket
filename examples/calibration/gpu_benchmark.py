@@ -21,7 +21,8 @@ Usage, in a Colab/Kaggle cell (T4, P100, A100 all fit a 0.5B model in fp16):
     !python gpu_benchmark.py
     # or with a different model / precision:
     !python gpu_benchmark.py --model Qwen/Qwen2.5-0.5B-Instruct --dtype fp16 \
-        --prompt-lengths 256,512,1024 --depths 0,512,2048 --generated 128 --repeats 5
+        --prompt-lengths 256,512,1024 --depths 0,512,2048 --generated 128 \
+        --repeats 10 --order shuffled --peak-bandwidth-gbs 320
 
 Paste back the whole "PASTE THIS BACK" block, and attach the JSON file if you can.
 Nothing here measures power: the coefficients are for service time only.
@@ -30,6 +31,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
+import statistics
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -129,8 +132,12 @@ def main() -> None:
     ap.add_argument("--prompt-lengths", default="256,512,1024")
     ap.add_argument("--depths", default="0,512,2048")
     ap.add_argument("--generated", type=int, default=128)
-    ap.add_argument("--repeats", type=int, default=5)
+    ap.add_argument("--repeats", type=int, default=10)
     ap.add_argument("--warmup", type=int, default=2)
+    ap.add_argument("--order", choices=("fixed", "shuffled"), default="shuffled",
+                    help="shuffling removes warm-up/clock drift from the one-sweep fit")
+    ap.add_argument("--peak-bandwidth-gbs", type=float, default=None,
+                    help="optional datasheet HBM bandwidth, to flag an overhead-bound fit")
     ap.add_argument("--output", default=None)
     # In a notebook cell, sys.argv can still carry the kernel's own "-f kernel-....json" flag.
     # Ignore anything we do not recognise so the script runs both as `!python gpu_benchmark.py`
@@ -160,11 +167,22 @@ def main() -> None:
     lengths = [int(x) for x in args.prompt_lengths.split(",") if x.strip()]
     depths = [int(x) for x in args.depths.split(",") if x.strip()]
 
-    print("Warming up and measuring prefill...")
-    prefill = [measure_prefill(model, vocab, n, device, args.warmup, args.repeats) for n in lengths]
-    print("Measuring batch-1 decode...")
-    decode = [measure_decode(model, tokenizer, vocab, d, args.generated, device,
-                             args.warmup, args.repeats) for d in depths]
+    # One shuffled sweep interleaves the points, so an allocation or clock ramp affects no single
+    # length. The seed makes the order reproducible and the results are reported back in input order.
+    rng = random.Random(0)
+    points = [("prefill", n) for n in lengths] + [("decode", d) for d in depths]
+    if args.order == "shuffled":
+        rng.shuffle(points)
+    prefill_by_n, decode_by_d = {}, {}
+    for kind, value in points:
+        print(f"Measuring {kind} {value}...", flush=True)
+        if kind == "prefill":
+            prefill_by_n[value] = measure_prefill(model, vocab, value, device, args.warmup, args.repeats)
+        else:
+            decode_by_d[value] = measure_decode(model, tokenizer, vocab, value, args.generated,
+                                                device, args.warmup, args.repeats)
+    prefill = [prefill_by_n[n] for n in lengths]
+    decode = [decode_by_d[d] for d in depths]
 
     # Fit exactly as examples/calibration/fit.py does: prefill totals, decode at depth 0.
     total_flops = sum(prefill_flops(parameters, layers, kv_dimension, r["tokens"]) for r in prefill)
@@ -203,7 +221,8 @@ def main() -> None:
             "weight_bytes": weight_bytes, "kv_bytes_per_token": kv_bytes_per_token,
             "vocabulary_size": vocab,
         },
-        "settings": {"repeats": args.repeats, "warmup": args.warmup, "generated": args.generated},
+        "settings": {"repeats": args.repeats, "warmup": args.warmup, "generated": args.generated,
+                     "order": args.order, "peak_bandwidth_gbs": args.peak_bandwidth_gbs},
         "prefill": prefill,
         "decode": decode,
         "fit": {
@@ -226,17 +245,27 @@ def main() -> None:
     print(f"Engine:  {result['engine']}")
     print(f"Model:   {args.model}, {args.dtype}, {parameters:,} parameters, "
           f"{layers} layers, {kv_heads} kv heads x {head_dim}")
-    print(f"Settings: {args.repeats} measured reps, {args.warmup} warmup, {args.generated} decode tokens")
-    print("\nPrefill measurements:")
+    print(f"Settings: {args.repeats} measured reps, {args.warmup} warmup, {args.generated} decode tokens, "
+          f"{args.order} order")
+    print("\nPrefill measurements (mean seconds +/- sample SD):")
     for r in prefill:
-        print(f"  {r['tokens']:>5} tokens : {r['tokens_per_second']:8.2f} tok/s, {r['seconds']:8.4f} s")
+        print(f"  {r['tokens']:>5} tokens : {r['tokens_per_second']:8.2f} tok/s, "
+              f"{r['seconds']:8.4f} +/- {statistics.stdev(r['samples_s']):.4f} s")
     print("\nDecode measurements (batch 1):")
     for r in decode:
         print(f"  depth {r['depth']:>4}   : {r['tokens_per_second']:8.2f} tok/s, "
-              f"mean context {r['mean_context']:.1f}")
+              f"mean context {r['mean_context']:.1f}, "
+              f"{r['seconds']:.4f} +/- {statistics.stdev(r['samples_s']):.4f} s")
     print("\nFit:")
     print(f"  achieved FLOPS      : {achieved_flops:.4e}  ({achieved_flops/1e12:.4f} TFLOPS)")
     print(f"  effective bandwidth : {bandwidth:.6e}  ({bandwidth/1e9:.3f} GB/s)")
+    if args.peak_bandwidth_gbs:
+        fraction = (bandwidth / 1e9) / args.peak_bandwidth_gbs
+        print(f"  peak HBM bandwidth  : {args.peak_bandwidth_gbs:.1f} GB/s "
+              f"(fit is {100*fraction:.0f}% of peak)")
+        if fraction < 0.5:
+            print("  WARNING: the decode fit is dominated by engine overhead, not HBM bandwidth;")
+            print("           it is an engine-effective rate, not a device bandwidth.")
     print("\nValidation (Docket roofline prediction vs measured):")
     for v in validation:
         print(f"  {v['point']:<20} measured {v['measured_s']:8.4f} s, "
