@@ -45,7 +45,7 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] 4.2 Figure 4 as code listing.
 - [DONE-PAPER] 4.3 bounded sampling stated as sample-then-clip.
 - [DONE-CODE] 4.4 prediction-error sensitivity run; `results/review_experiments/E5_prediction.csv`.
-- [OPEN] 4.5 Table 4 expanded with precision, reservations, policies, drain policy.
+- [DONE-PAPER] 4.5 scenario table expanded with precision, reservations, policies, queue/drain and horizon.
 - [OPEN] 4.6 Figure 5 split into colocated and disaggregated lifecycles.
 
 ### 5. Execution-cost and memory equations
@@ -67,7 +67,7 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] 5.9 Algorithm 2: ordering bias, partial reservation, context-limit completion.
 
 ### 6. KV-cache, scheduling, preemption
-- [OPEN] 6.1 Activation reservation provenance.
+- [DONE-PAPER] 6.1 activation and runtime reservations explicitly declared as configured quantities.
 - [OPEN] 6.2 Internal fragmentation metrics and block-size experiment.
 - [OPEN] 6.3 Figure 7 memory-budget redraw.
 - [DONE-PAPER] 6.4 scheduling results explicitly conditional on non-overlapping prefill priority.
