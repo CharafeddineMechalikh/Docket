@@ -180,9 +180,10 @@ investigation. This file is a working ledger, not a claim of completion.
   interleaved at 512 completes 37 with zero refusals.
 - [DONE-CODE] E5 Prediction-error sensitivity: oracle/constant/bias factors 0.5--1.5 runs;
   `results/review_experiments/E5_prediction.csv`.
-- [SCOPE] E6 Resource-normalized disaggregation: the paper now states that equal device count is not
-  equal resource budget and defers the resource-normalized experiment; building matched compute/bandwidth/
-  power profiles and re-running the comparison is future work.
+- [DONE-CODE] E6 resource-normalized disaggregation: `ex13-resource-normalized.properties` aggregates
+  the specialised fleet's 330 TFLOP/s, 10750 GB/s, 264 GiB and 1550 W on one colocated device. It
+  completes 1452 requests at 82 ms p99 TTFT vs 1450 and 271 ms for the four-card fleet, bounding the
+  disaggregation claim to a device-count comparison. `results/review_experiments/E6_README.md`.
 - [DONE-CODE] E7 Cache fragmentation: block sizes 8/16/32 runs with peak occupancy, refusals and
   completions; `results/review_experiments/E7_fragmentation.csv` and raw per-request tables.
 - [DONE-CODE] Parallelism support: tensor/pipeline axes with validation, sharded cost and memory,
