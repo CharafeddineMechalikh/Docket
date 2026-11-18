@@ -132,7 +132,10 @@ def main() -> None:
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--warmup", type=int, default=2)
     ap.add_argument("--output", default=None)
-    args = ap.parse_args()
+    # In a notebook cell, sys.argv can still carry the kernel's own "-f kernel-....json" flag.
+    # Ignore anything we do not recognise so the script runs both as `!python gpu_benchmark.py`
+    # and when its body is executed directly in a Colab/Kaggle cell.
+    args, _unknown = ap.parse_known_args()
 
     if not torch.cuda.is_available():
         raise SystemExit("No CUDA GPU visible. Run this on Colab (T4) or a Kaggle GPU notebook.")
