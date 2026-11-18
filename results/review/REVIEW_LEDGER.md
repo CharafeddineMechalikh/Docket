@@ -76,7 +76,8 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] 7.1 Energy horizon: equations and appendix now use H_eff = max(H, t_last), with the
   arrival horizon kept for utilisation. Code already charges full steps and enforces the floor; no
   code change needed.
-- [OPEN] 7.2 Rename per-request energy as allocated active energy; compare allocation rules.
+- [DONE-PAPER] 7.2 Per-request energy renamed allocated active energy; the paper states that equal
+  splitting is an accounting convention, not marginal energy, and defers work-proportional allocation.
 - [OPEN] 7.3 Narrow energy claims while power uncalibrated.
 - [OPEN] 7.4 Table 5 add metric type and statistical population.
 - [OPEN] 7.5 Allocated decode service time naming.
@@ -96,7 +97,8 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] 8.7 Simulation throughput per wall-clock second.
 
 ### 9. Synthetic and trace-driven evaluation
-- [OPEN] 9.1 Evidence classification terminology: verified/simulated/trace-driven/calibrated/independently validated.
+- [DONE-PAPER] 9.1 Synthetic scenario table and trace-result captions now say simulated and trace-driven
+  rather than measured; calibrated estimates are labelled as simulation outputs in Section 6.6.
 - [OPEN] 9.2 Table 8 caption "Simulated", add uncertainty.
 - [OPEN] 9.3 Figure 8 multi-seed cache occupancy and saturation statistics.
 - [OPEN] 9.4 Table 9 expanded workload statistics.
@@ -128,7 +130,8 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] 12.7 Section 6.13 restructure evidence categories.
 
 ### 13. Threats and conclusion
-- [OPEN] 13.1 Remove "omissions are extensions not corrections" claim; specify constraints.
+- [DONE-PAPER] 13.1 The claim that omissions are not corrections was removed; the paper now states
+  how each omitted mechanism could change the reported conclusions.
 - [OPEN] 13.2 Validation-dimension table; intra-node disaggregation limitation.
 - [OPEN] 13.3 Conclusion rewritten around contribution/verification/validation/findings/limits.
 - [OPEN] 13.4 Future work prioritise external latency validation before new mechanisms.
