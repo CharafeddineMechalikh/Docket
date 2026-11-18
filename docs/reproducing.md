@@ -57,7 +57,7 @@ the strict check reads as a malformed tag.
 mvn test
 ```
 
-The suite is 269 JUnit 5 tests and takes about twenty seconds on the development machine. It runs
+The suite is 270 JUnit 5 tests and takes about twenty seconds on the development machine. It runs
 the real engine end to end; there are no stubs and no simulated success. The layers are described in
 the [README](../README.md#testing). Three of them matter when checking a result:
 

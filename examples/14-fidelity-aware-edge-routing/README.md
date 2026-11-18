@@ -76,9 +76,9 @@ capacity, which is one reason the two studies differ.
 ## Measured results
 
 A request counts as served when its final state is `COMPLETED` **and** it meets its end-to-end
-class objective. Docket's `all_slo_met` flag is false for every request here because the generated
-trace states no per-token objective; it is deliberately not used. Each cell is the mean over 20
-seeds, so these are attainment ratios, not latency predictions.
+class objective. The generated trace states a first-token and an end-to-end target but no token-time
+target, so that check is not applicable; the two stated targets decide the service-level columns.
+Each cell is the mean over 20 seeds, so these are attainment ratios, not latency predictions.
 
 | Overhead | naive, full fidelity | ladder only | static edge + ladder | static edge, no ladder | joint, no ladder | joint + ladder |
 |---|---:|---:|---:|---:|---:|---:|
@@ -100,9 +100,9 @@ Reading the grid:
   is a second measurement of P2's `placement × ladder × overhead` interaction (partial η² = 0.692).
 - **Fidelity is priced, not free.** Under the joint policy the mean generated-token ratio falls from
   0.90 at 1x to 0.42 at 3x: about 58% of the requested reasoning is shed. Docket charges the
-  shorter answer in its `token_weighted_goodput` column; the two goodput columns are synthetic
-  proxies, not measured answer accuracy, and both are zero in this example because no request
-  satisfies every stated SLO.
+  shorter answer in its `token_weighted_goodput` column. The three goodput columns are synthetic
+  proxies, not measured answer accuracy; the fidelity and generated-token columns stay the
+  informative signals here because the scenario uses the default linear quality curve.
 
 This is the heterogeneous regime of P1's capacity experiment: a cloud card seven times the edge
 server (700 vs 100 TFLOPS) behind a fast hop. P1 measured +65.7 points there and −3.6 to −19.6 when

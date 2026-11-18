@@ -44,7 +44,7 @@ caption for the first three and the fidelity policy).
 
 | Quantity | Old | New | Source |
 |---|---:|---:|---|
-| Tests | 242 (abstract, contributions, code availability, test suite), 220 (reproduction) | **269** | `mvn test`: `Tests run: 269, Failures: 0, Errors: 0` |
+| Tests | 242 (abstract, contributions, code availability, test suite), 220 (reproduction) | **270** | `mvn test`: `Tests run: 270, Failures: 0, Errors: 0` |
 | Unit tests | 147 | **167** | same run |
 | Integration tests | 19 | **26** | same run |
 | Worked examples | 12 / 13 | **14** | `examples/` directory |
@@ -79,6 +79,22 @@ caption for the first three and the fidelity policy).
   updated. The 512-token prefill residual (+27.4%) is reported in all of them, not fitted away.
 - Calibration README and the root README gained GPU sections with the full validation table and the
   engine-effective-bandwidth caveat.
+
+## SLO aggregation corrected
+
+- `SloChecks.allMet` now ignores objectives that a request did not state; it returns `null` only when
+  none of the three was stated. A regression test in `MetricsTest` covers a single-objective request
+  that meets or misses its target and a token-pace-only request. Suite: 270 tests, all passing.
+- The paper states the rule where goodput is defined and where Example 14 is introduced: an objective
+  at zero is not applicable, and a request contributes when the stated targets hold. The comparison
+  table narrative carries no flag semantics.
+- The Example 14 factorial was regenerated: 6 arms x 4 overheads x 20 seeds. The `served` metric is
+  `COMPLETED` and `e2e_met`, so the six-arm grid is unchanged; the goodput columns now reflect the
+  stated first-token and end-to-end targets.
+- `aggregate.py`, `FINDINGS.md` and the Example 14 README describe the same rule.
+- Conclusion: the future-work paragraph now names the missing context-dependent compute curve and
+  power telemetry; the calibration paragraph states that the CPU and T4 coefficients belong to their
+  named scenarios and must not be mixed. Test counts are 270 throughout.
 
 ## Not changed
 

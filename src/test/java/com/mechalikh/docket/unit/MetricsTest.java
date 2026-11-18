@@ -172,6 +172,23 @@ class MetricsTest {
 	}
 
 	@Test
+	void allMetIgnoresObjectivesThatWereNotStated() {
+		InferenceRequest met = served(7, 0, 0.5, 1.5, 3).setEndToEndDeadline(2.0);
+		met.finish(RequestState.COMPLETED, "", 1.5);
+		assertTrue(SloChecks.ttftMet(met) == null);
+		assertTrue(SloChecks.tpotMet(met) == null);
+		assertTrue(SloChecks.allMet(met));
+
+		InferenceRequest missed = served(8, 0, 0.5, 1.5, 3).setEndToEndDeadline(1.0);
+		missed.finish(RequestState.COMPLETED, "", 1.5);
+		assertFalse(SloChecks.allMet(missed));
+
+		InferenceRequest paceOnly = served(9, 0, 0.5, 1.5, 3).setTpotTarget(1.0);
+		paceOnly.finish(RequestState.COMPLETED, "", 1.5);
+		assertTrue(SloChecks.allMet(paceOnly));
+	}
+
+	@Test
 	void fieldAndApplicableHelpersEncodeTheTriState() {
 		assertEquals("", SloChecks.field(null));
 		assertEquals("true", SloChecks.field(Boolean.TRUE));

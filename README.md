@@ -1097,7 +1097,7 @@ The suite runs on JUnit 5 against the real engine, with no stubs and no simulate
 | Command line | 16 | Exit codes, `-D` overrides, artifact layout, the unused-key warning, JSON quoting |
 | Examples | 55 | The class-loading hook and its three error paths, each example policy against a hand-built load snapshot including the tier order and budget guard of the edge-placement example, the prompt-size crossover of the offloading example and the pack-onto-the-fullest rule and its batch cap of the consolidation example, every example scenario loading and running, and the disaggregation example's sibling scenarios splitting their deployment flag |
 
-Total: 269 tests. A full run takes about twenty seconds on the development machine.
+Total: 270 tests. A full run takes about twenty seconds on the development machine.
 
 The invariant layer is the important one for published results. The result object verifies itself
 when it is built: every arrived request is terminal exactly once, completed requests do not
@@ -1196,7 +1196,7 @@ effort. Items marked `1.1` shipped after the 1.0.1 release and are part of the c
       (0.8175 on the Qwen objectives run) instead of not applicable.
 - [x] Fourteen worked examples, each with its own tests and measured result.
 - [x] A strict properties loader, a CLI with exit codes, and CSV, JSONL and console artifacts.
-- [x] Reproducible repetitions and 269 tests, including an accounting invariant per run.
+- [x] Reproducible repetitions and 270 tests, including an accounting invariant per run.
 - [x] `1.1` A fleet of unlike device profiles, one replica per machine, each with its own serving
       limits, so a phone and a datacenter card can answer the same model.
 - [x] `1.1` One access link per bearer, a first-in first-out store-and-forward queue in each

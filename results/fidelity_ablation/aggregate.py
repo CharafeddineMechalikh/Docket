@@ -1,9 +1,9 @@
 """Aggregate the Example 14 fidelity/placement ablation into results/fidelity_ablation.
 
 Metric definition: a request is *served* when its final state is COMPLETED and
-its end-to-end response meets the class objective (``e2e_met``).  Docket's
-``all_slo_met`` column is false for every request in this scenario because the
-trace carries a zero token-time objective, so it is not used here.
+its end-to-end response meets the class objective (``e2e_met``). The generated
+trace carries no token-time objective, so that check is not applicable; the
+end-to-end agreement is the selective signal reported here.
 """
 from __future__ import annotations
 
@@ -119,8 +119,8 @@ def findings(runs: pd.DataFrame, hashes: dict[str, str]) -> str:
         "",
         "A request counts as served when its final state is `COMPLETED` **and** it meets",
         "its end-to-end class objective (0.80 s for retrieval, 0.25 s for control).",
-        "Docket's `all_slo_met` column is false for every request because the generated",
-        "trace carries a zero token-time objective; it is deliberately not used.",
+        "The generated trace states a first-token and an end-to-end objective but no",
+        "token-time target, so that check is not applicable to these requests.",
         "",
         "| Overhead | naive, full fidelity | ladder only | static edge + ladder | static edge, no ladder | joint, no ladder | joint + ladder |",
         "|---|---|---|---|---|---|---|",
@@ -169,9 +169,11 @@ def findings(runs: pd.DataFrame, hashes: dict[str, str]) -> str:
         "fidelity share), `token_weighted_goodput` (delivered over requested tokens), and",
         "`model_quality_weighted_goodput` (the configurable `quality.*` curve). All three",
         "are post-hoc synthetic proxies, not measured answer quality, and none changes a",
-        "routing or admission decision. In Example 14 the token-time objective is zero,",
-        "so no request satisfies every SLO and all three columns are zero; the fidelity",
-        "and generated-token columns remain the informative signals here.",
+        "routing or admission decision. The generated trace states a first-token and an",
+        "end-to-end objective but no token-time target, so the pace check is not",
+        "applicable; a request contributes when the two stated targets hold. The fidelity",
+        "and generated-token columns remain the informative signals here because the",
+        "scenario uses the default linear quality curve.",
         "",
         "## What this does not establish",
         "",

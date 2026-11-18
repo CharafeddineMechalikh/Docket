@@ -99,7 +99,9 @@ public final class SloChecks {
 		Boolean tpot = tpotMet(request);
 		if (ttft == null && endToEnd == null && tpot == null)
 			return null;
-		return Boolean.TRUE.equals(ttft) && Boolean.TRUE.equals(endToEnd) && Boolean.TRUE.equals(tpot);
+		return (ttft == null || Boolean.TRUE.equals(ttft))
+				&& (endToEnd == null || Boolean.TRUE.equals(endToEnd))
+				&& (tpot == null || Boolean.TRUE.equals(tpot));
 	}
 
 	/**
