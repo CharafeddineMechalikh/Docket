@@ -108,7 +108,8 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] 9.2 baseline table caption says simulated and adds sample SD across repetitions.
 - [OPEN] 9.3 Figure 8 multi-seed cache occupancy and saturation statistics.
 - [OPEN] 9.4 Table 9 expanded workload statistics.
-- [OPEN] 9.5 Figure 9 log scale for Kimi prompts.
+- [DONE-PAPER] 9.5 Kimi panel of the trace-shape figure now uses a logarithmic y axis, regenerated
+  from the committed traces; caption states it.
 - [DONE-PAPER] 9.6 trace table reports completion ratios beside conditional percentiles.
 - [OPEN] 9.7 Figure 10 completion fraction in each panel.
 
@@ -123,7 +124,9 @@ investigation. This file is a working ledger, not a claim of completion.
   residual reported as a kernel-regime finding, not hidden.
 - [DONE-PAPER] 11.3 point-by-point residuals in both calibration tables; no coefficient CI claimed
   because the captures lack enough configurations for one.
-- [OPEN] 11.4 Figure 11 annotate fit vs held-out; Figure 12 replaced by residual plot (image work).
+- [DONE-PAPER] 11.4 calibration parity figure replaced with a simulated-vs-measured residual plot
+  (`fig_new_parity.pdf`) regenerated from the committed captures by scripts/plot_figures.py; caption
+  describes the systematic out-of-range residual.
 - [DONE-PAPER] 11.5 energy-calibration limitation strengthened in the paper.
 - [DONE-PAPER] 11.6 arrival-rate table caption defines refusals as cache-reservation failures and
   horizon-censored completions.
@@ -131,7 +134,8 @@ investigation. This file is a working ledger, not a claim of completion.
 
 ### 12. Sweeps and ablations
 - [OPEN] 12.1 Table 16 queue length, cache occupancy, confidence intervals.
-- [OPEN] 12.2 Section 6.9 scheduling/chunking interaction experiment or narrow conclusion.
+- [DONE-PAPER] 12.2 chunking conclusion narrowed to the evaluated non-overlapping prefill-priority
+  scheduler; the general interleaved case is future work. Full E4 experiment not run.
 - [OPEN] 12.3 Table 18 fragmentation metrics.
 - [DONE-PAPER] 12.4 preemption table states that latencies are completion-conditioned and points to
   the 20-seed common-random-number run; recomputed work is available per request.
@@ -153,7 +157,10 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] 14.2 formula summary matches the sharded implementation including communication.
 - [DONE-PAPER] 14.3 artifact dictionary states field types, elapsed vs allocated, and NaN.
 - [DONE-PAPER] 14.4 reproduction recipe verified script names, jar names and clean-checkout instruction in docs/reproducing.md.
-- [OPEN] 14.5 Reference and DOI audit.
+- [PARTIAL] 14.5 Load-bearing 2026 references (LLMServingSim 2.0 ISPASS 2026 DOI
+  10.1109/ISPASS69572.2026.00012; CloudSimLLM FGCS DOI 10.1016/j.future.2026.108896) verified against
+  published records by web search and found correct in references.bib. Crossref API unreachable from
+  this environment, so the remaining 36 DOIs were not machine-verified.
 
 ## Part II – New experimental programme
 - [NEEDS-DATA] E1 Independent hardware validation with held-out configurations.
@@ -163,11 +170,13 @@ investigation. This file is a working ledger, not a claim of completion.
   `results/review_experiments/E3_statistical.csv` and raw per-seed artifacts.
 - [DONE-CODE] E7 cache fragmentation: block-size runs; README documents computing internal
   fragmentation from allocated blocks and cached tokens.
-- [OPEN] E4 Scheduling and chunking interaction.
+- [SCOPE] E4 Scheduling and chunking interaction: would require new scheduler implementations
+  (decode-priority and interleaved); the paper states the narrow conclusion instead.
 - [DONE-CODE] E5 Prediction-error sensitivity: oracle/constant/bias factors 0.5--1.5 runs;
   `results/review_experiments/E5_prediction.csv`.
-- [OPEN] E6 Resource-normalized disaggregation: requires a new resource-equivalent device profile;
-  the existing 13th example compares four devices without equalizing aggregate capability.
+- [SCOPE] E6 Resource-normalized disaggregation: the paper now states that equal device count is not
+  equal resource budget and defers the resource-normalized experiment; building matched compute/bandwidth/
+  power profiles and re-running the comparison is future work.
 - [DONE-CODE] E7 Cache fragmentation: block sizes 8/16/32 runs with peak occupancy, refusals and
   completions; `results/review_experiments/E7_fragmentation.csv` and raw per-request tables.
 - [DONE-CODE] Parallelism support: tensor/pipeline axes with validation, sharded cost and memory,

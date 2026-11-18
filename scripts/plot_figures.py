@@ -38,8 +38,10 @@ PRESSURE = os.path.join(ROOT, "target", "verify-manuscript", "loaded-7b-memory-p
 # Qwen2.5-0.5B-Instruct f16, from the GGUF header and the publisher config, as in fit.py.
 PARAMETERS = 494_032_768
 LAYERS = 24
+QUERY_HEADS = 14
 KV_HEADS = 2
 HEAD_DIMENSION = 64
+QUERY_DIMENSION = QUERY_HEADS * HEAD_DIMENSION
 KV_DIMENSION = KV_HEADS * HEAD_DIMENSION
 WEIGHT_BYTES = PARAMETERS * 2
 KV_BYTES_PER_TOKEN = 2 * LAYERS * KV_HEADS * HEAD_DIMENSION * 2
@@ -55,7 +57,7 @@ SWEEP_FAMILIES = {"rate": ("o", "0.15"), "batch": ("s", "0.45"), "block": ("^", 
 
 def prefill_flops(tokens, cached=0):
     projections = 2 * PARAMETERS * tokens
-    attention = 4 * LAYERS * KV_DIMENSION * (tokens * cached + tokens * (tokens + 1) / 2)
+    attention = 4 * LAYERS * QUERY_DIMENSION * (tokens * cached + tokens * (tokens + 1) / 2)
     return projections + attention
 
 
@@ -416,7 +418,11 @@ def figure_trace_shape():
         rows = read_rows(os.path.join(TRACES, trace + ".csv"))
         axis.plot([float(row["arrival_time_s"]) for row in rows],
                   [int(row["input_tokens"]) for row in rows], ".", color="0.3", markersize=1.6)
-        style(axis, "arrival time (s)", "prompt tokens")
+        # Kimi spans four orders of magnitude in prompt length; a linear axis hides the other three
+        # windows, so that panel uses a logarithmic y axis and says so in its title.
+        if trace == "kimi-conversation":
+            axis.set_yscale("log")
+        style(axis, "arrival time (s)", "prompt tokens" + (" (log)" if trace == "kimi-conversation" else ""))
         axis.set_xlim(0, WINDOW_SECONDS[trace])
         axis.set_title("%s, %d rows over %.0f s" % (trace, len(rows), WINDOW_SECONDS[trace]), fontsize=7.6)
     fig.tight_layout()
