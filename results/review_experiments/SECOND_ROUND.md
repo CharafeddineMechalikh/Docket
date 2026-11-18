@@ -1,0 +1,23 @@
+# Second round of review experiments
+
+All numbers were produced from the released build by `scripts/review_experiments_2.py`
+(rounds E9--E12) and `scripts/ParallelismProbe.java` (E13). Raw per-repetition and per-request
+artifacts stay under `raw/`. Every row is a simulator run, not a hand calculation.
+
+| File | Question |
+| --- | --- |
+| `E9_victim.csv` | Do the three victim-selection policies differ under overload? Five repetitions of the loaded scenario, one per policy. |
+| `E10_alpha.csv` | How sensitive is the loaded-scenario result to the full-cache-read assumption? `cost.kvReadFraction` in {0.25, 0.5, 0.75, 1.0}, three repetitions. |
+| `E11_transfer.csv` | Does the disaggregation result survive a slower KV fabric? Fabric capacity 1--400 Gb/s and latency 0.5--20 ms on the identical-profile 1+3 deployment, three repetitions. |
+| `E12_baseline_dispersion.csv` | Mean, SD and median for every baseline-table metric over three repetitions, so the table can print dispersion. |
+| `E13_parallelism.csv` | Per-device and aggregate flops, bytes and communication for one decode step at tensor sizes 1/2/4 and pipeline stages 1/2, computed by the released cost model. |
+
+Two results are worth reading in full rather than as a single number.
+
+* The victim rule is second order here. Newest-first and lowest-priority give identical outcomes
+  because the workload has one service class and therefore no priority spread; longest-context
+  completes 1.2 more requests on average but recomputes 38% more tokens. The recompute ratio is
+  `recomputed_tokens / (input_tokens + recomputed_tokens)` summed over all request rows.
+* KV fabric bandwidth matters at the extreme: at 1 Gb/s only 389 of 2,000 requests finish and mean
+  TTFT is 109 s, while at 10 Gb/s and above 1,443--1,444 finish and mean TTFT is 0.18--0.26 s.
+  Fabric latency is second order over the tested range.

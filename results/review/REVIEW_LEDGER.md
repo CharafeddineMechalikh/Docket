@@ -102,8 +102,9 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] 8.3 examples referenced by compact capability grouping in the text.
 - [DONE-PAPER] 8.4 factorial table states fixed-trace design, zero per-seed SD and no CI claim; token ratio and grid documented in FINDINGS.md.
 - [DONE-PAPER] 8.5 three reproducibility concepts distinguished in Determinism.
-- [DONE-CODE] 8.6 Test-count discrepancy: verified 277 total, 170 unit, 27 integration, 2 invariant,
-  3 regression, 16 CLI, 55 examples (GQA and truncation tests added); all docs corrected.
+- [DONE-CODE] 8.6 Test-count discrepancy: verified 280 total, 174 unit, 28 integration, 2 invariant,
+  5 regression, 16 CLI, 55 examples (GQA, truncation, first-token, cache-read fraction and stale-event
+  tests added); all docs corrected.
 - [DONE-PAPER] 8.7 ~60 requests/s wall clock reported in Implementation and docs.
 
 ### 9. Synthetic and trace-driven evaluation
@@ -190,7 +191,7 @@ investigation. This file is a working ledger, not a claim of completion.
   completions; `results/review_experiments/E7_fragmentation.csv` and raw per-request tables.
 - [DONE-CODE] Parallelism support: tensor/pipeline axes with validation, sharded cost and memory,
   all-reduce and hand-off accounting, config keys, console report, example and 3 new unit tests.
-  Suite 277 tests, all passing.
+  Suite 280 tests, all passing.
 - [DONE-CODE] E8: dense background-threaded NVML capture on the T4. Idle 10.571 W (371 samples);
   fit workload 46.15 W (408 samples, 1003.58 J measured); held-out workload 40.787 W (543 samples,
   1184.39 J measured). Two-level prediction from fit watts gives 1340.15 J, a 13.15% error, reported
@@ -203,6 +204,33 @@ investigation. This file is a working ledger, not a claim of completion.
 
 ## Part IV – Author checklist A-E
 - Each item above maps to checklist entries; no checkmark without evidence as defined at the top.
+
+## Part V – Second detailed review round (all items closed)
+- [DONE-CODE] First-token convention audited: the prefill's last position produces the first token's
+  logit, so TTFT at prefill completion is correct. A speculative "charge a decode step" fix collapsed
+  completions from 35 to 1 and was reverted. The convention is now justified in §4.2 and pinned by two
+  integration tests (first token at prefill completion; one-token request costs zero decode iterations).
+- [DONE-CODE] `cost.kvReadFraction` implements the cache-read sensitivity knob. Unit test and
+  `E10_alpha.csv` report completion 47.0/31.3/39.3/36.7 at $\alpha$ 0.25/0.5/0.75/1.0.
+- [DONE-CODE] Victim policies compared over five repetitions (`E9_victim.csv`); lowest-priority is
+  indistinguishable from newest-first in a single-class workload, longest-context completes slightly
+  more while recomputing 38% more tokens. Allocation-order sensitivity stated as unstudied.
+- [DONE-CODE] Fabric sensitivity sweep (`E11_transfer.csv`): 1 Gb/s collapses the disaggregated run,
+  10 Gb/s and above restore it; latency is second order.
+- [DONE-CODE] Parallelism verification (`E13_parallelism.csv` and Appendix formula table) shows
+  aggregate work invariant across $T\times S$ groups, exact reduction to the unsharded case, and a
+  growing communication term.
+- [DONE-CODE] Stale-event regression tests for the cancellation path, plus a unique-identifier check.
+  Suite 280 tests.
+- [DONE-PAPER] Abstract harmonised on measured T4 watts vs unvalidated run-level energy; Kimi energy
+  decomposition corrected (active 790 Wh plus idle 344 Wh, not idle-only 400 Wh); per-device and fleet
+  energy equations added; provenance split into input provenance and output evidence status with
+  per-field propagation; validation taxonomy and cost-model scope tables added; calibration points
+  classified as fitting/in-domain/out-of-domain with residual distributions; metric hierarchy and SLO
+  target values shown; finite-horizon language tightened; analysis of oracle prediction, cache-read
+  sensitivity, victim rules and fabric sensitivity added.
+- [VERIFIED] Table 1 records implementational support and `tab:impllevels` separates implementation
+  level from evidence; no cross-tool validation ranking is claimed.
 
 ## Part VI – Acceptance criteria
 - [DONE-CODE] mathematical model and implementation agreement verified by worked rows, unit tests and the GQA correction.

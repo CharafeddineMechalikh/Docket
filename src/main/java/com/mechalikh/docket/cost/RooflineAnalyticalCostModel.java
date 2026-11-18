@@ -65,6 +65,13 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	/** Steps processing more tokens than this are reported as extrapolated. */
 	protected int supportedMaxStepTokens = 16384;
 
+	/**
+	 * Fraction of the resident key-value cache charged as a read per decode step. One is the
+	 * pessimistic full-read assumption; a paged or sliding-window layout reads less. The knob exists
+	 * so the sensitivity of a conclusion to that assumption can be measured rather than asserted.
+	 */
+	protected double kvReadFraction = 1.0;
+
 	/** Caveats that apply to every estimate, computed once. */
 	protected final Set<String> warnings = buildWarnings();
 
@@ -148,7 +155,7 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 				* (v * (double) batch.totalContextTokens() + batch.sequences() * v * (v + 1.0) / 2.0);
 		double weights = model.weightBytes() / model.parallelism().deviceCount();
 		double kvPerToken = model.kvBytesPerToken() / model.parallelism().deviceCount();
-		double cacheRead = kvPerToken * v * (double) batch.totalContextTokens();
+		double cacheRead = kvPerToken * v * (double) batch.totalContextTokens() * kvReadFraction;
 		double cacheWrite = kvPerToken * batch.sequences() * v;
 		double bytes = weights + cacheRead + cacheWrite + model.getActivationBytesPerSequence() * batch.sequences()
 				+ communicationBytes(model, batch.sequences() * v);
@@ -222,7 +229,7 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	public double decodeBytes(ModelProfile model, DecodeBatch batch) {
 		double weights = model.weightBytes() / model.parallelism().deviceCount();
 		double kvPerToken = model.kvBytesPerToken() / model.parallelism().deviceCount();
-		double cacheRead = kvPerToken * batch.totalContextTokens();
+		double cacheRead = kvPerToken * batch.totalContextTokens() * kvReadFraction;
 		double cacheWrite = kvPerToken * batch.sequences();
 		return weights + cacheRead + cacheWrite + model.getActivationBytesPerSequence() * batch.sequences()
 				+ communicationBytes(model, batch.sequences());
@@ -262,6 +269,9 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 			term = CostEstimate.LimitingTerm.OVERHEAD;
 
 		Set<String> estimateWarnings = new LinkedHashSet<>(warnings);
+		if (kvReadFraction < 1.0)
+			estimateWarnings.add("the cache is charged as " + kvReadFraction
+					+ " of a full read per step, a sensitivity setting rather than a measured hardware property");
 		if (model.isQuantizedKernel()) {
 			if (!model.effectiveComputePrecision().equals(model.getPrecision()))
 				estimateWarnings.add("the quantized kernel stores weights at " + model.getPrecision()
@@ -436,6 +446,30 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 		if (supportedMaxStepTokens < 1)
 			throw new IllegalArgumentException("The supported step size must be positive");
 		this.supportedMaxStepTokens = supportedMaxStepTokens;
+		return this;
+	}
+
+	/**
+	 * Returns the fraction of the resident key-value cache charged as a read per decode step.
+	 *
+	 * @return the fraction in (0, 1]
+	 */
+	public double getKvReadFraction() {
+		return kvReadFraction;
+	}
+
+	/**
+	 * Sets the fraction of the resident key-value cache charged as a read per decode step. One keeps
+	 * the pessimistic full-read assumption; values below one model a kernel that reads only the pages
+	 * it needs.
+	 *
+	 * @param kvReadFraction the fraction in (0, 1]
+	 * @return this model
+	 */
+	public RooflineAnalyticalCostModel setKvReadFraction(double kvReadFraction) {
+		if (!(kvReadFraction > 0.0) || kvReadFraction > 1.0)
+			throw new IllegalArgumentException("The cache-read fraction must be in (0, 1], found " + kvReadFraction);
+		this.kvReadFraction = kvReadFraction;
 		return this;
 	}
 

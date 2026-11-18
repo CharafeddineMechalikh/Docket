@@ -84,6 +84,20 @@ class CostModelTest {
 	}
 
 	@Test
+	void cacheReadFractionScalesOnlyTheCacheReadTerm() {
+		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
+		ModelProfile gqa = new ModelProfile().setId("gqa").setParameterCount(1000).setLayers(1)
+				.setHiddenDimension(8).setAttentionHeads(4).setKvHeads(1).setHeadDimension(2)
+				.setMaxContextTokens(1024).setPrecision("fp16").setBytesPerParameter(2).setKvBytesPerScalar(2);
+		DecodeBatch batch = DecodeBatch.uniform(2, 4);
+		// Full read 2080; at one quarter the 64-byte read becomes 16, so 2032.
+		cost.setKvReadFraction(0.25);
+		assertEquals(2032.0, cost.decodeBytes(gqa, batch), 1e-9);
+		// Prefill traffic is unaffected by a decode-time assumption.
+		assertEquals(2064.0, cost.prefillBytes(tiny(), 2, 0), 1e-9);
+	}
+
+	@Test
 	void tensorParallelismShardsWeightsAndAddsAllReduce() {
 		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
 		ModelProfile plain = tiny();

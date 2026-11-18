@@ -1,0 +1,4 @@
+victim_order,completed,goodput,preemptions,ttft_mean_s,ttft_p99_s,tpot_p99_s,peak_cache,stalled_steps,recompute_ratio,completed_sd
+newest-first,34.40,0.5182,1.40,0.240371,1.001038,0.061996,1.0000,0.0,0.0229,5.68
+lowest-priority,34.40,0.5182,1.40,0.240371,1.001038,0.061996,1.0000,0.0,0.0229,5.68
+longest-context,35.60,0.5343,1.20,0.242306,1.007087,0.056842,1.0000,0.0,0.0315,7.23

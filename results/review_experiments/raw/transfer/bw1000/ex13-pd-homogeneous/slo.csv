@@ -1,0 +1,13 @@
+experiment,repetition,service_class,objective,offered,completed,applicable,met,attainment
+ex13-pd-homogeneous,1,interactive,ttft,1455,393,1455,5,0.003436426116838488
+ex13-pd-homogeneous,1,interactive,e2e,1455,393,1455,43,0.029553264604810996
+ex13-pd-homogeneous,1,interactive,tpot,1455,393,396,396,1.0
+ex13-pd-homogeneous,1,interactive,all,1455,393,1455,5,0.003436426116838488
+ex13-pd-homogeneous,2,interactive,ttft,1493,387,1493,2,0.0013395847287340924
+ex13-pd-homogeneous,2,interactive,e2e,1493,387,1493,43,0.028801071667782986
+ex13-pd-homogeneous,2,interactive,tpot,1493,387,390,390,1.0
+ex13-pd-homogeneous,2,interactive,all,1493,387,1493,2,0.0013395847287340924
+ex13-pd-homogeneous,3,interactive,ttft,1446,387,1446,1,6.915629322268327E-4
+ex13-pd-homogeneous,3,interactive,e2e,1446,387,1446,40,0.027662517289073305
+ex13-pd-homogeneous,3,interactive,tpot,1446,387,393,393,1.0
+ex13-pd-homogeneous,3,interactive,all,1446,387,1446,1,6.915629322268327E-4

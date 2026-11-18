@@ -1036,6 +1036,7 @@ public class Scenario {
 					+ RooflineAnalyticalCostModel.NAME + "\" or \"" + CalibratedRooflineCostModel.NAME + "\"");
 		cost.setSupportedMaxBatchSize(settings.integer("cost.supportedMaxBatchSize", Math.max(maxBatch, 1)));
 		cost.setSupportedMaxStepTokens(settings.integer("cost.supportedMaxStepTokens", 16384));
+		cost.setKvReadFraction(settings.number("cost.kvReadFraction", 1.0));
 		return cost;
 	}
 
