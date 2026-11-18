@@ -142,8 +142,56 @@ public class ReplicaSpec {
 		}
 	}
 
+	/**
+	 * Which phase the scheduler starts when both a prefill chunk and a decode iteration are ready.
+	 * <p>
+	 * The default prioritises prefill, which is the behaviour the published experiments use. The
+	 * decode-priority and interleaved modes are experimental comparators for the scheduling study:
+	 * they change only the order of the pump, not the cost of a step.
+	 */
+	public enum ExecutionPolicy {
+		/** Start a prefill chunk first, as in every published scenario. */
+		PREFILL_FIRST("prefill-first"),
+		/** Protect running decodes: start an iteration before any waiting prefill. */
+		DECODE_FIRST("decode-first"),
+		/** Alternate: after a prefill chunk, run a decode iteration before the next prefill. */
+		INTERLEAVED("interleaved");
+
+		private final String label;
+
+		ExecutionPolicy(String label) {
+			this.label = label;
+		}
+
+		/** @return the configuration name */
+		public String label() {
+			return label;
+		}
+
+		/**
+		 * Finds a policy by its configuration name.
+		 *
+		 * @param value the configured name, case insensitive
+		 * @return the policy
+		 */
+		public static ExecutionPolicy from(String value) {
+			for (ExecutionPolicy policy : values())
+				if (policy.label.equalsIgnoreCase(value.trim()))
+					return policy;
+			throw new IllegalArgumentException("Unknown execution policy \"" + value
+					+ "\"; use prefill-first, decode-first or interleaved");
+		}
+
+		@Override
+		public String toString() {
+			return label;
+		}
+	}
+
 	/** Model this replica serves. */
 	protected ModelProfile model;
+	/** Phase priority of the scheduler, prefill first by default. */
+	protected ExecutionPolicy executionPolicy = ExecutionPolicy.PREFILL_FIRST;
 	/** Device this replica runs on. */
 	protected GpuProfile device;
 	/** Largest number of sequences one decode iteration may contain. */
@@ -540,6 +588,28 @@ public class ReplicaSpec {
 	 */
 	public ReplicaSpec setRole(Role role) {
 		this.role = role == null ? Role.COLOCATED : role;
+		return this;
+	}
+
+	/**
+	 * Returns the phase priority of the scheduler.
+	 *
+	 * @return the execution policy, prefill-first by default
+	 */
+	public ExecutionPolicy getExecutionPolicy() {
+		return executionPolicy;
+	}
+
+	/**
+	 * Sets the phase priority of the scheduler.
+	 *
+	 * @param executionPolicy the policy, not null
+	 * @return this spec
+	 */
+	public ReplicaSpec setExecutionPolicy(ExecutionPolicy executionPolicy) {
+		if (executionPolicy == null)
+			throw new IllegalArgumentException("executionPolicy cannot be null");
+		this.executionPolicy = executionPolicy;
 		return this;
 	}
 

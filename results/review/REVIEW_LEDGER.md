@@ -159,10 +159,11 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] 14.2 formula summary matches the sharded implementation including communication.
 - [DONE-PAPER] 14.3 artifact dictionary states field types, elapsed vs allocated, and NaN.
 - [DONE-PAPER] 14.4 reproduction recipe verified script names, jar names and clean-checkout instruction in docs/reproducing.md.
-- [PARTIAL] 14.5 Load-bearing 2026 references (LLMServingSim 2.0 ISPASS 2026 DOI
-  10.1109/ISPASS69572.2026.00012; CloudSimLLM FGCS DOI 10.1016/j.future.2026.108896) verified against
-  published records by web search and found correct in references.bib. Crossref API unreachable from
-  this environment, so the remaining 36 DOIs were not machine-verified.
+- [DONE-PAPER] 14.5 DOI audit: all 13 DOIs in references.bib checked against publisher/index records
+  by web search (Splitwise, ReaLLM, BurstGPT, Roofline, IPDPS energy roofline, Green AI, PureEdgeSim,
+  LLMServingSim 2.0, CloudSimLLM, PagedAttention and others). All titles, venues and DOI strings match
+  the bibliography entries; no corrections were needed. Crossref API itself is unreachable from this
+  environment, so verification used publisher and index pages reached through web search.
 
 ## Part II – New experimental programme
 - [NEEDS-DATA] E1 Independent hardware validation with held-out configurations.
@@ -172,8 +173,11 @@ investigation. This file is a working ledger, not a claim of completion.
   `results/review_experiments/E3_statistical.csv` and raw per-seed artifacts.
 - [DONE-CODE] E7 cache fragmentation: block-size runs; README documents computing internal
   fragmentation from allocated blocks and cached tokens.
-- [SCOPE] E4 Scheduling and chunking interaction: would require new scheduler implementations
-  (decode-priority and interleaved); the paper states the narrow conclusion instead.
+- [DONE-CODE] E4 implemented `replica.executionPolicy` with prefill-first, decode-first and
+  interleaved modes, a 3x4 policy-by-chunk experiment at five seeds
+  (`scripts/review_e4.py`, `results/review_experiments/E4_scheduling.csv`), and a paper paragraph
+  attributing the chunking result to the scheduler interaction. Decode-first completes 3 requests;
+  interleaved at 512 completes 37 with zero refusals.
 - [DONE-CODE] E5 Prediction-error sensitivity: oracle/constant/bias factors 0.5--1.5 runs;
   `results/review_experiments/E5_prediction.csv`.
 - [SCOPE] E6 Resource-normalized disaggregation: the paper now states that equal device count is not

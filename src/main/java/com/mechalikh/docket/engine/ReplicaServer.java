@@ -129,6 +129,8 @@ public class ReplicaServer extends SimEntity {
 	protected long cacheRefusals;
 	/** Number of times the replica could not start a step while holding requests. */
 	protected long stalledSteps;
+	/** Whether the last scheduled step was a prefill chunk, for the interleaved policy. */
+	protected boolean lastStepWasPrefill;
 	/** Tokens emitted by decode iterations, one per iteration when speculative decoding is off. */
 	protected long decodeTokenEmissions;
 	/** Requests whose prompt was served at least partly from the prefix cache. */
@@ -288,15 +290,36 @@ public class ReplicaServer extends SimEntity {
 		// queue bounds the number of retries a healthy configuration can need.
 		int retries = waiting.size();
 		boolean releasedWaiting = false;
+		ReplicaSpec.ExecutionPolicy policy = spec.getExecutionPolicy();
 		while (true) {
 			if (waiting.isEmpty() && running.isEmpty()) {
 				chargeIdleUntil(clock);
 				return;
 			}
-			if (startNextPrefillChunk())
-				return;
-			if (startDecodeIteration())
-				return;
+			// Phase order is an experimental factor. Prefill-first is the published default;
+			// decode-first protects running tokens; interleaved alternates by preventing two
+			// consecutive prefill chunks when a decode iteration is available.
+			boolean preferDecode = policy == ReplicaSpec.ExecutionPolicy.DECODE_FIRST
+					|| (policy == ReplicaSpec.ExecutionPolicy.INTERLEAVED && lastStepWasPrefill);
+			if (preferDecode) {
+				if (startDecodeIteration()) {
+					lastStepWasPrefill = false;
+					return;
+				}
+				if (startNextPrefillChunk()) {
+					lastStepWasPrefill = true;
+					return;
+				}
+			} else {
+				if (startNextPrefillChunk()) {
+					lastStepWasPrefill = true;
+					return;
+				}
+				if (startDecodeIteration()) {
+					lastStepWasPrefill = false;
+					return;
+				}
+			}
 			if (running.isEmpty()) {
 				if (retries-- > 0)
 					continue;
@@ -308,8 +331,10 @@ public class ReplicaServer extends SimEntity {
 				retries = waiting.size();
 				// The batch gets the first refusal on the blocks just released, otherwise the head
 				// of the queue takes them back before a single token is emitted.
-				if (startDecodeIteration())
+				if (startDecodeIteration()) {
+					lastStepWasPrefill = false;
 					return;
+				}
 				continue;
 			}
 			stalledSteps++;

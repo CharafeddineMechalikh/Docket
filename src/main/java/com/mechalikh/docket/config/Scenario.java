@@ -614,6 +614,8 @@ public class Scenario {
 		spec.setAllowPreemption(settings.flag("replica.allowPreemption", true));
 		spec.setVictimOrder(ReplicaSpec.VictimOrder
 				.from(settings.text("replica.victimOrder", ReplicaSpec.VictimOrder.NEWEST_FIRST.label())));
+		spec.setExecutionPolicy(ReplicaSpec.ExecutionPolicy
+				.from(settings.text("replica.executionPolicy", ReplicaSpec.ExecutionPolicy.PREFILL_FIRST.label())));
 		spec.setAbortOnDeadlineMiss(settings.flag("replica.abortOnDeadlineMiss", false));
 		spec.setTokensPerBlock(settings.integer("replica.tokensPerBlock", 16));
 		spec.setRuntimeOverheadBytes(settings.bytesOrZero("replica.runtimeOverheadGiB", "GiB"));
@@ -660,6 +662,9 @@ public class Scenario {
 			case "victimOrder":
 				spec.setVictimOrder(ReplicaSpec.VictimOrder.from(value));
 				break;
+			case "executionPolicy":
+				spec.setExecutionPolicy(ReplicaSpec.ExecutionPolicy.from(value));
+				break;
 			case "tokensPerBlock":
 				spec.setTokensPerBlock(settings.integer(key));
 				break;
@@ -683,7 +688,7 @@ public class Scenario {
 				break;
 			default:
 				throw new IllegalArgumentException("Unknown replica setting \"" + key
-						+ "\"; a profile overrides maxBatchSize, maxPrefillChunkTokens, allowPreemption, victimOrder, "
+						+ "\"; a profile overrides maxBatchSize, maxPrefillChunkTokens, allowPreemption, victimOrder, executionPolicy, "
 						+ "abortOnDeadlineMiss, tokensPerBlock, runtimeOverheadGiB, reservedActivationSlots, "
 						+ "speculativeDecoding, draftTokens, acceptanceRate or prefixCache");
 			}
