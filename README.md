@@ -758,10 +758,18 @@ scenario per trace and a reconciliation script that compares the run with the re
 | `policy.routing.class` | unset | Fully qualified class of a custom routing policy; wins over `policy.routing` |
 | `policy.scheduling` | `fcfs` | `fcfs`, `priority`, `shortest-expected-first` or `shortest-oracle-first` |
 | `policy.scheduling.class` | unset | Fully qualified class of a custom scheduling policy; wins over `policy.scheduling` |
+| `policy.fidelity` | `none` | `none`, `full` or `deadline-ladder`; grants a reasoning-token budget before admission |
+| `policy.fidelity.class` | unset | Fully qualified class of a custom fidelity policy; wins over `policy.fidelity` |
+| `fidelity.levels` | required for `deadline-ladder` | Comma-separated shares of the requested output the ladder may grant |
+| `fidelity.margin` | `0` | Fraction of slack held back against a prediction error, in `[0, 1)` |
+| `fidelity.minTokens` | `1` | Shortest answer the ladder will grant |
 
 A custom class is loaded from the classpath of the running simulation, so an external policy needs
-no patch to the simulator: implement the interface, add the directory holding it to `java -cp` next
-to the jar, and name it in the scenario. The class needs a public no-argument constructor.
+no patch to the simulator: implement `AdmissionPolicy`, `RoutingPolicy`, `SchedulingPolicy` or
+`FidelityPolicy`, add the directory holding it to `java -cp` next to the jar, and name it in the
+scenario. The class needs a public no-argument constructor. Fidelity runs first, before admission,
+and is the only place allowed to change how much work a request will do; a ladder left configured
+without a policy is refused rather than silently ignored.
 
 ### `cost.*`
 

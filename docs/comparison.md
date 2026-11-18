@@ -15,16 +15,20 @@ Legend: **Engine** is the simulation substrate the tool is built on; **Timing** 
 latency is produced; **Bat** continuous batching; **KV** an explicit key-value cache; **Chunk**
 chunked prefill; **Pwr** power and energy accounting; **Dis** prefill/decode disaggregation (separate
 phases, requests, or replicas in one deployment); **Het** a heterogeneous device fleet; **Edge** an
-edge, fog, or mist topology with an access link; **Prov** a provenance label on every reported output.
+edge, fog, or mist topology with an access link; **Prov** a provenance label on every reported output;
+**Spec** speculative decoding; **Pref** cross-request prefix reuse; **Quant** quantised-kernel
+arithmetic; **Fid** a fidelity-budgeting policy; **Qual** post-hoc quality scoring. Docket's three
+execution extensions are opt-in and off by default; its quality columns are evaluation views that
+never change a routing or admission decision.
 
-| Simulator | Engine | Timing | Bat | KV | Chunk | Pwr | Dis | Het | Edge | Prov |
-| --- | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Vidur (2024) | custom | profiled + learned | yes | yes | yes | no | no | no | no | no |
-| ReaLLM (2025) | custom | trace-driven | yes | n/s | n/s | no | no | no | no | no |
-| LLMServingSim (2024) | custom | cycle-level HW/SW | yes | yes | n/s | no | no | no | no | no |
-| LLMServingSim 2.0 (2026) | ASTRA-sim | cycle-level HW/SW | yes | yes | yes | yes | yes | yes | no | no |
-| CloudSimLLM (2026) | CloudSim | n/s | n/s | n/s | n/s | yes | n/s | n/s | no | n/s |
-| **Docket** | PureEdgeSim | analytical roofline | yes | yes | yes | yes | yes | yes | yes | yes |
+| Simulator | Engine | Timing | Bat | KV | Chunk | Pwr | Dis | Het | Edge | Prov | Spec | Pref | Quant | Fid | Qual |
+| --- | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| Vidur (2024) | custom | profiled + learned | yes | yes | yes | no | no | no | no | no | n/s | n/s | n/s | n/s | n/s |
+| ReaLLM (2025) | custom | trace-driven | yes | n/s | n/s | no | no | no | no | no | n/s | n/s | n/s | n/s | n/s |
+| LLMServingSim (2024) | custom | cycle-level HW/SW | yes | yes | n/s | no | no | no | no | no | n/s | n/s | n/s | n/s | n/s |
+| LLMServingSim 2.0 (2026) | ASTRA-sim | cycle-level HW/SW | yes | yes | yes | yes | yes | yes | no | no | n/s | n/s | n/s | n/s | n/s |
+| CloudSimLLM (2026) | CloudSim | n/s | n/s | n/s | n/s | yes | n/s | n/s | no | n/s | n/s | n/s | n/s | n/s |
+| **Docket** | PureEdgeSim | analytical roofline | yes | yes | yes | yes | yes | yes | yes | yes | opt-in | opt-in | opt-in | yes | yes |
 
 ## What each tool is good at
 

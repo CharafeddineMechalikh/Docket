@@ -2,9 +2,9 @@
 
 `paper/` is gitignored, so this tracked file records what changed in the manuscript. The target is
 `Docket: A Discrete-Event Simulator for Multi-Replica LLM Inference Serving` (working draft, third
-version, 30 October 2026; target venue SM&T). The edits fold in the changes that landed after that
-draft: Example 14, the configurable quality model, the three goodput views and the opt-in mechanisms,
-and refresh the counts that the new code and tests made stale.
+version; target venue SM&T). The edits fold in the capabilities that post-date the draft and refresh
+the counts that the new code and tests made stale. No version-changelog framing was added: the
+capabilities are described as what the tool does, not as release notes.
 
 ## Change map
 
@@ -12,14 +12,33 @@ and refresh the counts that the new code and tests made stale.
 |---|---|
 | Abstract | Added the quality model and the six-arm factorial; 242 → 269 tests. |
 | §1 Contributions | Added the quality model to contribution 1; 242 → 269 tests; 12 → 14 examples; factorial added to contribution 4. |
+| §2 Related work, Table 1 (`tab:comparison`) | **Updated the table itself**: five new columns — Spec, Pref, Quant, Fid, Qual — with Docket ✓ (opt-in where applicable) and `n/s` for the five compared simulators. Legend and surrounding prose updated; all "no longer" / release framing removed. |
+| Table 2 (`tab:dimensions`) | Added rows for speculative decoding, prefix reuse, quantised kernels, fidelity budgeting, quality evaluation, access link and trace replay; corrected the out-of-scope cells for batching and the KV cache. |
+| After Table 2 | Rewritten paragraph mapping the last five Table 1 columns to the Table 2 rows, with the opt-in and evaluation-only caveats. |
 | §2 Related work | Clarified that an opt-in prefix cache exists but is keyed on model/length/session and off in all measurements. |
 | §4 Metrics, "Service levels and goodput" | New paragraph defining the three post-hoc goodput views as synthetic proxies that never change a decision. |
 | §5 Code availability | 13 → 14 examples; added the factorial artifacts; 242 → 269 tests. |
-| §5 "Policies as an extension surface" | 12 → 14 examples (10 Java, 4 scenario-only); described Examples 13 and 14; added the six-arm table and its internal-check caveat. |
+| §5 "Policies as an extension surface" | Four interfaces instead of three (fidelity added); `policy.fidelity.class` in the class-key list; 14 examples (10 Java, 4 scenario-only); removed "1.1 build" phrasing; added the six-arm table and its internal-check caveat. |
 | §5 "The test suite" | 242 → 269; 147 → 167 unit; 19 → 26 integration; named the quality and token-goodput tests. |
-| §7 Threats to validity | Clarified the opt-in prefix cache; added Example 14's synthetic-trace/internal-check limitation. |
+| §7 Threats to validity | Clarified the opt-in prefix cache and the fidelity hook; added Example 14's generated-trace/internal-check limitation. |
 | §8 Conclusion | Added the 24-cell/20-seed factorial and 14 examples to the evaluation summary. |
 | Appendix "Reproduction recipe" | 220 → 269 tests; added the Example 14 rebuild commands; 12 → 14 example scripts. |
+
+## Table 1, as it now stands
+
+Columns: Engine, Timing, Bat, KV, Chunk, Pwr, Dis, Het, Edge, Prov, **Spec**, **Pref**, **Quant**,
+**Fid**, **Qual**. The five new columns cover capabilities implemented in the code but absent from
+the original draft:
+
+- **Spec** — speculative decoding, opt-in, no separate draft model.
+- **Pref** — cross-request prefix reuse, opt-in, keyed on model/prompt length/session.
+- **Quant** — quantised-kernel arithmetic, opt-in, storage vs compute precision.
+- **Fid** — fidelity budgeting via `policy.fidelity` / `deadline-ladder`.
+- **Qual** — post-hoc quality scoring via `quality.*`, never changes a decision.
+
+For the five compared simulators these cells are `n/s`, since their open sources do not establish
+the presence or absence of these specific mechanisms. Docket is marked ✓ (opt-in noted in the
+caption for the first three and the fidelity policy).
 
 ## Numbers now quoted in the paper
 
@@ -31,34 +50,24 @@ and refresh the counts that the new code and tests made stale.
 | Worked examples | 12 / 13 | **14** | `examples/` directory |
 | Java-policy examples | 9 | **10** | Example 14 adds two routing classes |
 
-## Example 14 table added (§5)
+## Repo documentation updated in the same pass
 
-Share of requests completed within their class end-to-end objective, mean over 20 seeds per cell:
-
-| Overhead | Naive | Ladder only | Static + ladder | Static, no fid | Joint, no fid | Joint + ladder |
-|---|---:|---:|---:|---:|---:|---:|
-| 1x | 0.015 | 0.013 | 0.013 | 0.015 | 0.887 | **1.000** |
-| 1.5x | 0.000 | 0.000 | 0.000 | 0.000 | 0.688 | **1.000** |
-| 2x | 0.000 | 0.000 | 0.000 | 0.000 | 0.459 | **0.998** |
-| 3x | 0.004 | 0.006 | 0.002 | 0.002 | 0.167 | **0.972** |
-
-Source: `results/fidelity_ablation/pivot.csv`. The surrounding text states the 97–99 point cost of
-removing placement, the 80.5 point conditional ladder gain at 3x, the 0.90 → 0.42 token ratio, the
-reason `all_slo_met` is unused, and that this is an internal check under the authors' synthetic cost
-model, not an independent replication.
+- `README.md` — `policy.*` table now lists `policy.fidelity`, `policy.fidelity.class`,
+  `fidelity.levels`, `fidelity.margin`, `fidelity.minTokens`; extension text names `FidelityPolicy`.
+- `docs/configuration.md` — same keys with validation rules and the "runs before admission" note.
+- `docs/comparison.md` — the comparison table gained the same five columns as paper Table 1.
 
 ## Verification
 
-- `pdflatex -interaction=nonstopmode -halt-on-error main.tex` run twice from `paper/`.
-- Output: `main.pdf` (45 pages); `main.log` reports no undefined references or citations.
-- `latexmk` is not usable here (MiKTeX lacks the Perl script engine), so the build used `pdflatex`
-  directly against the committed `.bbl` and figures.
+- `pdflatex -interaction=nonstopmode -halt-on-error main.tex` twice from `paper/`.
+- Output: `main.pdf` (46 pages); `main.log` reports no undefined references/citations and no
+  overfull boxes in the Table 1 region. (`latexmk` is unusable here — MiKTeX lacks Perl — so the
+  build used `pdflatex` directly against the committed `.bbl` and figures.)
 
 ## Not changed
 
-- Version wording stays at 1.1 in the paper, which says the release will be tagged `v1.1` before
-  submission. The repository still builds `docket-1.0.1.jar`; bump the repository version and tag
-  before submission so the commands in the reproduction recipe match the artifacts.
-- No related-work claim about the separate placement studies was added: this manuscript describes
-  the simulator, and the Example 14 result is presented as an internal robustness check and a worked
-  example, not as a revision of an external paper's conclusion.
+- Version wording elsewhere in the paper (e.g. the code-availability tag sentence and the
+  reproduction commands naming `docket-1.1.jar`) was left alone; only newly written text avoids
+  release framing. Say the word if you want those lines neutralised too.
+- No claim from a separate placement paper was imported: Example 14 remains an internal robustness
+  check and a worked example, not a revision of an external study's conclusion.

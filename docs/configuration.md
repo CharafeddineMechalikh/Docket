@@ -450,9 +450,18 @@ See [trace replay](traces.md) for the column schema.
 | `policy.routing.class` | unset | Fully qualified class implementing `RoutingPolicy`; wins over `policy.routing` |
 | `policy.scheduling` | `fcfs` | `fcfs`, `priority`, `shortest-expected-first`, `shortest-oracle-first` |
 | `policy.scheduling.class` | unset | Fully qualified class implementing `SchedulingPolicy`; wins over `policy.scheduling` |
+| `policy.fidelity` | `none` | `none`, `full` or `deadline-ladder` |
+| `policy.fidelity.class` | unset | Fully qualified class implementing `FidelityPolicy`; wins over `policy.fidelity` |
+| `fidelity.levels` | required for `deadline-ladder` | Comma-separated shares of the requested output in `(0, 1]`, in descending order |
+| `fidelity.margin` | `0` | In `[0, 1)`; slack kept back against a prediction error |
+| `fidelity.minTokens` | `1` | At least 1; the shortest answer the ladder will grant |
 
 An unknown name is an error that lists the accepted values. A class key must name a class on the
 run's classpath with a public no-argument constructor; the error names the setting and the class.
+Fidelity is decided once per arrival before admission: it grants a reasoning-token budget and is the
+only hook allowed to change the work a request will do. Ladder keys set without a configured policy
+are refused rather than ignored, and a custom class owns its own arithmetic while the keys are still
+read so the scenario is not warned about settings it deliberately carries.
 See [policies](policies.md) for the rules, the oracle distinction and the loading hook.
 
 ## `cost.*`
