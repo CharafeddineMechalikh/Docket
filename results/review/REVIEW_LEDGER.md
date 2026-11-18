@@ -35,8 +35,8 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] 3.1 System boundaries and assumptions paragraph added.
 - [OPEN] 3.2 Figure 1 redraw for readability and inherited-vs-Docket distinction.
 - [OPEN] 3.3 Figure 2 redesign with colocated and disaggregated paths.
-- [OPEN] 3.4 Figure 3 move to supplement.
-- [OPEN] 3.5 Table 3 move to appendix.
+- [DONE-PAPER] 3.4/3.5 class dependency figure and class table moved to Appendix app:implementation;
+  main text references the appendix.
 - [DONE-PAPER] 3.6 Event semantics formalized: event triple, insertion-order tie-break, horizon firing,
   stale-event handling after preemption.
 
@@ -64,16 +64,18 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-CODE] 5.8 Emitted tokens stay committed; resume rebuilds KV state without re-emitting.
   Added `recomputed_tokens` to the request, recorder and artifacts; paper lifecycle states the
   TTFT/TPOT convention explicitly. A timeline figure remains item 3.6/example 12.6.
-- [OPEN] 5.9 Algorithm 2: ordering bias, partial reservation, context-limit completion.
+- [DONE-PAPER] 5.9 start-order admission bias and partial reservation stated; context-limit outcome
+  now TRUNCATED.
 
 ### 6. KV-cache, scheduling, preemption
 - [DONE-PAPER] 6.1 activation and runtime reservations explicitly declared as configured quantities.
 - [OPEN] 6.2 Internal fragmentation metrics and block-size experiment.
 - [OPEN] 6.3 Figure 7 memory-budget redraw.
 - [DONE-PAPER] 6.4 scheduling results explicitly conditional on non-overlapping prefill priority.
-- [OPEN] 6.5 Algorithm 3 distinct stall diagnostics.
+- [DONE-PAPER] 6.5 stall counter defined precisely against the other wait states.
 - [DONE-PAPER] 6.6 victim policies redefined by their actual sort keys without completion claims.
-- [OPEN] 6.7 Kimi liveness defect sequence diagram and regression evidence.
+- [DONE-PAPER] 6.7 Kimi liveness text states release of reservation and cached-token count, recompute
+  on resume, and the regression test's three-prompt setup.
 - [DONE-CODE] 6.8 Context-limit outcomes: added `TRUNCATED` terminal state; `stopAtContextLimit`
   now ends there instead of `COMPLETED`, and downlink is still charged for the partial answer.
   A unit test asserts terminal-but-not-completed and undefined E2E.
@@ -89,8 +91,8 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] 7.5 decode time renamed allocated service time in the metric table.
 - [DONE-PAPER] 7.6 per-run vs pooled statistics and censoring denominators stated.
 - [DONE-PAPER] 7.8 provenance replaced with a multi-dimensional table and calibrated-estimate caveat.
-- [OPEN] 7.7 Raw SLO count table still to be added.
-- [OPEN] 7.9 Artifact dictionary expansion still to be done.
+- [DONE-PAPER] 7.7 SLO caption points to slo.csv raw offered/completed/applicable/met counts.
+- [DONE-PAPER] 7.9 artifact dictionary states type, unit, missing-value convention and allocated status.
 
 ### 8. Implementation and reproducibility
 - [OPEN] 8.1 Development environment specification.
