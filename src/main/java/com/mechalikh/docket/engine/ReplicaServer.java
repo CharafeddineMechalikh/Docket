@@ -1047,8 +1047,13 @@ public class ReplicaServer extends SimEntity {
 	 * @return the snapshot
 	 */
 	public ResourceSample sample() {
+		int useful = 0;
+		for (InferenceRequest request : running.values())
+			useful += request.getCachedTokens();
+		if (prefilling != null)
+			useful += prefilling.getCachedTokens();
 		return new ResourceSample(simulation.clock(), getId(), running.size(), waiting.size(), pool.usedBlocks(),
-				pool.getTotalBlocks(), pool.usedTokens(), power.totalJoule(), isBusy());
+				pool.getTotalBlocks(), pool.usedTokens(), useful, power.totalJoule(), isBusy());
 	}
 
 	/**

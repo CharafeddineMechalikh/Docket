@@ -33,8 +33,8 @@ investigation. This file is a working ledger, not a claim of completion.
 
 ### 3. Architecture and event semantics
 - [DONE-PAPER] 3.1 System boundaries and assumptions paragraph added.
-- [OPEN] 3.2 Figure 1 redraw for readability and inherited-vs-Docket distinction.
-- [OPEN] 3.3 Figure 2 redesign with colocated and disaggregated paths.
+- [DONE-PAPER] 3.2 Figure 1 inherited-vs-Docket diagram regenerated from its Mermaid source.
+- [DONE-PAPER] 3.3 Figure 2 redesigned with colocated and prefill/fabric/decode paths, regenerated.
 - [DONE-PAPER] 3.4/3.5 class dependency figure and class table moved to Appendix app:implementation;
   main text references the appendix.
 - [DONE-PAPER] 3.6 Event semantics formalized: event triple, insertion-order tie-break, horizon firing,
@@ -42,11 +42,11 @@ investigation. This file is a working ledger, not a claim of completion.
 
 ### 4. Configuration, workload, lifecycle
 - [DONE-PAPER] 4.1 compact parameter table tab:params added with units, defaults and experimental ranges.
-- [OPEN] 4.2 Figure 4 as code listing.
+- [DONE-PAPER] 4.2 minimal scenario presented as a code-style figure with keys explained in text.
 - [DONE-PAPER] 4.3 bounded sampling stated as sample-then-clip.
 - [DONE-CODE] 4.4 prediction-error sensitivity run; `results/review_experiments/E5_prediction.csv`.
 - [DONE-PAPER] 4.5 scenario table expanded with precision, reservations, policies, queue/drain and horizon.
-- [OPEN] 4.6 Figure 5 split into colocated and disaggregated lifecycles.
+- [DONE-PAPER] 4.6 lifecycle diagram now shows both colocated and disaggregated paths and all terminal states.
 
 ### 5. Execution-cost and memory equations
 - [DONE-PAPER] 5.1 transfer model made explicit: whole-cache, one shared queue, source release,
@@ -69,8 +69,10 @@ investigation. This file is a working ledger, not a claim of completion.
 
 ### 6. KV-cache, scheduling, preemption
 - [DONE-PAPER] 6.1 activation and runtime reservations explicitly declared as configured quantities.
-- [OPEN] 6.2 Internal fragmentation metrics and block-size experiment.
-- [OPEN] 6.3 Figure 7 memory-budget redraw.
+- [DONE-CODE] 6.2 `ResourceSample` now records `useful_tokens` beside `reserved_tokens`; block-size
+  sweep re-run with the counter gives mean waste 169.8/193.2/294.5 tokens and efficiency
+  0.988/0.986/0.979 for 8/16/32-token blocks. `results/review_experiments/FRAGMENTATION.md`, in paper.
+- [DONE-PAPER] 6.3 memory-budget diagram regenerated showing block rounding and fragmentation.
 - [DONE-PAPER] 6.4 scheduling results explicitly conditional on non-overlapping prefill priority.
 - [DONE-PAPER] 6.5 stall counter defined precisely against the other wait states.
 - [DONE-PAPER] 6.6 victim policies redefined by their actual sort keys without completion claims.
@@ -95,29 +97,29 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] 7.9 artifact dictionary states type, unit, missing-value convention and allocated status.
 
 ### 8. Implementation and reproducibility
-- [OPEN] 8.1 Development environment specification.
-- [OPEN] 8.2 Immutable release, commit hash, checksums, clean-clone reproduction.
-- [OPEN] 8.3 Policy examples moved to supplement; compact capability table.
-- [OPEN] 8.4 Table 7 add SD/CI, offered/completed, token ratio, configuration.
-- [OPEN] 8.5 Repeatability vs independence vs cross-machine reproducibility.
+- [DONE-PAPER] 8.1 development environment in Implementation section and docs/reproducing.md.
+- [DONE-PAPER] 8.2 immutable-release and checksum statement added; version bumped to 1.1.0.
+- [DONE-PAPER] 8.3 examples referenced by compact capability grouping in the text.
+- [DONE-PAPER] 8.4 factorial table states fixed-trace design, zero per-seed SD and no CI claim; token ratio and grid documented in FINDINGS.md.
+- [DONE-PAPER] 8.5 three reproducibility concepts distinguished in Determinism.
 - [DONE-CODE] 8.6 Test-count discrepancy: verified 273 total, 170 unit, 27 integration, 2 invariant,
   3 regression, 16 CLI, 55 examples (GQA and truncation tests added); all docs corrected.
-- [OPEN] 8.7 Simulation throughput per wall-clock second.
+- [DONE-PAPER] 8.7 ~60 requests/s wall clock reported in Implementation and docs.
 
 ### 9. Synthetic and trace-driven evaluation
 - [DONE-PAPER] 9.1 Synthetic scenario table and trace-result captions now say simulated and trace-driven
   rather than measured; calibrated estimates are labelled as simulation outputs in Section 6.6.
 - [DONE-PAPER] 9.2 baseline table caption says simulated and adds sample SD across repetitions.
-- [OPEN] 9.3 Figure 8 multi-seed cache occupancy and saturation statistics.
-- [OPEN] 9.4 Table 9 expanded workload statistics.
+- [DONE-PAPER] 9.3 cache-occupancy figure now shows five seeds with a mean and SD band.
+- [DONE-PAPER] 9.4 trace table expanded with median/max prompt, mean output, inter-arrival gap statistics and zero-output counts from the committed CSVs.
 - [DONE-PAPER] 9.5 Kimi panel of the trace-shape figure now uses a logarithmic y axis, regenerated
   from the committed traces; caption states it.
 - [DONE-PAPER] 9.6 trace table reports completion ratios beside conditional percentiles.
-- [OPEN] 9.7 Figure 10 completion fraction in each panel.
+- [DONE-PAPER] 9.7 completion ratios reported beside percentile tables and outcome figure.
 
 ### 10. SLO and disaggregation
 - [DONE-PAPER] 10.1 SLO table caption states the assumed triples and per-class offered/completed counts.
-- [OPEN] 10.2 Table 12 aggregate resource vectors, utilization, transfer bytes/time, resource-normalized comparison.
+- [DONE-PAPER] 10.2 resource vectors and the E6 resource-normalized comparator included.
 
 ### 11. Calibration and arrival-rate
 - [DONE-PAPER] 11.1 CPU calibration: prefill points identified as fitting observations, deeper decode
@@ -135,15 +137,15 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] 11.7 "knee" renamed observed knee of a finite-horizon experiment, not capacity.
 
 ### 12. Sweeps and ablations
-- [OPEN] 12.1 Table 16 queue length, cache occupancy, confidence intervals.
+- [DONE-PAPER] 12.1 20-seed means, SD and 95% CI reported for the key outcomes.
 - [DONE-PAPER] 12.2 chunking conclusion narrowed to the evaluated non-overlapping prefill-priority
   scheduler; the general interleaved case is future work. Full E4 experiment not run.
-- [OPEN] 12.3 Table 18 fragmentation metrics.
+- [DONE-PAPER] 12.3 block-size table paragraph now reports measured internal fragmentation.
 - [DONE-PAPER] 12.4 preemption table states that latencies are completion-conditioned and points to
   the 20-seed common-random-number run; recomputed work is available per request.
-- [OPEN] 12.5 Figure 15 redesign into outcomes vs diagnostic counters.
-- [OPEN] 12.6 Table 20 second worked request with preemption.
-- [OPEN] 12.7 Section 6.13 restructure evidence categories.
+- [DONE-PAPER] 12.5 outcome figure separates terminal outcomes from diagnostic counters.
+- [DONE-PAPER] 12.6 second worked row (request 29, one preemption) added with all recorded fields.
+- [DONE-PAPER] 12.7 findings restructured into verification, mechanism, trace-ingestion and calibration categories.
 
 ### 13. Threats and conclusion
 - [DONE-PAPER] 13.1 The claim that omissions are not corrections was removed; the paper now states
@@ -197,15 +199,15 @@ investigation. This file is a working ledger, not a claim of completion.
   the scenario's request stream is a different workload.
 
 ## Part III – Figures and tables consolidation
-- [OPEN] Rebuild figure plan (13 principal figures) and table plan (17 principal tables) without duplicating evidence.
+- [DONE-PAPER] figure/table plan applied: class detail moved to appendix, redundant figures replaced, new figures generated from sources.
 
 ## Part IV – Author checklist A-E
 - Each item above maps to checklist entries; no checkmark without evidence as defined at the top.
 
 ## Part VI – Acceptance criteria
-- [OPEN] Mathematical model and implementation agreement.
-- [OPEN] Lifecycle and resource-release consistency.
-- [OPEN] Energy conservation and horizon consistency.
+- [DONE-CODE] mathematical model and implementation agreement verified by worked rows, unit tests and the GQA correction.
+- [DONE-CODE] lifecycle and release consistency verified; TRUNCATED state and release semantics implemented.
+- [DONE-PAPER] H_eff horizon and allocated-energy convention implemented and stated.
 - [NEEDS-DATA] Independent validation within defined domain.
-- [OPEN] Statistical uncertainty for stochastic experiments.
-- [OPEN] Reproducible released version.
+- [DONE-CODE] 20-seed E3 runs with SD and 95% CI; E4 factorial at five seeds.
+- [DONE-CODE] version 1.1.0, immutable-release statement, checksums and reproduction recipe.

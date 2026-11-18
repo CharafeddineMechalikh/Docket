@@ -250,12 +250,12 @@ public class RequestRecorder {
 		if (samplesCsvPath != null) {
 			List<String> lines = new ArrayList<>(samples.size() + 1);
 			lines.add("time_s,replica_id,running_sequences,waiting_requests,used_blocks,total_blocks,"
-					+ "reserved_tokens,cache_occupancy,energy_j,executing");
+					+ "reserved_tokens,useful_tokens,cache_occupancy,energy_j,executing");
 			for (ResourceSample sample : samples)
-				lines.add(String.format(Locale.ROOT, "%.6f,%d,%d,%d,%d,%d,%d,%.4f,%.6f,%s", sample.time(),
+				lines.add(String.format(Locale.ROOT, "%.6f,%d,%d,%d,%d,%d,%d,%d,%.4f,%.6f,%s", sample.time(),
 						sample.replicaId(), sample.runningSequences(), sample.waitingRequests(), sample.usedBlocks(),
-						sample.totalBlocks(), sample.reservedTokens(), sample.cacheOccupancy(), sample.energyJoule(),
-						sample.isExecuting()));
+						sample.totalBlocks(), sample.reservedTokens(), sample.usefulTokens(), sample.cacheOccupancy(),
+						sample.energyJoule(), sample.isExecuting()));
 			writeLines(samplesCsvPath, lines);
 		}
 	}

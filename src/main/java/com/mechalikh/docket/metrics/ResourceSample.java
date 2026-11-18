@@ -44,6 +44,8 @@ public final class ResourceSample {
 	private final int totalBlocks;
 	/** Tokens the reservations can hold at that instant. */
 	private final int reservedTokens;
+	/** Tokens actually cached by the running sequences at that instant. */
+	private final int usefulTokens;
 	/** Energy charged to the replica up to that instant, in joules. */
 	private final double energyJoule;
 	/** Whether the device was executing rather than idle at that instant. */
@@ -59,11 +61,12 @@ public final class ResourceSample {
 	 * @param usedBlocks       cache blocks in use
 	 * @param totalBlocks      cache blocks of the replica, at least one
 	 * @param reservedTokens   tokens the reservations can hold
+	 * @param usefulTokens     tokens the running sequences actually hold in cache
 	 * @param energyJoule      energy consumed so far, joules
 	 * @param executing        whether the device was executing at that instant
 	 */
 	public ResourceSample(double time, int replicaId, int runningSequences, int waitingRequests, int usedBlocks,
-			int totalBlocks, int reservedTokens, double energyJoule, boolean executing) {
+			int totalBlocks, int reservedTokens, int usefulTokens, double energyJoule, boolean executing) {
 		if (time < 0 || Double.isNaN(time))
 			throw new IllegalArgumentException("A sample cannot be taken at time " + time);
 		if (runningSequences < 0 || waitingRequests < 0 || usedBlocks < 0 || reservedTokens < 0)
@@ -81,6 +84,10 @@ public final class ResourceSample {
 		this.usedBlocks = usedBlocks;
 		this.totalBlocks = totalBlocks;
 		this.reservedTokens = reservedTokens;
+		if (usefulTokens < 0 || usefulTokens > reservedTokens)
+			throw new IllegalArgumentException("Replica " + replicaId + " reports " + usefulTokens
+					+ " useful tokens against " + reservedTokens + " reserved at t=" + time);
+		this.usefulTokens = usefulTokens;
 		this.energyJoule = energyJoule;
 		this.executing = executing;
 	}
@@ -164,6 +171,16 @@ public final class ResourceSample {
 	 */
 	public int reservedTokens() {
 		return reservedTokens;
+	}
+
+	/**
+	 * Returns the tokens actually cached by the running sequences, which is at most the reserved
+	 * capacity. The difference is the internal fragmentation of the block allocation.
+	 *
+	 * @return useful cached tokens
+	 */
+	public int usefulTokens() {
+		return usefulTokens;
 	}
 
 	/**

@@ -1,0 +1,5 @@
+experiment,repetition,service_class,objective,offered,completed,applicable,met,attainment
+loaded-7b-memory-pressure,1,interactive,ttft,59,34,59,44,0.7457627118644068
+loaded-7b-memory-pressure,1,interactive,e2e,59,34,59,34,0.576271186440678
+loaded-7b-memory-pressure,1,interactive,tpot,59,34,44,44,1.0
+loaded-7b-memory-pressure,1,interactive,all,59,34,59,34,0.576271186440678
