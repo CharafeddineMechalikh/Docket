@@ -121,15 +121,18 @@ No whole-system capture is available for the laptop: it runs on AC and the scrip
 a discharge rate while `PowerOnline` is true. Its two power figures remain zero and its energy column
 is zero; this example calibrates service time only.
 
-The GPU capture has device-level power instead. NVML on the same Kaggle T4 reported idle 10.297 W
-(371 samples, SD 0.342) and active 34.784 W (6 samples, SD 4.008) while the 0.5B model generated
-128-token responses; the raw capture is in `measurements/t4-power-nvml-2026-11-18.json`. These are
-GPU board Watts, not whole-system Watts, so they fit the `device` abstraction but cannot be compared
-with a battery discharge figure. The active phase yielded only six samples because each synchronous
-`generate` call blocks the Python sampling loop for about three seconds, so the active mean is far
-less certain than the idle mean. The fitted watts are now declared in `t4-gpu-qwen05b.properties` and
-its energy column is nonzero, but no matched-workload energy validation was performed: the sampling
-workload is not the scenario's request stream. This is a device-level power fit, not an E8 validation.
+The GPU capture has device-level power, sampled on a background thread so the cadence is the same in
+both phases (`measurements/t4-power-threaded-2026-11-18.json`). Idle is 10.571 W (371 samples, SD
+0.472). A fit workload of six 128-token generations from 512-token prompts drew 46.15 W (408 samples,
+SD 5.191) over 21.746 s, giving 1003.58 J measured. A different held-out workload of four 256-token
+generations from 256-token prompts drew 40.787 W (543 samples, SD 1.732) over 29.039 s, giving 1184.39
+J measured. Applying the two-level model with the fit workload's active watts predicts 1340.15 J for
+the held-out workload, a **13.15% overestimate**: the active level is not constant across workloads,
+and the model's single active wattage cannot express that. The error is reported rather than fitted
+away. The fit watts are declared in `t4-gpu-qwen05b.properties`, whose energy column is now nonzero.
+These are GPU board Watts, not whole-system Watts, so they fit the `device` abstraction but cannot be
+compared with a battery discharge figure. The validation is at the device-power level; it does not
+validate Docket's predicted energy for the scenario's request stream, which is a different workload.
 
 ## A second capture on one GPU
 

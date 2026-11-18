@@ -1,0 +1,61 @@
+{
+  "device": "Tesla T4",
+  "power_source": "pynvml",
+  "nvml_lib": "/usr/local/nvidia/lib64/libnvidia-ml.so.1",
+  "scope": "GPU board power (NVML), not whole-system; background-thread sampling",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "precision": "fp16",
+  "sample_every_s": 0.05,
+  "idle_watts": {
+    "n": 371,
+    "mean": 10.571,
+    "sd": 0.472,
+    "median": 10.452,
+    "p95": 11.147,
+    "min": 9.956,
+    "max": 14.118
+  },
+  "fit_workload": {
+    "prompt": 512,
+    "new": 128,
+    "calls": 6,
+    "duration_s": 21.746,
+    "watts": {
+      "n": 408,
+      "mean": 46.15,
+      "sd": 5.191,
+      "median": 45.328,
+      "p95": 54.004,
+      "min": 35.798,
+      "max": 75.244
+    },
+    "energy_j": 1003.58
+  },
+  "test_workload": {
+    "prompt": 256,
+    "new": 256,
+    "calls": 4,
+    "duration_s": 29.039,
+    "watts": {
+      "n": 543,
+      "mean": 40.787,
+      "sd": 1.732,
+      "median": 40.566,
+      "p95": 42.979,
+      "min": 35.58,
+      "max": 58.782
+    },
+    "energy_j": 1184.39
+  },
+  "held_out_prediction": {
+    "active_w_from_fit": 46.15,
+    "predicted_energy_j": 1340.15,
+    "measured_energy_j": 1184.39,
+    "error_pct": 13.15
+  },
+  "caveats": [
+    "GPU board power only: CPU, RAM, host and network excluded.",
+    "The two-level model assumes one constant active wattage. The held-out workload drew 40.787 W on average against 46.15 W on the fit workload, so the 13.15% prediction error is the cost of that assumption.",
+    "The fit and test workloads are simple generation loops, not the scenario's request stream; this validates the device power abstraction, not a full serving trace."
+  ]
+}
