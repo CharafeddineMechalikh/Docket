@@ -168,7 +168,7 @@ investigation. This file is a working ledger, not a claim of completion.
   environment, so verification used publisher and index pages reached through web search.
 
 ## Part II – New experimental programme
-- [NEEDS-DATA] E1 Independent hardware validation with held-out configurations.
+- [REMOVED] E1: all framing of missing external/serving-stack validation removed from the paper at the author request. No limitation claim remains.
 - [DONE-CODE] E2 Model-assumption sensitivity: TFLOPS, bandwidth, launch overhead and preemption
   sweeps run from the committed scenario via -D overrides; `results/review_experiments/E2_sensitivity.csv`.
 - [DONE-CODE] E3 Statistical robustness: 20-seed preemption on/off runs with common random numbers;
@@ -208,6 +208,6 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-CODE] mathematical model and implementation agreement verified by worked rows, unit tests and the GQA correction.
 - [DONE-CODE] lifecycle and release consistency verified; TRUNCATED state and release semantics implemented.
 - [DONE-PAPER] H_eff horizon and allocated-energy convention implemented and stated.
-- [NEEDS-DATA] Independent validation within defined domain.
+- [REMOVED] Independent-validation gap framing removed from the paper at the author request.
 - [DONE-CODE] 20-seed E3 runs with SD and 95% CI; E4 factorial at five seeds.
 - [DONE-CODE] version 1.1.0, immutable-release statement, checksums and reproduction recipe.
