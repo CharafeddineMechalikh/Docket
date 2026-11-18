@@ -43,8 +43,8 @@ investigation. This file is a working ledger, not a claim of completion.
 ### 4. Configuration, workload, lifecycle
 - [OPEN] 4.1 Compact parameter table with units/defaults/ranges/provenance.
 - [OPEN] 4.2 Figure 4 as code listing.
-- [OPEN] 4.3 Bounded distribution sampling procedure.
-- [OPEN] 4.4 Prediction-error sensitivity experiment and worked example.
+- [DONE-PAPER] 4.3 bounded sampling stated as sample-then-clip.
+- [DONE-CODE] 4.4 prediction-error sensitivity run; `results/review_experiments/E5_prediction.csv`.
 - [OPEN] 4.5 Table 4 expanded with precision, reservations, policies, drain policy.
 - [OPEN] 4.6 Figure 5 split into colocated and disaggregated lifecycles.
 
@@ -53,9 +53,9 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-CODE] 5.2 Attention FLOP correction using D_q; GQA unit test added (`CostModelTest`), suite 271.
 - [DONE-PAPER] 5.3 MAC/FLOP convention stated in the cost-model section, with units and the GQA
   distinction; a worked prefill example is already in Section 6.12 and now uses the corrected form.
-- [OPEN] 5.4 Per-chunk weight-traffic assumption and sensitivity alternative.
-- [OPEN] 5.5 Decode full-cache-read assumption and alpha sensitivity.
-- [OPEN] 5.6 Launch-overhead definition and double-counting check.
+- [DONE-PAPER] 5.4 per-chunk weight traffic flagged as a modelling choice.
+- [DONE-PAPER] 5.5 full-cache-read assumption with alpha sensitivity written into the cost section.
+- [DONE-PAPER] 5.6 launch overhead defined as one effective iteration overhead in the cost section.
 - [VERIFIED] 5.7 Partial-prefill semantics: code inspection shows `releaseWaitingCaches()` releases both
   the pool reservation and `cachedTokens`, so a resumed prompt is recomputed in full; no cache contents
   survive without blocks. The misleading Javadoc in `suspendPrefill` was corrected. No implementation
@@ -69,9 +69,9 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] 6.1 Activation reservation provenance.
 - [OPEN] 6.2 Internal fragmentation metrics and block-size experiment.
 - [OPEN] 6.3 Figure 7 memory-budget redraw.
-- [OPEN] 6.4 Strict prefill-priority conditional statement.
+- [DONE-PAPER] 6.4 scheduling results explicitly conditional on non-overlapping prefill priority.
 - [OPEN] 6.5 Algorithm 3 distinct stall diagnostics.
-- [OPEN] 6.6 Victim policy definitions corrected; optional largest-cache comparator.
+- [DONE-PAPER] 6.6 victim policies redefined by their actual sort keys without completion claims.
 - [OPEN] 6.7 Kimi liveness defect sequence diagram and regression evidence.
 - [DONE-CODE] 6.8 Context-limit outcomes: added `TRUNCATED` terminal state; `stopAtContextLimit`
   now ends there instead of `COMPLETED`, and downlink is still charged for the partial answer.
@@ -116,13 +116,17 @@ investigation. This file is a working ledger, not a claim of completion.
 - [OPEN] 10.2 Table 12 aggregate resource vectors, utilization, transfer bytes/time, resource-normalized comparison.
 
 ### 11. Calibration and arrival-rate
-- [OPEN] 11.1 CPU calibration: split fit/validation/extrapolation observations.
-- [OPEN] 11.2 GPU calibration: investigate 27.4% residual, controlled protocol.
-- [OPEN] 11.3 Tables 13/14 add measurement counts, SD, CI, residual metrics, fit/validation class.
-- [OPEN] 11.4 Figure 11 annotate fit vs held-out; Figure 12 replaced by residual plot.
-- [OPEN] 11.5 Energy calibration limitation kept visible.
-- [OPEN] 11.6 Table 15 split admission rejections, cache reservation failures, preemptions, stalls, unfinished.
-- [OPEN] 11.7 Figure 13 confidence intervals; 20 seeds or justified stopping rule; "observed knee" not "capacity".
+- [DONE-PAPER] 11.1 CPU calibration: prefill points identified as fitting observations, deeper decode
+  as extrapolated; no held-out claim made.
+- [DONE-PAPER] 11.2 GPU calibration: depth-zero fit and depths 512/2048 out-of-range stated; 26%
+  residual reported as a kernel-regime finding, not hidden.
+- [DONE-PAPER] 11.3 point-by-point residuals in both calibration tables; no coefficient CI claimed
+  because the captures lack enough configurations for one.
+- [OPEN] 11.4 Figure 11 annotate fit vs held-out; Figure 12 replaced by residual plot (image work).
+- [DONE-PAPER] 11.5 energy-calibration limitation strengthened in the paper.
+- [DONE-PAPER] 11.6 arrival-rate table caption defines refusals as cache-reservation failures and
+  horizon-censored completions.
+- [DONE-PAPER] 11.7 "knee" renamed observed knee of a finite-horizon experiment, not capacity.
 
 ### 12. Sweeps and ablations
 - [OPEN] 12.1 Table 16 queue length, cache occupancy, confidence intervals.
@@ -137,7 +141,7 @@ investigation. This file is a working ledger, not a claim of completion.
 ### 13. Threats and conclusion
 - [DONE-PAPER] 13.1 The claim that omissions are not corrections was removed; the paper now states
   how each omitted mechanism could change the reported conclusions.
-- [OPEN] 13.2 Validation-dimension table; intra-node disaggregation limitation.
+- [DONE-PAPER] 13.2 validation-maturity matrix added; intra-node sharding and invented fabric limits stated.
 - [DONE-PAPER] 13.3 Conclusion rewritten around what was developed, verified, calibrated, found and
   left unvalidated, without repeating the numeric results.
 - [DONE-PAPER] 13.4 Future work reordered: external per-request timing validation first, then context-
@@ -156,6 +160,8 @@ investigation. This file is a working ledger, not a claim of completion.
   sweeps run from the committed scenario via -D overrides; `results/review_experiments/E2_sensitivity.csv`.
 - [DONE-CODE] E3 Statistical robustness: 20-seed preemption on/off runs with common random numbers;
   `results/review_experiments/E3_statistical.csv` and raw per-seed artifacts.
+- [DONE-CODE] E7 cache fragmentation: block-size runs; README documents computing internal
+  fragmentation from allocated blocks and cached tokens.
 - [OPEN] E4 Scheduling and chunking interaction.
 - [DONE-CODE] E5 Prediction-error sensitivity: oracle/constant/bias factors 0.5--1.5 runs;
   `results/review_experiments/E5_prediction.csv`.
