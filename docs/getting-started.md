@@ -35,7 +35,7 @@ cd Docket
 mvn clean package
 ```
 
-This produces `target/docket-1.0.1.jar` and fills `target/lib/` with the runtime dependencies, so the
+This produces `target/docket-1.1.0.jar` and fills `target/lib/` with the runtime dependencies, so the
 jar is runnable on its own. Build the project once before running anything; the examples and the
 sweeps both call into the compiled classes.
 
@@ -45,7 +45,7 @@ A scenario is one properties file that names a model, a device fleet, a workload
 The committed scenarios live in `scenarios/`. Run the simplest one:
 
 ```bash
-java -jar target/docket-1.0.1.jar scenarios/single-gpu-poisson.properties
+java -jar target/docket-1.1.0.jar scenarios/single-gpu-poisson.properties
 ```
 
 Running from loose classes works too, which is handy while you edit:
@@ -78,7 +78,7 @@ The exact meaning of every column is in [Metrics and artifacts](metrics.md).
 To average over randomness, ask for repetitions with a fixed seed:
 
 ```bash
-java -jar target/docket-1.0.1.jar -r 3 scenarios/loaded-7b-memory-pressure.properties
+java -jar target/docket-1.1.0.jar -r 3 scenarios/loaded-7b-memory-pressure.properties
 ```
 
 The committed sweeps live in `scripts/run_sweeps.sh` and reproduce every number the README and the
@@ -90,7 +90,7 @@ Any scenario property can be overridden on the command line, which is how you co
 without maintaining many files:
 
 ```bash
-java -jar target/docket-1.0.1.jar \
+java -jar target/docket-1.1.0.jar \
     -D replica.maxBatchSize=8 scenarios/loaded-7b-memory-pressure.properties
 ```
 

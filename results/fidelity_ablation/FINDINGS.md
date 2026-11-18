@@ -19,7 +19,7 @@ ladder on or off. Twenty seeds per cell, 24 cells. The model is an invented 1B
 decoder, the fleet is a phone accelerator, two on-premise servers and a cloud card
 behind a 40 ms WAN, and every cost parameter is marked `synthetic`.
 
-Artifact identity: Docket 1.0.1, 6 arms x 4 overhead levels x 20 seeds = 24 cells
+Artifact identity: Docket 1.1.0, 6 arms x 4 overhead levels x 20 seeds = 24 cells
 (480 runs), cost_provenance=synthetic. SHA-256 of the committed data: summary.csv
 2a1b6eb1081bbe55, pivot.csv 7910b57728586ca8. The full hashes and
 the frozen design are recorded in `metadata.json`.
@@ -93,7 +93,7 @@ scenario uses the default linear quality curve.
 ```powershell
 # From the repository root:
 mvn -q -DskipTests package
-javac -cp target/docket-1.0.1.jar -d target/ex14-classes `
+javac -cp target/docket-1.1.0.jar -d target/ex14-classes `
   examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/*.java
 powershell -File scripts/run_ex14.ps1
 python results/fidelity_ablation/aggregate.py

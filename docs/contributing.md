@@ -13,7 +13,7 @@ including the ones that keep the documentation site building.
 mvn clean package
 ```
 
-This compiles the engine layer, runs the tests, and produces `target/docket-1.0.1.jar` with its
+This compiles the engine layer, runs the tests, and produces `target/docket-1.1.0.jar` with its
 runtime dependencies under `target/lib/`. To run only the tests:
 
 ```bash

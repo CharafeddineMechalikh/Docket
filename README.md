@@ -123,11 +123,11 @@ cd Docket
 mvn clean package
 ```
 
-This produces `target/docket-1.0.1.jar` and fills `target/lib/` with the runtime
+This produces `target/docket-1.1.0.jar` and fills `target/lib/` with the runtime
 dependencies, so the jar is runnable on its own:
 
 ```bash
-java -jar target/docket-1.0.1.jar scenarios/single-gpu-poisson.properties
+java -jar target/docket-1.1.0.jar scenarios/single-gpu-poisson.properties
 ```
 
 Running from loose classes works too:
@@ -141,14 +141,14 @@ java -cp "target/classes:target/lib/*" com.mechalikh.docket.cli.Main \
 
 ```bash
 mvn -q package
-java -jar target/docket-1.0.1.jar -r 3 scenarios/loaded-7b-memory-pressure.properties
+java -jar target/docket-1.1.0.jar -r 3 scenarios/loaded-7b-memory-pressure.properties
 ```
 
 The console report starts with what ran and how far it can be trusted, then the per-repetition
 table:
 
 ```text
-Docket 1.0.1 | experiment "loaded-7b-memory-pressure"
+Docket 1.1.0 | experiment "loaded-7b-memory-pressure"
 ------------------------------------------------------------------------------
 simulated duration   : 30.000 s per repetition
 repetitions          : 3, seed 1
@@ -861,15 +861,15 @@ Examples:
 
 ```bash
 # three repetitions, artifacts under results/loaded
-java -jar target/docket-1.0.1.jar \
+java -jar target/docket-1.1.0.jar \
     -r 3 -o results scenarios/loaded-7b-memory-pressure.properties
 
 # change one knob without editing the file
-java -jar target/docket-1.0.1.jar \
+java -jar target/docket-1.1.0.jar \
     -D replica.maxBatchSize=8 scenarios/loaded-7b-memory-pressure.properties
 
 # quiet run for scripts
-java -jar target/docket-1.0.1.jar -q scenarios/single-gpu-poisson.properties
+java -jar target/docket-1.1.0.jar -q scenarios/single-gpu-poisson.properties
 ```
 
 Exit codes:
@@ -1051,8 +1051,8 @@ the same values with the same column order.
 The scenarios in this README were produced with:
 
 ```bash
-java -jar target/docket-1.0.1.jar -r 3 scenarios/single-gpu-poisson.properties
-java -jar target/docket-1.0.1.jar -r 3 scenarios/loaded-7b-memory-pressure.properties
+java -jar target/docket-1.1.0.jar -r 3 scenarios/single-gpu-poisson.properties
+java -jar target/docket-1.1.0.jar -r 3 scenarios/loaded-7b-memory-pressure.properties
 ```
 
 on a Windows host with a JDK 23 runtime, seed 1, with the committed build. The paper reports the
@@ -1071,7 +1071,7 @@ The placement-by-fidelity check behind the paper's revised claim is regenerated 
 
 ```powershell
 mvn -q -DskipTests package
-javac -cp target/docket-1.0.1.jar -d target/ex14-classes `
+javac -cp target/docket-1.1.0.jar -d target/ex14-classes `
     examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/*.java
 powershell -File scripts/run_ex14.ps1          # 24 cells, 20 seeds each
 python results/fidelity_ablation/aggregate.py  # -> summary.csv, pivot.csv, metadata.json, FINDINGS.md
@@ -1180,7 +1180,7 @@ sum correctly fails the build.
 ## Roadmap
 
 `[x]` shipped, `[ ]` not started. Ordered by what would most improve the evidence, not by
-effort. Items marked `1.1` shipped after the 1.0.1 release and are part of the current build.
+effort. Items marked `1.1` shipped after the 1.1.0 release and are part of the current build.
 
 ### Stage 1, shipped
 
@@ -1302,7 +1302,7 @@ If you use it in academic work, cite the repository and the engine:
   author  = {Mechalikh, Charafeddine},
   title   = {Docket: a discrete-event simulator for generative AI inference serving},
   year    = {2026},
-  version = {1.0.1},
+  version = {1.1.0},
   url     = {https://github.com/CharafeddineMechalikh/Docket},
   license = {GPL-3.0}
 }

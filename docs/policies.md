@@ -229,7 +229,7 @@ A class key wins over the matching name key, so a scenario can keep `policy.admi
 as the documented baseline and override it with `-D`:
 
 ```bash
-java -cp "target/docket-1.0.1.jar:target/lib/*:my-policies" com.mechalikh.docket.cli.Main \
+java -cp "target/docket-1.1.0.jar:target/lib/*:my-policies" com.mechalikh.docket.cli.Main \
     -D policy.scheduling.class=com.example.MyScheduler scenarios/loaded-7b-memory-pressure.properties
 ```
 

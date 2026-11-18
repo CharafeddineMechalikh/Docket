@@ -1,6 +1,6 @@
 {
   "simulator": "Docket (authors' own LLM-serving simulator)",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "example": "14-fidelity-aware-edge-routing",
   "design": "6 arms x 4 overhead levels x 20 seeds = 24 cells (480 runs)",
   "cost_provenance": "synthetic",

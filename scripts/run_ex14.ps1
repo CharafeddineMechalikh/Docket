@@ -9,7 +9,7 @@
 $ErrorActionPreference = "Continue"
 $repo = Split-Path -Parent $PSScriptRoot
 Set-Location $repo
-$cp = "target\docket-1.0.1.jar;target\ex14-classes"
+$cp = "target\docket-1.1.0.jar;target\ex14-classes"
 $arms = @("ex14-naive", "ex14-fidelity", "ex14-static-edge", "ex14-edge-nofid", "ex14-joint-nofid", "ex14-joint")
 $levels = @("1.0", "1.5", "2.0", "3.0")
 $reps = 20

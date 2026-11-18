@@ -122,7 +122,7 @@ The full factorial (24 cells × 20 seeds) is driven from the repository root:
 
 ```powershell
 mvn -q -DskipTests package
-javac -cp target/docket-1.0.1.jar -d target/ex14-classes `
+javac -cp target/docket-1.1.0.jar -d target/ex14-classes `
   examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/*.java
 powershell -File scripts/run_ex14.ps1
 python results/fidelity_ablation/aggregate.py

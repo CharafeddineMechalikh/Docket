@@ -5,7 +5,7 @@
 
 	<groupId>io.github.charafeddinemechalikh</groupId>
 	<artifactId>docket</artifactId>
-	<version>1.0.1</version>
+	<version>1.1.0</version>
 	<name>Docket</name>
 	<description>Research-grade discrete-event simulator for generative AI (LLM) inference serving, built on the PureEdgeSim engine</description>
 	<url>https://github.com/CharafeddineMechalikh/Docket</url>
