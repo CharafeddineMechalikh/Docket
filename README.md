@@ -819,12 +819,13 @@ Scheduling orders the waiting queue of one replica.
 The last one is an oracle baseline: it shows what a perfect length predictor would buy, and it is
 not deployable.
 
-Writing your own is supported without touching the engine. The thirteen worked examples under
+Writing your own is supported without touching the engine. The fourteen worked examples under
 [examples/](examples/README.md) pair a policy or a deployment choice with the built-in baseline on
 the same workload and report what changed. They cover deadline-aware ordering, class reservations,
 class objectives, session affinity, weighted load, composite admission, abort on miss, length-aware
 routing under saturation, tiered and bearer-aware placement, fleet consolidation, a hand-written
-template clone of `fcfs`, and a prefill/decode disaggregation measured against colocated serving.
+template clone of `fcfs`, a prefill/decode disaggregation measured against colocated serving, and a
+placement-by-fidelity factorial that checks the paper's placement claim under this cost model.
 
 ## Command line
 
@@ -1051,6 +1052,21 @@ bash examples/real-traces/run_replays.sh      # -> target/trace-replays, ends wi
 The captures archived under `examples/real-traces/results/` came from that script on the same
 host, and `examples/real-traces/data/manifest.json` records the SHA-256 of every upstream file.
 
+The placement-by-fidelity check behind the paper's revised claim is regenerated separately:
+
+```powershell
+mvn -q -DskipTests package
+javac -cp target/docket-1.0.1.jar -d target/ex14-classes `
+    examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/*.java
+powershell -File scripts/run_ex14.ps1          # 24 cells, 20 seeds each
+python results/fidelity_ablation/aggregate.py  # -> summary.csv, pivot.csv, metadata.json, FINDINGS.md
+```
+
+All of its costs are synthetic and the simulator is the authors', so it is an internal robustness
+check with a different cost model, not an independent replication. See
+[Example 14](examples/14-fidelity-aware-edge-routing/README.md) and
+[the findings](results/fidelity_ablation/FINDINGS.md).
+
 ## Testing
 
 ```bash
@@ -1061,14 +1077,14 @@ The suite runs on JUnit 5 against the real engine, with no stubs and no simulate
 
 | Layer | Tests | What it establishes |
 |---|---|---|
-| Unit | 147 | Request lifecycle and latency math, the roofline model against hand-computed anchors, paged-cache rounding and refusals, the energy integral, percentile and SLO helpers, the strict settings reader, the two device-fleet forms and their error paths, the bearer arithmetic and its queue, and the prefill/decode hand-off onto a disaggregated pool with its instant and queued fabric forms |
-| Integration | 19 | The same seed reproduces a run, a different repetition salt changes it, utilisation rises with offered load, a trace whose suspended prefills fill the cache still completes every request, an access link delivers each prompt exactly when its queue releases it, and a disaggregated deployment prefills on one pool, transfers the cache and decodes on the other |
+| Unit | 167 | Request lifecycle and latency math, the roofline model against hand-computed anchors, paged-cache rounding and refusals, the energy integral, percentile and SLO helpers, the quality curves and their validation, the strict settings reader, the two device-fleet forms and their error paths, the bearer arithmetic and its queue, and the prefill/decode hand-off onto a disaggregated pool with its instant and queued fabric forms |
+| Integration | 26 | The same seed reproduces a run, a different repetition salt changes it, utilisation rises with offered load, a trace whose suspended prefills fill the cache still completes every request, an access link delivers each prompt exactly when its queue releases it, a disaggregated deployment prefills on one pool, transfers the cache and decodes on the other, and granted fidelity and delivered tokens are accounted as distinct goodput views |
 | Invariant | 2 | Nineteen assertions re-derive the accounting from the exposed counters of a finished run |
 | Regression | 3 | The two scenarios are pinned to freshly measured goldens |
 | Command line | 16 | Exit codes, `-D` overrides, artifact layout, the unused-key warning, JSON quoting |
 | Examples | 55 | The class-loading hook and its three error paths, each example policy against a hand-built load snapshot including the tier order and budget guard of the edge-placement example, the prompt-size crossover of the offloading example and the pack-onto-the-fullest rule and its batch cap of the consolidation example, every example scenario loading and running, and the disaggregation example's sibling scenarios splitting their deployment flag |
 
-Total: 242 tests. A full run takes about twenty seconds on the development machine.
+Total: 269 tests. A full run takes about twenty seconds on the development machine.
 
 The invariant layer is the important one for published results. The result object verifies itself
 when it is built: every arrived request is terminal exactly once, completed requests do not
@@ -1086,7 +1102,7 @@ Docket/
 ├── README.md
 ├── LICENSE                       GPL-3.0
 ├── scenarios/                    the two committed, runnable scenarios
-├── examples/                     thirteen worked examples, their scenarios, tests and results
+├── examples/                     fourteen worked examples, their scenarios, tests and results
 │   ├── README.md                 the index and the measured headline of each example
 │   ├── common.sh                 classpath and run helpers shared by the example scripts
 │   ├── data/                     the generated SLA and session workloads
@@ -1113,7 +1129,7 @@ Docket/
     │   └── experiment/           runner, run result and report
     └── test/java/com/mechalikh/docket/
         ├── unit/ integration/ invariant/ regression/ cli/ support/
-        └── examples/             the thirteen example scenarios and their tests
+        └── examples/             the fourteen example scenarios and their tests
 ```
 
 `configs/` and `results/` are placeholders kept in the tree for the next stage; they are not used
@@ -1149,7 +1165,7 @@ sum correctly fails the build.
 ## Roadmap
 
 `[x]` shipped, `[ ]` not started. Ordered by what would most improve the evidence, not by
-effort. Items marked `1.1` are in the build that follows the 1.0.1 release.
+effort. Items marked `1.1` shipped after the 1.0.1 release and are part of the current build.
 
 ### Stage 1, shipped
 
@@ -1165,9 +1181,9 @@ effort. Items marked `1.1` are in the build that follows the 1.0.1 release.
       each 2,000 requests long.
 - [x] Per-class SLO targets in a trace scenario, so a replay reports measured goodput
       (0.8175 on the Qwen objectives run) instead of not applicable.
-- [x] Thirteen worked examples, each with its own tests and measured result.
+- [x] Fourteen worked examples, each with its own tests and measured result.
 - [x] A strict properties loader, a CLI with exit codes, and CSV, JSONL and console artifacts.
-- [x] Reproducible repetitions and 242 tests, including an accounting invariant per run.
+- [x] Reproducible repetitions and 269 tests, including an accounting invariant per run.
 - [x] `1.1` A fleet of unlike device profiles, one replica per machine, each with its own serving
       limits, so a phone and a datacenter card can answer the same model.
 - [x] `1.1` One access link per bearer, a first-in first-out store-and-forward queue in each
@@ -1176,6 +1192,16 @@ effort. Items marked `1.1` are in the build that follows the 1.0.1 release.
       key-value hand-off queued on a fabric between the pools or made instant when none is named,
       measured against colocated serving in Example 13. The two pools still share one simulated site,
       so the hand-off is a modelled queue, not a measured inter-node hop.
+- [x] `1.1` Speculative decoding, prompt-prefix reuse and quantized-kernel arithmetic, all opt-in;
+      a scenario that sets none of their keys reproduces the plain serving loop token for token.
+- [x] `1.1` A configurable quality model (six q(f) curves, an optional measured CSV curve and a
+      token blend) with three quality-weighted goodput views. All are post-hoc evaluation proxies,
+      never inputs to routing or admission.
+- [x] `1.1` Example 14: a placement-by-fidelity factorial of six arms, four agentic overhead
+      levels and 20 seeds per cell (24 cells), re-testing the paper's placement claim under
+      Docket's cost model. Findings are committed under `results/fidelity_ablation/`.
+- [x] `1.1` A laptop-CPU calibration of roofline service time against llama.cpp, labelled
+      `measured` for that run only.
 
 ### Where the project stands
 
@@ -1184,10 +1210,11 @@ batching, the KV pool, preemption and the hop from the client meet at these limi
 without a GPU and with a deterministic answer a reviewer can reproduce. Two boundaries hold it in
 place.
 
-The numbers describe mechanisms, not hardware. The arrival process comes from real traces, but
-the latency, throughput and energy per token come from coefficients chosen by hand. Until the
-first item below is done, no result here, including the trace replays, is a statement about a
-deployment.
+The numbers describe mechanisms, not hardware. Four public traces carry measured arrivals; the
+agentic stream of Example 14 and the example workloads are generated. Latency and throughput come
+from an analytical roofline whose service-time coefficient is fitted to one laptop CPU in one
+example, and no power figure is calibrated. Until the items below are done, no result here,
+including the trace replays and the Example 14 check, is a statement about a deployment.
 
 The engine underneath is used narrowly but genuinely. Of PureEdgeSim 6.1, Docket imports four
 packages: `simulationengine` (the clock, the event queue and `SimEntity`), `distribution` (the
@@ -1206,8 +1233,14 @@ merely waiting.
 
 ### Next, evidence first
 
-- [ ] Calibrate the roofline and power coefficients against one serving engine on one device, and
-      label the result `measured` so the provenance lattice flips for the whole run.
+- [ ] Calibrate the power model against one serving engine on one device, so energy figures stop
+      being synthetic and the provenance lattice flips for the whole run.
+- [ ] Publish a sensitivity sweep over the WAN hop, the edge/cloud throughput ratio and the batch
+      ceilings, so the Example 14 crossover is a property of the regime and not of round-number
+      coefficients.
+- [ ] Cross-check the placement-by-fidelity result against an independent simulator before it is
+      treated as evidence about a real deployment. Docket is the authors' simulator and its check
+      is reported as an internal validation, not a replication.
 
 ### Later, scope
 
@@ -1217,8 +1250,8 @@ merely waiting.
 - [ ] Pipeline parallelism as a new entity: a pipeline group that owns an ordered list of stages,
       moves a request stage by stage, and accounts the bubbles. This breaks the one-step-at-a-time
       invariant of `ReplicaServer`, so it is a new component, not a flag.
-- [ ] Prefix caching across requests, so a shared prompt prefix is not recomputed and the session
-      identifiers in the Qwen and Mooncake traces can be routed.
+- [ ] Route the session identifiers of the Qwen and Mooncake traces through the opt-in prompt-prefix
+      cache, and measure the recompute that reuse actually saves on those windows.
 - [ ] An HTTP or gRPC front end, so the simulator can sit behind a load generator.
 
 ### The research question

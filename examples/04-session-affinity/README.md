@@ -8,9 +8,10 @@ information is which replica served the previous turn. This example writes the s
 policy in the directory, and shows the two rules that come with keeping state: the memory must be
 cleared before each repetition, and it must never override a replica that cannot take the request.
 
-What the replay can measure here is not latency. Docket does not model shared-prefix reuse, so a
-turn that returns to the previous replica reads no cached tokens and the run is not faster. What it
-measures is where the turns land, which is the precondition for a prefix cache to matter.
+What the replay can measure here is not latency. Prompt-prefix reuse exists in Docket but is opt-in
+and off in this scenario (`replica.prefixCache=false`), so a turn that returns to the previous
+replica reads no cached tokens and the run is not faster. What it measures is where the turns land,
+which is the precondition for a prefix cache to matter.
 
 ```mermaid
 flowchart LR

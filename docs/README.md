@@ -87,7 +87,7 @@ row, a JSONL record, and a console report.
 ## Other sources of information
 
 - [Project README](../README.md): features, the tour, provenance and limits, citation.
-- [Worked examples](../examples/README.md): thirteen runnable scenarios with increasing complexity.
+- [Worked examples](../examples/README.md): fourteen runnable scenarios with increasing complexity, including the placement-by-fidelity ablation behind the paper's revised claim.
 - [Real trace replays](../examples/real-traces/README.md): the four committed public windows and their measured results.
 - [Javadoc](https://javadoc.io/doc/io.github.charafeddinemechalikh/docket): method-level API documentation.
 - [Source on GitHub](https://github.com/CharafeddineMechalikh/Docket): the code and the issue tracker.

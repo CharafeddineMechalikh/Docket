@@ -1,12 +1,12 @@
 # Worked examples
 
-Thirteen worked examples, one directory each. Twelve test an admission, routing or scheduling
-policy; the thirteenth measures a deployment choice, prefill/decode disaggregation against
-colocated serving. Every directory holds its scenarios, a `run.sh` that replays them, the results of
-the replay committed next to it, and a page explaining what is under test and what the replay
-measured. Nine of the policy examples also hold the policy itself as Java source; the other three
-use the built-in policies or a replica setting through a scenario file, because a configuration is a
-policy too.
+Fourteen worked examples, one directory each. Twelve test an admission, routing or scheduling
+policy; two measure a deployment choice: prefill/decode disaggregation against colocated serving
+(13) and fidelity-aware edge placement on a tiered fleet (14). Every directory holds its scenarios,
+a `run.sh` that replays them, the results of the replay committed next to it, and a page explaining
+what is under test and what the replay measured. Several examples also hold the policy itself as
+Java source; the others use the built-in policies or a replica setting through a scenario file,
+because a configuration is a policy too.
 
 The examples exist to be copied. The simulator ships four admission rules, three routing policies
 and four scheduling policies; this directory shows how they are chosen, how they are combined, and
@@ -43,11 +43,14 @@ flowchart LR
 | `11-access-link-offloading` | routing over a bearer | custom `offload-small-prompts` against `least-predicted-work`, on a narrow and a fat link | goodput 0.897 against 0.992 on a 50 kbps bearer while offloading twice as many requests, both 0.996 on a 100 Mbps bearer |
 | `12-replica-consolidation` | routing on a clone fleet | custom `consolidate` and `consolidate-with-headroom` against `least-queued` | energy 24.0 Wh packing one replica against 79.8 Wh spreading four, the headroom guard holding balancer latency at 40.1 Wh |
 | `13-prefill-decode-disaggregation` | deployment choice | prefill/decode split onto separate pools, identical and specialised, against colocated | goodput 0.9834 colocated against 0.9859 disaggregated on one machine type and 0.9966 on specialised pools; decode TPOT max 0.0830 s colocated against 0.0219 s when the phases no longer share a step |
+| `14-fidelity-aware-edge-routing` | deployment + fidelity | three placement rules crossed with a reasoning-fidelity ladder on and off, over four agentic overhead levels | joint placement with the ladder serves 1.000/1.000/0.998/0.972 at 1x/1.5x/2x/3x; static edge with the ladder serves 0.013/0/0/0.002; the full check is 24 cells × 20 seeds in `results/fidelity_ablation/` |
 
-Every figure above was measured on this branch with the committed scenarios and seed 1. The trace
-replays run one repetition because a replayed trace is deterministic; examples 10, 11, 12 and 13
-drive a random Poisson workload, so they run three and report the run-to-run spread. The per-example
-pages give the full tables and the console captures are in each `results/` directory.
+Every figure above was measured with the committed scenarios and seed 1. The trace replays run one
+repetition because a replayed trace is deterministic; examples 10, 11, 12 and 13 drive a random
+Poisson workload, so they run three and report the run-to-run spread. Example 14 replays a generated
+trace, so its quick `run.sh` uses three repetitions while the full placement-by-fidelity check runs
+20 seeds per cell through `scripts/run_ex14.ps1`. The per-example pages give the full tables and the
+console captures are in each `results/` directory.
 
 ## Shared workload data
 
@@ -60,11 +63,19 @@ from `data/generate_sla_mix.py` at the seed recorded in the script:
 | `sla-mix-dense.csv` | 600 | 80 s | the same mix offered 2.75 times faster, which saturates four replicas |
 | `session-chats.csv` | 400 | 12.9 s | 80 conversations of five turns each, every turn carrying its session identifier |
 
+Example 14 adds four generated agentic traces under `14-fidelity-aware-edge-routing/data/`, one per
+overhead level (1x, 1.5x, 2x, 3x), written by that directory's `make_agentic_trace.py`. The four
+files draw the same arrivals from one seed and inflate only the work per request, which is what
+makes the overhead comparison a change in service demand rather than in traffic.
+
 The targets travel with each row, so `slo.csv` separates the classes and `attainment` means what
 each class asked for, not a target the scenario invented afterwards. A replay draws nothing at
-random, so a repetition is identical to the one before it and every trace-replay scenario sets
-`experiment.repetitions=1`. Examples 10, 11, 12 and 13 are the exception: they generate Poisson
-arrivals rather than replaying a committed trace, so they run three repetitions and report the spread.
+random, so a repetition is identical to the one before it and most trace-replay scenarios set
+`experiment.repetitions=1`. Examples 10, 11, 12 and 13 generate Poisson arrivals rather than
+replaying a committed trace, so they run three repetitions and report the spread. Example 14
+replays a committed trace too, but varies the seed deliberately to measure the spread of the
+placement-by-fidelity interaction: three repetitions in the quick replay, 20 per cell in the
+full check.
 
 ## Layout and conventions
 
@@ -118,15 +129,22 @@ The separator is `;` on Windows and `:` elsewhere, which is why the scripts set 
   console prints `overall provenance : synthetic` on every run.
 - Each trace comparison uses one seed and one repetition, because a replayed trace is deterministic;
   examples 10, 11, 12 and 13 drive a random Poisson workload, so they run three seed-fixed repetitions and
-  report the spread. The traces are committed, so a changed result still shows up in `git diff`.
-- Example 11 is the only example that crosses the client-to-site access link, and it shows why: a text
-  prompt is only kilobytes, so one-hop transfer is negligible on a fat bearer and decides the placement on
-  a narrow one. The routing policy sees neither the capacity nor the latency of the link, so the example
-  reaches the bearer through a fixed prompt-size threshold rather than a live estimate.
+  report the spread. Example 14 is the exception among trace replays: it changes the seed to measure
+  interaction, with 20 per cell in the full check. The traces are committed, so a changed result still
+  shows up in `git diff`.
+- Examples 11 and 14 cross the client-to-site access link, and they show why: a text prompt is only
+  kilobytes, so one-hop transfer is negligible on a fat bearer and decides the placement on a narrow
+  one, while a 40 ms WAN is cheap against a soft real-time deadline but not a hard one. The routing
+  policy sees neither the capacity nor the latency of the link, so example 11 reaches the bearer
+  through a fixed prompt-size threshold and example 14 through a live score in its own policy class.
 - Example 13 is the only example that charges a bearer inside the deployment, and only for the key-value
   hand-off between the two pools. It disaggregates within one simulated site, so that hand-off is a queue
   on an invented fabric, not a measured inter-node hop; multi-node placement stays out of scope.
-- The traces are a two-class mix and a session trace. They are not a substitute for the four
-  public trace replays in `examples/real-traces`, which exercise measured arrivals.
-- Prefix caching is not modelled, so the affinity example measures where a conversation lands,
-  not a cache saving. Every page states the same limit where it applies.
+- The shared traces are a two-class mix and a session trace; example 14 adds a generated agentic
+  trace. None is a substitute for the four public trace replays in `examples/real-traces`, which
+  exercise measured arrivals.
+- Prefix caching is opt-in and off in every example here, so the affinity example measures where a
+  conversation lands, not a cache saving. Every page states the same limit where it applies.
+- Example 14 is an internal check with the authors' own simulator and a different cost model from
+  the placement studies it compares against. It is not an independent replication, and its hardware
+  and trace are invented. The full write-up is in `results/fidelity_ablation/FINDINGS.md`.

@@ -1,7 +1,11 @@
 {
   "simulator": "Docket (authors' own LLM-serving simulator)",
+  "version": "1.0.1",
   "example": "14-fidelity-aware-edge-routing",
+  "design": "6 arms x 4 overhead levels x 20 seeds = 24 cells (480 runs)",
   "cost_provenance": "synthetic",
+  "quality_provenance": "synthetic proxies only; no answer-quality measurement",
+  "independent_replication": false,
   "arms": {
     "ex14-naive": "naive placement, full fidelity",
     "ex14-fidelity": "naive placement + ladder",
@@ -12,5 +16,9 @@
   },
   "metric": "COMPLETED and e2e met",
   "repetitions": 20,
-  "cells": 24
+  "cells": 24,
+  "artifact_sha256": {
+    "summary.csv": "2a1b6eb1081bbe55bc49399b33be911a16f64c85949fd792b80e848c7e415e61",
+    "pivot.csv": "7910b57728586ca8a3f7d50dc59d5fa12cf76dc84c0eb360619f4a67a11e9caa"
+  }
 }

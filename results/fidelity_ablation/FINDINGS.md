@@ -19,6 +19,11 @@ ladder on or off. Twenty seeds per cell, 24 cells. The model is an invented 1B
 decoder, the fleet is a phone accelerator, two on-premise servers and a cloud card
 behind a 40 ms WAN, and every cost parameter is marked `synthetic`.
 
+Artifact identity: Docket 1.0.1, 6 arms x 4 overhead levels x 20 seeds = 24 cells
+(480 runs), cost_provenance=synthetic. SHA-256 of the committed data: summary.csv
+2a1b6eb1081bbe55, pivot.csv 7910b57728586ca8. The full hashes and
+the frozen design are recorded in `metadata.json`.
+
 A request counts as served when its final state is `COMPLETED` **and** it meets
 its end-to-end class objective (0.80 s for retrieval, 0.25 s for control).
 Docket's `all_slo_met` column is false for every request because the generated
@@ -60,11 +65,13 @@ other's regime, and the Docket check is the evidence for that boundary.
 
 ## The two goodput columns
 
-Docket now reports `quality_weighted_goodput` (granted fidelity share) and
-`token_weighted_goodput` (delivered tokens over requested tokens). Both are
-synthetic proxies, not measured answer quality. In Example 14 the token-time
-objective is zero, so no request satisfies every SLO and both columns are zero;
-the fidelity and generated-token columns remain the informative signals here.
+Docket reports three evaluation views: `quality_weighted_goodput` (granted
+fidelity share), `token_weighted_goodput` (delivered over requested tokens), and
+`model_quality_weighted_goodput` (the configurable `quality.*` curve). All three
+are post-hoc synthetic proxies, not measured answer quality, and none changes a
+routing or admission decision. In Example 14 the token-time objective is zero,
+so no request satisfies every SLO and all three columns are zero; the fidelity
+and generated-token columns remain the informative signals here.
 
 ## What this does not establish
 

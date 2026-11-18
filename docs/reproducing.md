@@ -57,7 +57,7 @@ the strict check reads as a malformed tag.
 mvn test
 ```
 
-The suite is 140 JUnit 5 tests and takes about fifteen seconds on the development machine. It runs
+The suite is 269 JUnit 5 tests and takes about twenty seconds on the development machine. It runs
 the real engine end to end; there are no stubs and no simulated success. The layers are described in
 the [README](../README.md#testing). Three of them matter when checking a result:
 
@@ -159,6 +159,34 @@ python examples/real-traces/convert_traces.py     # rewrites data/ and manifest.
 The replays are one repetition at seed 1 and contain no random draws in the workload: the arrival
 instants, prompt lengths and generated lengths are read from the file. They are therefore
 byte-reproducible by construction, and the reconciliation is the stronger check.
+
+## Reproduce the placement-by-fidelity check
+
+Example 14 is the internal robustness check behind the paper's revised placement claim. It is a
+different experiment from the 19-configuration sweep: six placement/fidelity arms crossed with four
+generated agentic overhead levels, 20 seeds per cell, 24 cells, 480 runs. Its costs are synthetic
+and Docket is the authors' simulator, so it is reported as an internal check with a different cost
+model, not as an independent replication.
+
+```powershell
+# From the repository root, after `mvn -q -DskipTests package`:
+javac -cp target/docket-1.0.1.jar -d target/ex14-classes `
+  examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/*.java
+powershell -File scripts/run_ex14.ps1
+python results/fidelity_ablation/aggregate.py
+```
+
+`scripts/run_ex14.ps1` writes under `target/ex14sweep/`, one directory per arm and overhead, and
+prints `DONE` when all 24 cells finish; a failed cell prints `FAILED <name>`. `aggregate.py` reads
+those per-request tables and rewrites the committed `results/fidelity_ablation/` outputs:
+`summary.csv` (one row per cell, with the seed standard deviation, energy, cloud share and token
+ratio), `pivot.csv` (the six-arm attainment grid), `metadata.json` (the frozen design, provenance
+and artifact hashes) and `FINDINGS.md` (the write-up and the paper-facing claim). The `quality.*`
+model is not part of this check; the second and third goodput columns are documented in
+[metrics.md](metrics.md#two-quality-weighted-goodputs) and are synthetic proxies.
+
+For a quick single-overhead replay with three repetitions, use
+`examples/14-fidelity-aware-edge-routing/run.sh` instead; it does not regenerate the findings.
 
 ## Determinism
 

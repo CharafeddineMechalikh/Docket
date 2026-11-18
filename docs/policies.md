@@ -251,8 +251,9 @@ policy rather than a list; a chain can be written as a composite in the custom c
 The twelve policy examples under [examples/](../examples/README.md) are the reference: each defines a
 policy this way, pairs it with a built-in baseline on the same workload, runs both and reports the
 measured difference. Their tests show the three error paths above and fix each policy's decision on
-a hand-built load snapshot. A thirteenth example measures a deployment choice instead of a policy,
-prefill/decode disaggregation against colocated serving; see [configuration.md](configuration.md).
+a hand-built load snapshot. Two examples measure a deployment choice instead of a policy:
+prefill/decode disaggregation against colocated serving (13) and fidelity-aware edge placement on a
+tiered fleet (14); see [configuration.md](configuration.md).
 
 ## Extending a policy
 

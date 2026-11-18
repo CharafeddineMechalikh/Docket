@@ -1,4 +1,4 @@
-# Re-runs the Example 14 fidelity/placement ablation (20 cells, 5 seeds each).
+# Re-runs the Example 14 fidelity/placement ablation (24 cells, 20 seeds each, 480 runs).
 #
 # Usage, from anywhere:
 #   powershell -ExecutionPolicy Bypass -File scripts/run_ex14.ps1

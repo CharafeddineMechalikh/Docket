@@ -7,6 +7,7 @@ trace carries a zero token-time objective, so it is not used here.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -78,7 +79,12 @@ def summarise(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     return runs, pivot
 
 
-def findings(runs: pd.DataFrame) -> str:
+def sha256(path: Path) -> str:
+    """Content hash of a committed artifact, stable across commits with the same data."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def findings(runs: pd.DataFrame, hashes: dict[str, str]) -> str:
     wide = runs.pivot(index="overhead", columns="arm_key", values="served_ratio")
     fid = runs.pivot(index="overhead", columns="arm_key", values="mean_fidelity")
     ratio = runs[runs["arm_key"] == "ex14-joint"].pivot(
@@ -105,6 +111,11 @@ def findings(runs: pd.DataFrame) -> str:
         "ladder on or off. Twenty seeds per cell, 24 cells. The model is an invented 1B",
         "decoder, the fleet is a phone accelerator, two on-premise servers and a cloud card",
         "behind a 40 ms WAN, and every cost parameter is marked `synthetic`.",
+        "",
+        "Artifact identity: Docket 1.0.1, 6 arms x 4 overhead levels x 20 seeds = 24 cells",
+        f"(480 runs), cost_provenance=synthetic. SHA-256 of the committed data: summary.csv",
+        f"{hashes['summary.csv'][:16]}, pivot.csv {hashes['pivot.csv'][:16]}. The full hashes and",
+        "the frozen design are recorded in `metadata.json`.",
         "",
         "A request counts as served when its final state is `COMPLETED` **and** it meets",
         "its end-to-end class objective (0.80 s for retrieval, 0.25 s for control).",
@@ -154,11 +165,13 @@ def findings(runs: pd.DataFrame) -> str:
         "",
         "## The two goodput columns",
         "",
-        "Docket now reports `quality_weighted_goodput` (granted fidelity share) and",
-        "`token_weighted_goodput` (delivered tokens over requested tokens). Both are",
-        "synthetic proxies, not measured answer quality. In Example 14 the token-time",
-        "objective is zero, so no request satisfies every SLO and both columns are zero;",
-        "the fidelity and generated-token columns remain the informative signals here.",
+        "Docket reports three evaluation views: `quality_weighted_goodput` (granted",
+        "fidelity share), `token_weighted_goodput` (delivered over requested tokens), and",
+        "`model_quality_weighted_goodput` (the configurable `quality.*` curve). All three",
+        "are post-hoc synthetic proxies, not measured answer quality, and none changes a",
+        "routing or admission decision. In Example 14 the token-time objective is zero,",
+        "so no request satisfies every SLO and all three columns are zero; the fidelity",
+        "and generated-token columns remain the informative signals here.",
         "",
         "## What this does not establish",
         "",
@@ -195,15 +208,24 @@ def main() -> None:
     runs, pivot = summarise(data)
     runs.to_csv(OUT / "summary.csv", index=False)
     pivot.to_csv(OUT / "pivot.csv", index=False)
-    (OUT / "FINDINGS.md").write_text(findings(runs), encoding="utf-8")
+    hashes = {
+        "summary.csv": sha256(OUT / "summary.csv"),
+        "pivot.csv": sha256(OUT / "pivot.csv"),
+    }
+    (OUT / "FINDINGS.md").write_text(findings(runs, hashes), encoding="utf-8")
     metadata = {
         "simulator": "Docket (authors' own LLM-serving simulator)",
+        "version": "1.0.1",
         "example": "14-fidelity-aware-edge-routing",
+        "design": "6 arms x 4 overhead levels x 20 seeds = 24 cells (480 runs)",
         "cost_provenance": "synthetic",
+        "quality_provenance": "synthetic proxies only; no answer-quality measurement",
+        "independent_replication": False,
         "arms": ARM_LABEL,
         "metric": "COMPLETED and e2e met",
         "repetitions": 20,
         "cells": int(len(runs)),
+        "artifact_sha256": hashes,
     }
     (OUT / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     print(pivot.to_string(index=False))
