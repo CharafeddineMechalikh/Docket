@@ -60,9 +60,25 @@ caption for the first three and the fidelity policy).
 ## Verification
 
 - `pdflatex -interaction=nonstopmode -halt-on-error main.tex` twice from `paper/`.
-- Output: `main.pdf` (46 pages); `main.log` reports no undefined references/citations and no
-  overfull boxes in the Table 1 region. (`latexmk` is unusable here — MiKTeX lacks Perl — so the
+- Output: `main.pdf` (47 pages after the GPU capture); `main.log` reports no undefined
+  references/citations and no overfull boxes in the Table 1 region. (`latexmk` is unusable here — MiKTeX lacks Perl — so the
   build used `pdflatex` directly against the committed `.bbl` and figures.)
+
+## GPU calibration added from the Kaggle capture
+
+- Raw capture: `examples/calibration/measurements/hf-transformers-t4-2026-11-18.json`.
+- Script: `examples/calibration/gpu_benchmark.py` (two runs: 5 reps fixed order, 10 reps shuffled;
+  same systematic pattern, so the residual is not warm-up noise).
+- Scenario and committed artifacts: `examples/calibration/scenarios/t4-gpu-qwen05b.properties` and
+  `examples/calibration/results/t4-gpu-qwen05b/`. The console prints `overall provenance : measured`.
+- Fit: 7.6947 TFLOP/s, 33.388 GB/s engine-effective bandwidth (about 10% of the T4's ~320 GB/s HBM),
+  one Tesla T4 only despite a T4x2 allocation, no power telemetry.
+- Paper edits: abstract and contribution 3 now name both calibrations; §Calibration gained
+  `tab:calibration-gpu` and the narrow-label paragraph; §7 no longer says a GPU estimate is absent
+  but states the engine/batch gap; the findings table, conclusion and reproduction recipe were
+  updated. The 512-token prefill residual (+27.4%) is reported in all of them, not fitted away.
+- Calibration README and the root README gained GPU sections with the full validation table and the
+  engine-effective-bandwidth caveat.
 
 ## Not changed
 

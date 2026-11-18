@@ -268,7 +268,12 @@ token prefills differ by +1.1%, +3.4% and -1.9%, and batch-1 decode at the bench
 agrees to 0.0%. Outside that range the roofline is optimistic: at a 512-token context the CPU
 backend decodes 12.5% slower than the model predicts, because its attention kernel does not reach
 the effective bandwidth the weights do. The example reports that residual instead of tuning it
-away, and the CPU profile is not a claim about a GPU.
+away. A second capture fits the same model on one Tesla T4 with HuggingFace Transformers: 7.6947
+achieved TFLOPS and 33.388 GB/s effective bandwidth. Its decode agrees within two percent inside the
+fit, but the 512-token prefill is 27% faster than the roofline predicts, a backend kernel regime the
+single coefficient cannot express; the residual is reported, not tuned away. The GPU bandwidth is an
+engine-effective rate about one tenth of the card's HBM bandwidth, not a hardware figure, and neither
+capture claims another device engine or a wider batch.
 
 ## How the simulator works
 

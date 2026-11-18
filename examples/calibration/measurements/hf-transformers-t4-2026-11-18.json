@@ -1,0 +1,60 @@
+{
+  "simulator": "Docket calibration capture (service time only)",
+  "engine": "HuggingFace Transformers 5.20.2, PyTorch 2.11.0+cu130",
+  "device": "one Tesla T4, 14.56 GiB (Kaggle T4x2 offered, cuda:0 only)",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct fp16",
+  "date": "2026-11-18",
+  "provenance": "measured for service time, synthetic for power",
+  "script": "examples/calibration/gpu_benchmark.py",
+  "settings": {
+    "repeats": 10,
+    "warmup": 2,
+    "generated": 128,
+    "order": "shuffled in the second run; a fixed-order first run with 5 reps gave the same pattern"
+  },
+  "model_constants": {
+    "parameters": 494032768,
+    "layers": 24,
+    "kv_heads": 2,
+    "head_dimension": 64,
+    "kv_dimension": 128,
+    "weight_bytes": 988208640,
+    "kv_bytes_per_token": 12288,
+    "vocabulary_size": 151936
+  },
+  "prefill": [
+    {"tokens": 256, "tokens_per_second": 7127.60, "seconds": 0.0359},
+    {"tokens": 512, "tokens_per_second": 9892.29, "seconds": 0.0518},
+    {"tokens": 1024, "tokens_per_second": 7134.20, "seconds": 0.1435}
+  ],
+  "decode": [
+    {"depth": 0, "tokens_per_second": 33.76, "mean_context": 63.5},
+    {"depth": 512, "tokens_per_second": 32.98, "mean_context": 575.5},
+    {"depth": 2048, "tokens_per_second": 30.32, "mean_context": 2111.5}
+  ],
+  "fit": {
+    "method": "examples/calibration/fit.py: total prefill FLOPs / total prefill seconds; decode bytes per token at depth 0 / seconds per token",
+    "achieved_flops": 7.6947e12,
+    "achieved_tflops": 7.6947,
+    "decode_bytes_per_token": 989001216,
+    "effective_bandwidth_bytes_s": 3.338795e10,
+    "effective_bandwidth_gbs": 33.388,
+    "hbm_peak_gbs_datasheet": 320,
+    "effective_bandwidth_fraction_of_peak": 0.104
+  },
+  "validation": [
+    {"point": "prefill 256", "measured_s": 0.0359, "predicted_s": 0.0329, "diff_pct": -8.3},
+    {"point": "prefill 512", "measured_s": 0.0518, "predicted_s": 0.0660, "diff_pct": 27.4},
+    {"point": "prefill 1024", "measured_s": 0.1435, "predicted_s": 0.1323, "diff_pct": -7.8},
+    {"point": "decode depth 0", "measured_s": 0.0296, "predicted_s": 0.0296, "diff_pct": 0.0},
+    {"point": "decode depth 512", "measured_s": 0.0303, "predicted_s": 0.0298, "diff_pct": -1.7},
+    {"point": "decode depth 2048", "measured_s": 0.0330, "predicted_s": 0.0304, "diff_pct": -7.9}
+  ],
+  "caveats": [
+    "33.388 GB/s is an engine-effective rate: the Python decode loop, not HBM, sets the per-token time. It is about one tenth of the T4 datasheet bandwidth.",
+    "The 512-token prefill is a backend kernel regime the single roofline coefficient cannot capture: it is 27% faster than predicted in both runs. The residual is reported, not fitted away.",
+    "One GPU only, despite the two-GPU Kaggle allocation.",
+    "No power telemetry: idle and active watts are zero and energy is not modelled.",
+    "Two runs at 5 and 10 reps, fixed and shuffled order, gave the same non-monotonic prefill pattern, so the deviation is systematic rather than warm-up noise."
+  ]
+}

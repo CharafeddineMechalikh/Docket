@@ -4,11 +4,10 @@ Every other scenario in this repository is priced by coefficients chosen by hand
 replaces them with two figures fitted to a real serving engine on a real device, and checks that
 the simulator reproduces the benchmark it was fitted to.
 
-The device is the laptop CPU that ran the benchmark, not a GPU. That is a limit of the machine
-this was measured on, and it is the reason the scenario keeps to batch 1 and a short context: the
-coefficients are device-wide, so they can only be trusted as far as the benchmark and the scenario
-resemble each other. The next section states exactly what was measured; the last one states what
-the result does not cover.
+The first device is the laptop CPU that ran the original benchmark; a second capture below fits the
+same model on one Tesla T4. Both keep to batch 1 and a short context, because the coefficients are
+device-wide and can only be trusted as far as the benchmark and the scenario resemble each other.
+Each section states exactly what was measured and what the result does not cover.
 
 ```mermaid
 flowchart LR
@@ -125,13 +124,54 @@ committed under `measurements/battery-power-*.json` and the two values copied in
 `device.idlePowerWatts` and `device.activePowerWatts`. Until then this example calibrates service
 time only, and the results above say so.
 
+## A second capture on one GPU
+
+`examples/calibration/gpu_benchmark.py` measures the same two coefficients with HuggingFace
+Transformers on a CUDA GPU. It ran on Kaggle with a T4x2 allocation but used `cuda:0` only, so the
+result describes **one Tesla T4** (14.56 GiB). The model is the same Qwen2.5-0.5B-Instruct in fp16;
+the engine is Transformers 5.20.2 with PyTorch 2.11.0+cu130; the date is 2026-11-18. Two runs, one
+with 5 repetitions in fixed order and one with 10 in shuffled order, produced the same pattern, so
+the residuals below are systematic rather than warm-up noise. The raw capture is in
+`measurements/hf-transformers-t4-2026-11-18.json`.
+
+| Item | Value |
+|---|---|
+| Prefill 256 / 512 / 1024 tokens | 7,128 / 9,892 / 7,134 tokens/s |
+| Decode batch 1, depth 0 / 512 / 2048 | 33.76 / 32.98 / 30.32 tokens/s |
+| Achieved throughput | 7.6947 TFLOPS |
+| Effective bandwidth | 33.388 GB/s (about one tenth of the T4's ~320 GB/s HBM) |
+
+`scenarios/t4-gpu-qwen05b.properties` declares those coefficients, `cost.model=roofline-calibrated`
+and the benchmark in `cost.calibration.source`; its console prints `overall provenance : measured`.
+The committed run offers three 512-token prompts with 64-token answers, thirty seconds apart.
+
+| Point | Measured | Simulated | Difference |
+|---|---:|---:|---:|
+| Prefill 256 tokens | 0.0359 s | 0.0329 s | −8.3% |
+| Prefill 512 tokens | 0.0518 s | 0.0660 s | **+27.4%** |
+| Prefill 1024 tokens | 0.1435 s | 0.1323 s | −7.8% |
+| Batch-1 decode, depth 0 | 0.0296 s | 0.0296 s | +0.0% |
+| Batch-1 decode, depth 512 | 0.0303 s | 0.0298 s | −1.7% |
+| Batch-1 decode, depth 2048 | 0.0330 s | 0.0304 s | −7.9% |
+
+The decode side reproduces within two percent inside the fitted range and degrades by eight percent
+outside it, as the CPU fit does. Prefill does not: at 512 tokens the backend reaches about 9.8
+TFLOPS while 256 and 1024 tokens reach about 7.1, a kernel regime the single roofline coefficient
+cannot express. The capture reports that 27% residual instead of fitting it away, and the scenario
+keeps the 512-token point as the dressed workload so the artifact carries the caveat.
+
 ## Limits
 
-- One engine, one device, one model. The coefficients are effective figures for this combination;
-  applying them to another model or another CPU is an assumption the calibrated model warns about.
-- Batch 1 and short context. The scenario keeps to the fitted regime, and the table above shows
-  what happens when it does not.
-- The CPU is not the device family this simulator targets. A GPU calibration would need the same
-  measurement on the card, which was not available here.
+- One engine, one device, one model per capture. The coefficients are effective figures for each
+  combination; applying them to another model, backend or card is an assumption the calibrated model
+  warns about.
+- Batch 1 and short context. Both scenarios keep to the fitted regime, and the tables above show
+  what happens when they do not.
+- The GPU bandwidth is an **engine-effective** rate, about one tenth of the T4's datasheet HBM
+  bandwidth. It absorbs the Python decode loop's per-token overhead and must not be read as a device
+  bandwidth or used to price another engine, another batch size or a wider context.
+- Kaggle offered two T4s; only `cuda:0` was used. The figure describes one card, not the pair.
+- Power coefficients stay at zero in both scenarios: the laptop runs on AC and the notebook had no
+  telemetry, so neither capture calibrates energy.
 - The model is a 0.5B decoder. Nothing in the fit depends on model size, but the fitted throughput
   includes the backend's efficiency at this size, and that efficiency is not constant.
