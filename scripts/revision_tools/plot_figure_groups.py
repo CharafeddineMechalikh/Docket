@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from PIL import Image
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FIG = os.path.join(ROOT, "paper", "figures")
 RES = os.path.join(ROOT, "results", "review_experiments")
 
@@ -27,7 +27,7 @@ def combine(names, out, labels, shape):
     fig, axes = plt.subplots(rows, cols, figsize=(5.0 * cols, 3.2 * rows))
     axes = list(getattr(axes, "flat", [axes]))
     for ax, name, label in zip(axes, names, labels):
-        img = Image.open(os.path.join(FIG, name))
+        img = Image.open(os.path.join(FIG, name)).convert("L")
         ax.imshow(img)
         ax.set_title(f"({label})", loc="left", fontsize=10, fontweight="bold")
         ax.axis("off")
