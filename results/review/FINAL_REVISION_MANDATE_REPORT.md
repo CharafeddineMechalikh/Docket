@@ -66,6 +66,7 @@ scientific; the page count remains 42.
 | 8 | Experimental energy numbers appeared in the model section. | Removed; energy results remain in evaluation only. |
 | 9 | Figure 1 panel labels/caption needed verification. | Combined figure has (a)/(b) labels and a shared caption explaining both panels; B&W regenerated. |
 | 10 | Calibration figure did not show all required evidence. | Rebuilt with CPU, T4, cross-model and board-power panels. |
+| 11 | Figure 6 had a yellow background inherited from older source PNGs. | Rebuilt directly from committed E14 samples, E15 rate CSV and batch-sweep values on a white grayscale background. |
 
 ---
 
