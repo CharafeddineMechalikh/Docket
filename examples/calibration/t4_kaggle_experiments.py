@@ -62,9 +62,11 @@ SELECTED = tuple(
 )
 DTYPE = torch.float16
 DTYPE_NAME = "fp16"
-BATCHES = (1, 2, 4, 8)
-PROMPTS = (256, 512, 1024)
-CONTEXTS = (64, 512, 2048)
+# Full grid by default. If a large model still runs close to the 14.6 GiB T4 limit, narrow it
+# from the notebook, e.g. os.environ["DOCKET_BATCHES"] = "1,2,4".
+BATCHES = tuple(int(x) for x in os.environ.get("DOCKET_BATCHES", "1,2,4,8").split(","))
+PROMPTS = tuple(int(x) for x in os.environ.get("DOCKET_PROMPTS", "256,512,1024").split(","))
+CONTEXTS = tuple(int(x) for x in os.environ.get("DOCKET_CONTEXTS", "64,512,2048").split(","))
 REPEATS = 10
 WARMUP = 2
 DECODE_STEPS = 16
@@ -77,6 +79,14 @@ E2E_HORIZON_S = 30.0
 E2E_SEED = 1
 
 OUT = Path("kaggle_out")
+
+
+def free_gpu_memory():
+    """Release cached allocator blocks before loading the next model."""
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+        torch.cuda.ipc_collect()
 
 
 # ---------------------------------------------------------------------------------------------
@@ -235,7 +245,8 @@ def time_decode_steps(model, vocab, batch, context, device, repeats=REPEATS, ste
                 samples.append(elapsed_ms(start, end) / 1000.0)
                 past = out.past_key_values
                 token = out.logits[:, -1, :].argmax(dim=-1, keepdim=True)
-        del past
+        del past, token, out
+    free_gpu_memory()
     return {"seconds": statistics.fmean(samples), "samples_s": samples, "steps": steps}
 
 
@@ -372,7 +383,8 @@ def e2e_replay(model, tokenizer, vocab, device):
                            if E2E_OUTPUT > 1 else 0.0)
             records.append(row)
         completed += len(state)
-        del past
+        del past, prefilled, token, out, state
+        free_gpu_memory()
 
     generated = completed * E2E_OUTPUT
     return {
@@ -430,8 +442,10 @@ def benchmark_model(model_id, short, device, props):
     print("\n" + "=" * 78)
     print(f"MODEL {short}: {model_id}")
     print("=" * 78)
+    free_gpu_memory()  # no previous model's cached blocks may survive into this load
     tokenizer = AutoTokenizer.from_pretrained(model_id)
-    model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=DTYPE).to(device).eval()
+    model = AutoModelForCausalLM.from_pretrained(
+        model_id, torch_dtype=DTYPE, low_cpu_mem_usage=True).to(device).eval()
     cfg = model.config
     parameters = sum(p.numel() for p in model.parameters())
     layers = cfg.num_hidden_layers
@@ -524,8 +538,7 @@ def benchmark_model(model_id, short, device, props):
            f"{summary['throughput_tokens_per_s']:.3f}"]
 
     del model, tokenizer
-    gc.collect()
-    torch.cuda.empty_cache()
+    free_gpu_memory()
     return row
 
 
@@ -550,8 +563,8 @@ def main():
             rows.append(benchmark_model(model_id, short, device, props))
         except Exception as exc:
             print(f"MODEL {short} FAILED: {type(exc).__name__}: {exc}")
-            gc.collect()
-            torch.cuda.empty_cache()
+            free_gpu_memory()
+        free_gpu_memory()  # barrier between every model, success or failure
 
     summary_path = OUT / "all_models_summary.csv"
     with summary_path.open("w", newline="", encoding="utf-8") as handle:
