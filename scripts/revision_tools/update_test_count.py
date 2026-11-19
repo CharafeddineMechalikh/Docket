@@ -14,6 +14,6 @@ for name in files:
     if not p.exists():
         continue
     t = p.read_text(encoding="utf-8")
-    t = t.replace("281", "282").replace("174 unit", "175 unit")
+    t = t.replace("282", "283").replace("175 unit", "176 unit")
     p.write_text(t, encoding="utf-8")
 print("updated test counts")

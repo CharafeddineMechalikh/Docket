@@ -49,8 +49,21 @@ t = (ROOT / "paper/main.tex").read_text(encoding="utf-8")
 for token in ("235 percent underestimate", "75a3d6dd6e16f6f4a068fbd24402739b2ab3598d",
               "input provenance", "output evidence status", "mean paired", "in-domain held-out",
               "N_{\\text{out}}", "sum_{j=1}^{R}", "12 prefill configurations",
-              "TTFT cells give mean / p99", "\\alpha\\in[0.25,1]"):
+              "TTFT cells give mean / p99", "\\alpha\\in[0.25,1]",
+              "Unless otherwise stated", "resource-normalised$", "three-repetition ablation"):
     checks.append((f"paper contains '{token}'", token in t))
+src = (ROOT / "src/main/java/com/mechalikh/docket/cost/RooflineAnalyticalCostModel.java").read_text()
+par = (ROOT / "src/main/java/com/mechalikh/docket/domain/Parallelism.java").read_text()
+checks.append(("source prefill sharding matches appendix",
+               "parametersPerDevice(model) * tokens" in src
+               and "layersPerStage(model)" in src and "queryDimensionPerShard(model)" in src))
+checks.append(("source decode byte alpha matches appendix",
+               "totalContextTokens() * kvReadFraction" in src))
+checks.append(("source communication formula matches appendix",
+               "2.0 * (tensorSize - 1) / tensorSize * elements * bytesEach" in par
+               and "sequences * model.getHiddenDimension() * model.getBytesPerParameter()" in par))
+test_src = (ROOT / "src/test/java/com/mechalikh/docket/unit/CostModelTest.java").read_text()
+checks.append(("T=S=1 reduction test present", "unshardedParallelismReducesExactlyToThePlainEquations" in test_src))
 
 for name, ok in checks:
     print(("PASS " if ok else "FAIL ") + name)

@@ -133,6 +133,23 @@ class CostModelTest {
 	}
 
 	@Test
+	void unshardedParallelismReducesExactlyToThePlainEquations() {
+		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
+		ModelProfile plain = tiny().setLayers(4).setParallelism(Parallelism.NONE);
+		ModelProfile identity = tiny().setLayers(4).setParallelism(new Parallelism(1, 1));
+		DecodeBatch batch = DecodeBatch.uniform(2, 8);
+		assertEquals(cost.prefillFlops(plain, 4, 2), cost.prefillFlops(identity, 4, 2), 1e-9);
+		assertEquals(cost.prefillBytes(plain, 4, 2), cost.prefillBytes(identity, 4, 2), 1e-9);
+		assertEquals(cost.decodeFlops(plain, batch), cost.decodeFlops(identity, batch), 1e-9);
+		assertEquals(cost.decodeBytes(plain, batch), cost.decodeBytes(identity, batch), 1e-9);
+
+		ModelProfile tp2 = tiny().setLayers(4).setParallelism(new Parallelism(2, 1));
+		// Aggregate arithmetic is invariant; the only extra byte term is the declared collective.
+		assertEquals(cost.decodeFlops(plain, batch), 2 * cost.decodeFlops(tp2, batch), 1e-9);
+		assertTrue(2 * cost.decodeBytes(tp2, batch) > cost.decodeBytes(plain, batch));
+	}
+
+	@Test
 	void parallelismRejectsUnevenSplits() {
 		assertThrows(IllegalArgumentException.class,
 				() -> tiny().setParallelism(new Parallelism(3, 1)), "hidden 8 is not divisible by three shards");

@@ -3,7 +3,7 @@
 **Input:** `main(20261119-185014).pdf` (42 pages).
 **Output:** `paper/main.pdf` (41 pages), `paper/supplementary.pdf` (10 pages).
 **Immutable release:** tag `v1.1.0`, commit `75a3d6dd6e16f6f4a068fbd24402739b2ab3598d`.
-**Checks:** 282 tests pass; `numerical_check.py` 17/17; both PDFs compile with no undefined references.
+**Checks:** 283 tests pass; `numerical_check.py` 17/17; both PDFs compile with no undefined references.
 
 ---
 
