@@ -36,6 +36,9 @@ checks.append(("alpha 1.0 CI 3.302", close(float(sens["alpha_1p0"]["completed_ci
 e4 = read_csv(ROOT / "results/review_experiments/E4_scheduling.csv")
 chunks = sorted({int(r["chunk"]) for r in e4})
 checks.append(("E4 chunk sizes 128/512/1024/2048", chunks == [128, 512, 1024, 2048]))
+e4_20 = {r["policy"] + "_" + r["chunk"]: r for r in read_csv(ROOT / "results/review_experiments/E17_e4_20seeds.csv")}
+checks.append(("E4 20 seeds", all(r["repetitions"] == "20" for r in e4_20.values())))
+checks.append(("decode-first starvation robust", float(e4_20["decode-first_512"]["completed_mean"]) < 7))
 
 # Board power.
 p = json.loads((ROOT / "examples/calibration/measurements/t4-power-threaded-2026-11-18.json").read_text())
@@ -45,7 +48,8 @@ checks.append(("board power error 13.15", close(p["held_out_prediction"]["error_
 t = (ROOT / "paper/main.tex").read_text(encoding="utf-8")
 for token in ("235 percent underestimate", "75a3d6dd6e16f6f4a068fbd24402739b2ab3598d",
               "input provenance", "output evidence status", "mean paired", "in-domain held-out",
-              "N_{\\text{out}}", "sum_{j=1}^{R}"):
+              "N_{\\text{out}}", "sum_{j=1}^{R}", "12 prefill configurations",
+              "TTFT cells give mean / p99", "\\alpha\\in[0.25,1]"):
     checks.append((f"paper contains '{token}'", token in t))
 
 for name, ok in checks:

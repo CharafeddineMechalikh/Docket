@@ -452,7 +452,7 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	/**
 	 * Returns the fraction of the resident key-value cache charged as a read per decode step.
 	 *
-	 * @return the fraction in (0, 1]
+	 * @return the fraction in [0.25, 1]
 	 */
 	public double getKvReadFraction() {
 		return kvReadFraction;
@@ -463,12 +463,12 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	 * the pessimistic full-read assumption; values below one model a kernel that reads only the pages
 	 * it needs.
 	 *
-	 * @param kvReadFraction the fraction in (0, 1]
+	 * @param kvReadFraction the fraction in [0.25, 1]
 	 * @return this model
 	 */
 	public RooflineAnalyticalCostModel setKvReadFraction(double kvReadFraction) {
-		if (!(kvReadFraction > 0.0) || kvReadFraction > 1.0)
-			throw new IllegalArgumentException("The cache-read fraction must be in (0, 1], found " + kvReadFraction);
+		if (kvReadFraction < 0.25 || kvReadFraction > 1.0)
+			throw new IllegalArgumentException("The cache-read fraction must be in [0.25, 1], found " + kvReadFraction);
 		this.kvReadFraction = kvReadFraction;
 		return this;
 	}

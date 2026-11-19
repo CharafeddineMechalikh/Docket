@@ -6,45 +6,48 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[2]
 FIG = ROOT / "paper" / "figures"
-E4 = ROOT / "results" / "review_experiments" / "E4_scheduling.csv"
+E4 = ROOT / "results" / "review_experiments" / "E17_e4_20seeds.csv"
 rows = list(csv.DictReader(E4.open()))
 
 fig, axes = plt.subplots(1, 3, figsize=(9.0, 2.7))
 
-# (a) scheduling interaction: completed requests by policy and chunk.
+# (a) scheduling interaction: completed requests by policy and chunk, 20-seed CI.
 a = axes[0]
 for policy, style, marker in (("prefill-first", "-", "o"),
                               ("decode-first", "--", "s"),
                               ("interleaved", ":", "^")):
-    subset = [r for r in rows if r["policy"] == policy]
+    subset = sorted([r for r in rows if r["policy"] == policy], key=lambda r: int(r["chunk"]))
     x = [int(r["chunk"]) for r in subset]
-    y = [float(r["completed"]) for r in subset]
-    a.plot(x, y, style, marker=marker, color="0.2", label=policy)
+    y = [float(r["completed_mean"]) for r in subset]
+    err = [float(r["completed_ci95"]) for r in subset]
+    a.errorbar(x, y, yerr=err, fmt=style + marker, color="0.2", capsize=2, label=policy)
 a.set_xscale("log", base=2)
 a.set_xticks([128, 512, 1024, 2048])
 a.set_xticklabels(["128", "512", "1024", "2048"], fontsize=7)
 a.set_xlabel("chunk tokens")
-a.set_ylabel("completed")
+a.set_ylabel("completed (mean, 20 seeds)")
 a.set_title("(a) scheduling x chunk")
 
-# (b) TTFT p99 by policy and chunk.
+# (b) TTFT p99 by policy and chunk, 20-seed CI on log scale.
 b = axes[1]
 for policy, style, marker in (("prefill-first", "-", "o"),
                               ("decode-first", "--", "s"),
                               ("interleaved", ":", "^")):
-    subset = [r for r in rows if r["policy"] == policy]
+    subset = sorted([r for r in rows if r["policy"] == policy], key=lambda r: int(r["chunk"]))
     x = [int(r["chunk"]) for r in subset]
-    y = [float(r["ttft_p99"]) for r in subset]
-    b.plot(x, y, style, marker=marker, color="0.2", label=policy)
+    y = [float(r["ttft_p99_mean"]) for r in subset]
+    err = [float(r["ttft_p99_ci95"]) for r in subset]
+    b.errorbar(x, y, yerr=err, fmt=style + marker, color="0.2", capsize=2, label=policy)
 b.set_xscale("log", base=2)
+b.set_yscale("log")
 b.set_xticks([128, 512, 1024, 2048])
 b.set_xticklabels(["128", "512", "1024", "2048"], fontsize=7)
 b.set_xlabel("chunk tokens")
-b.set_ylabel("TTFT p99 (s)")
+b.set_ylabel("TTFT p99 (s, log scale)")
 b.set_title("(b) tail latency")
 b.legend(frameon=False, fontsize=6)
 
-# (c) block size: completed and allocation efficiency (committed sweep summary).
+# (c) block size: completed and allocation efficiency (committed 3-repetition sweep).
 c = axes[2]
 block_positions = [0, 1, 2]
 blocks = [8, 16, 32]
@@ -71,4 +74,4 @@ for ext in ("pdf", "png"):
     fig.savefig(FIG / f"fig_chunk_sched_block.{ext}", bbox_inches="tight",
                 dpi=200 if ext == "png" else None)
 plt.close(fig)
-print("built chunk/scheduling/block figure")
+print("built 20-seed chunk/scheduling/block figure")

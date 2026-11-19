@@ -25,7 +25,7 @@ once; the tests write artifacts into `target/` and overlapping builds corrupt th
 
 ## The test layers
 
-The suite is 281 tests, split by layer:
+The suite is 282 tests, split by layer:
 
 | Layer | Count | What it covers |
 | --- | --- | --- |

@@ -3,7 +3,7 @@
 **Input review:** `main(20261119-192644).pdf` (41 pages).
 **Output:** `paper/main.pdf` (41 pages), `paper/supplementary.pdf` (11 pages).
 **Release:** `v1.1.0` at `75a3d6dd6e16f6f4a068fbd24402739b2ab3598d`.
-**Checks:** 281 tests pass; `numerical_check.py` 20/20; both PDFs compile with no undefined references.
+**Checks:** 282 tests pass; `numerical_check.py` 20/20; both PDFs compile with no undefined references.
 
 ---
 

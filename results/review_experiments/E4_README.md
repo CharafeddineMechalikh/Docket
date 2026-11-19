@@ -1,25 +1,26 @@
 # E4 — scheduling policy × chunk size
 
-`scripts/review_e4.py` runs the loaded scenario at five seeds for three execution policies
-(`replica.executionPolicy`) and four prefill chunk sizes. Raw artifacts are in `raw/e4/`; the
-aggregate is `E4_scheduling.csv`.
+`scripts/review_e4_20seeds.py` runs the loaded scenario with 20 independent seeds for three
+execution policies (`replica.executionPolicy`) and four prefill chunk sizes. Raw artifacts are in
+`raw/e4_20/`; the aggregate is `E17_e4_20seeds.csv`, and `E4_scheduling.csv` is a compact mean/CI
+view of the same data. The earlier five-seed artifact under `raw/e4/` is retained for provenance but
+is not used for the reported comparisons.
 
 Policy semantics:
 - `prefill-first` (default): start a prefill chunk before a decode iteration when both are ready.
 - `decode-first`: start a decode iteration before any waiting prefill.
 - `interleaved`: after a prefill chunk, force a decode iteration before the next prefill.
 
-Headline results (5 seeds, mean over repetitions):
+Headline results at 512-token chunks (20 seeds, mean ± 95% CI half-width on per-seed means):
 
-| Policy | chunk | completed | goodput | p99 TTFT (s) | refusals |
-|---|---:|---:|---:|---:|---:|
-| prefill-first | 512 | 35 | 0.593 | 0.718 | 224 |
-| decode-first | 512 | 3 | 0.017 | 21.719 | 0 |
-| interleaved | 512 | 37 | 0.627 | 0.860 | 0 |
+| Policy | Completed | TTFT p99 (s) | Refusals |
+|---|---:|---:|---:|
+| prefill-first | 31.90 ± 3.30 | 0.816 ± 0.263 | 329.8 ± 206.0 |
+| decode-first | 5.75 ± 0.79 | 23.35 ± 1.08 | 0 |
+| interleaved | 33.15 ± 2.16 | 0.968 ± 0.516 | 246.1 ± 143.2 |
 
-Interpretation: decode-first protects in-flight tokens but starves new admissions, completing only
-three requests and pushing p99 TTFT to ~22 s. Interleaving at 512 chunks completes the most requests
-with zero cache refusals, at a higher p99 TTFT than prefill-first. This establishes that the
-chunk-size result in Section 6.9 is conditional on the scheduler: chunking alone is not harmful, but
-chunking under strict prefill priority is. All runs are synthetic, uncalibrated, and use the same
-device and workload; the comparison isolates the phase order only.
+Interpretation: decode-first robustly starves admissions, completing about six requests and pushing
+p99 TTFT past 23 s. The two non-starving policies overlap at every chunk size; the factorial does not
+establish a fine-grained ordering between them. The chunking result in the main manuscript is
+conditional on strict prefill priority and non-overlapping execution. All runs are synthetic and
+uncalibrated on the same device and workload; the comparison isolates phase order only.

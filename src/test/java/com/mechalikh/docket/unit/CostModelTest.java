@@ -98,6 +98,14 @@ class CostModelTest {
 	}
 
 	@Test
+	void cacheReadFractionRejectsValuesOutsideTheDeclaredRange() {
+		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
+		assertThrows(IllegalArgumentException.class, () -> cost.setKvReadFraction(0.2));
+		assertThrows(IllegalArgumentException.class, () -> cost.setKvReadFraction(1.01));
+		assertEquals(1.0, cost.getKvReadFraction(), 1e-9);
+	}
+
+	@Test
 	void tensorParallelismShardsWeightsAndAddsAllReduce() {
 		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
 		ModelProfile plain = tiny();
