@@ -11,6 +11,7 @@ artifacts stay under `raw/`. Every row is a simulator run, not a hand calculatio
 | `E11_transfer.csv` | Does the disaggregation result survive a slower KV fabric? Fabric capacity 1--400 Gb/s and latency 0.5--20 ms on the identical-profile 1+3 deployment, three repetitions. |
 | `E12_baseline_dispersion.csv` | Mean, SD and median for every baseline-table metric over three repetitions, so the table can print dispersion. |
 | `E13_parallelism.csv` | Per-device and aggregate flops, bytes and communication for one decode step at tensor sizes 1/2/4 and pipeline stages 1/2, computed by the released cost model. |
+| `E14_statistical_20seeds.csv` | 20 independent seeds for the baseline, rate-60, batch-16, chunk-128 and both disaggregated deployments, with per-seed mean, SD and 95% CI (`scripts/review_statistical_20seeds.py`). |
 
 Two results are worth reading in full rather than as a single number.
 

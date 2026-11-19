@@ -146,7 +146,7 @@ public class Experiment {
 	 *
 	 * @param seed       seed the repetition drew from
 	 * @param repetition repetition index
-	 * @return eight ordered values matching the leading columns of
+	 * @return nine ordered values matching the leading columns of
 	 *         {@link RequestRecorder#HEADER}
 	 */
 	protected Map<String, String> metadata(long seed, int repetition) {
@@ -157,6 +157,10 @@ public class Experiment {
 		metadata.put("cost_model", scenario.getCost().name());
 		metadata.put("cost_provenance", scenario.getCost().provenance().label());
 		metadata.put("cost_calibrated", scenario.getCost().isCalibrated() ? "yes" : "no");
+		// Input provenance is the weakest label above; output evidence is a separate axis. A
+		// measurement-derived coefficient yields a calibrated simulation, never a direct measurement.
+		metadata.put("output_evidence", scenario.getCost().isCalibrated() ? "calibrated-simulation"
+				: "simulated-estimate");
 		metadata.put("model_provenance", scenario.getModel().getProvenance().label());
 		metadata.put("device_provenance", scenario.deviceProvenance());
 		return metadata;

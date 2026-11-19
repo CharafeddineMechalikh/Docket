@@ -187,6 +187,29 @@ class CLITest {
 	}
 
 	@Test
+	void outputEvidenceIsASeparateAxisFromInputProvenance() throws IOException {
+		Path analytic = outDir("cli-evidence-analytic");
+		assertEquals(Main.EXIT_OK,
+				run("-q", "-r", "1", "-o", analytic.toString(), ScenarioTestSupport.LIGHT).exit);
+		List<String> rows = Files.readAllLines(
+				analytic.resolve("single-gpu-poisson").resolve("rep01").resolve("requests.csv"));
+		List<String> header = List.of(rows.get(0).split(","));
+		int column = header.indexOf("output_evidence");
+		assertTrue(column >= 0, "the artifact must carry output evidence beside input provenance");
+		assertTrue(rows.get(1).split(",")[column].equals("simulated-estimate"));
+
+		Path calibrated = outDir("cli-evidence-calibrated");
+		assertEquals(Main.EXIT_OK, run("-q", "-r", "1", "-o", calibrated.toString(),
+				"examples/calibration/scenarios/laptop-cpu-qwen05b.properties").exit);
+		List<String> calibratedRows = Files.readAllLines(calibrated
+				.resolve("laptop-cpu-qwen05b").resolve("rep01").resolve("requests.csv"));
+		List<String> calibratedHeader = List.of(calibratedRows.get(0).split(","));
+		String value = calibratedRows.get(1).split(",")[calibratedHeader.indexOf("output_evidence")];
+		assertEquals("calibrated-simulation", value,
+				"measured inputs must not relabel a simulated output as a measurement");
+	}
+
+	@Test
 	void consoleReportIsWrittenWhenNotQuiet() {
 		Path output = outDir("cli-console");
 		Result result = run("-r", "1", "-o", output.toString(), ScenarioTestSupport.LIGHT);

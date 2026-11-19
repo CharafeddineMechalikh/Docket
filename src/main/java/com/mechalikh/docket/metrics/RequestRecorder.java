@@ -53,7 +53,7 @@ public class RequestRecorder {
 
 	/** Column names, in the order they are written. */
 	public static final List<String> HEADER = Collections.unmodifiableList(Arrays.asList("experiment", "seed",
-			"repetition", "cost_model", "cost_provenance", "cost_calibrated", "model_provenance", "device_provenance",
+			"repetition", "cost_model", "cost_provenance", "cost_calibrated", "output_evidence", "model_provenance", "device_provenance",
 			"request_id", "model_id", "replica_id", "tenant_id", "service_class", "priority", "session_id",
 			"arrival_time_s", "admitted_time_s", "queue_entry_time_s", "prefill_start_time_s", "first_token_time_s",
 			"last_token_time_s", "terminal_time_s", "delivery_time_s", "final_state", "outcome_reason", "input_tokens",
@@ -65,7 +65,8 @@ public class RequestRecorder {
 
 	/** Columns whose value is text, and is therefore quoted in the JSON lines. */
 	protected static final Set<String> TEXT_COLUMNS = Collections.unmodifiableSet(new HashSet<>(
-			Arrays.asList("experiment", "cost_model", "cost_provenance", "cost_calibrated", "model_provenance",
+			Arrays.asList("experiment", "cost_model", "cost_provenance", "cost_calibrated", "output_evidence",
+					"model_provenance",
 					"device_provenance", "model_id", "tenant_id", "service_class", "session_id", "final_state",
 					"outcome_reason")));
 
@@ -90,7 +91,7 @@ public class RequestRecorder {
 		List<String> values = new ArrayList<>(metadata.size());
 		metadata.forEach((key, value) -> values.add(value));
 		this.metadata = values.toArray(new String[0]);
-		int declared = 8;
+		int declared = 9;
 		if (this.metadata.length != declared)
 			throw new IllegalArgumentException("The metadata block holds " + this.metadata.length + " values but the "
 					+ "first " + declared + " columns of the header expect exactly that many: " + HEADER.subList(0,

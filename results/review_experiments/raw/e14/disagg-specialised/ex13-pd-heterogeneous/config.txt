@@ -1,0 +1,22 @@
+experiment  ex13-pd-heterogeneous, 300.0 s, seed 1, 20 repetition(s)
+model       edge-chat: 7000000000 parameters, 32 layers, hidden 4096, kv 1024 scalars/token, fp16, context 4096 tokens [synthetic]
+device      2 device profiles; compute: 24.0 GiB, 700 GB/s, achieved [fp16] 150.0 TFLOPS [synthetic]; memcard: 80.0 GiB, 3350 GB/s, achieved [fp16] 60.0 TFLOPS [synthetic]
+deployment  disaggregated: 1 prefill + 3 decode, KV fabric fabric; 4 replica(s); compute-p1 [prefill] batch<=32 chunk=512 block=16 preempt=newest-first abort=off; memcard-d1 [decode] batch<=192 chunk=512 block=16 preempt=newest-first abort=off; memcard-d2 [decode] batch<=192 chunk=512 block=16 preempt=newest-first abort=off; memcard-d3 [decode] batch<=192 chunk=512 block=16 preempt=newest-first abort=off
+cost        roofline-analytical [synthetic, uncalibrated]
+quality     linear (token weight 0.00, literature)
+workload    poisson, poisson 300.000 req/min; lengths: input=triangular, output=triangular; prediction=oracle; targets=ttft 2.00 s s, e2e 30.0 s s, tpot 0.100 s s
+policies    admission unlimited, routing least-queued, scheduling fcfs
+
+# Provenance of the weakest input: synthetic
+# Cost model: roofline-analytical, provenance synthetic, calibrated=no, source=none
+# WARNING roofline-analytical is analytical and uncalibrated: no measured timing of this model, device or backend was used, so durations are estimates of the hardware limits, not of a serving engine
+# WARNING the achieved throughput of the device is used, never its published peak
+# WARNING weights are charged once per step, which assumes a fused kernel; a backend that re-reads them per layer would be slower
+# WARNING the cache is charged as a full read per step; a paged or sliding-window layout moves fewer bytes
+# Pooled ttft_s: n=29832 mean=0.100958 p99=0.293104
+# Pooled e2e_s: n=29750 mean=0.932784 p99=1.627507
+# Pooled tpot_s: n=29832 mean=0.004260 p99=0.004323
+# Pooled mean_itl_s: n=29832 mean=0.004260 p99=0.004323
+# Pooled queueing_s: n=29841 mean=0.025516 p99=0.210968
+# Pooled prefill_s: n=29840 mean=0.073032 p99=0.135590
+# Pooled decode_s: n=29832 mean=0.519864 p99=1.229950

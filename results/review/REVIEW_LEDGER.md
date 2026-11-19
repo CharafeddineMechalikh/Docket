@@ -102,8 +102,8 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] 8.3 examples referenced by compact capability grouping in the text.
 - [DONE-PAPER] 8.4 factorial table states fixed-trace design, zero per-seed SD and no CI claim; token ratio and grid documented in FINDINGS.md.
 - [DONE-PAPER] 8.5 three reproducibility concepts distinguished in Determinism.
-- [DONE-CODE] 8.6 Test-count discrepancy: verified 280 total, 174 unit, 28 integration, 2 invariant,
-  5 regression, 16 CLI, 55 examples (GQA, truncation, first-token, cache-read fraction and stale-event
+- [DONE-CODE] 8.6 Test-count discrepancy: verified 281 total, 174 unit, 28 integration, 2 invariant,
+  5 regression, 17 CLI, 55 examples (GQA, truncation, first-token, cache-read fraction and stale-event
   tests added); all docs corrected.
 - [DONE-PAPER] 8.7 ~60 requests/s wall clock reported in Implementation and docs.
 
@@ -191,7 +191,7 @@ investigation. This file is a working ledger, not a claim of completion.
   completions; `results/review_experiments/E7_fragmentation.csv` and raw per-request tables.
 - [DONE-CODE] Parallelism support: tensor/pipeline axes with validation, sharded cost and memory,
   all-reduce and hand-off accounting, config keys, console report, example and 3 new unit tests.
-  Suite 280 tests, all passing.
+  Suite 281 tests, all passing.
 - [DONE-CODE] E8: dense background-threaded NVML capture on the T4. Idle 10.571 W (371 samples);
   fit workload 46.15 W (408 samples, 1003.58 J measured); held-out workload 40.787 W (543 samples,
   1184.39 J measured). Two-level prediction from fit watts gives 1340.15 J, a 13.15% error, reported
@@ -221,7 +221,16 @@ investigation. This file is a working ledger, not a claim of completion.
   aggregate work invariant across $T\times S$ groups, exact reduction to the unsharded case, and a
   growing communication term.
 - [DONE-CODE] Stale-event regression tests for the cancellation path, plus a unique-identifier check.
-  Suite 280 tests.
+  Suite 281 tests.
+- [DONE-CODE] `output_evidence` is now a separate artifact column written by the reporting path
+  (`simulated-estimate` / `calibrated-simulation`), with a CLI test proving measured inputs do not
+  relabel a simulated output.
+- [DONE-CODE] E14 re-runs the principal comparisons over 20 seeds with 95% CIs; the 20-seed baseline
+  (31.9 completions) is below the optimistic three-seed mean (36.7), and the stale E3 summary was
+  regenerated from the committed per-seed artifacts.
+- [DONE-PAPER] Contributions reorganised into the four requested categories with a Stage 1 paragraph;
+  the minimal-scenario figure and the worked-row table moved to appendices; cancellation, speculation,
+  prefix reuse and quantisation stated as untested factors.
 - [DONE-PAPER] Abstract harmonised on measured T4 watts vs unvalidated run-level energy; Kimi energy
   decomposition corrected (active 790 Wh plus idle 344 Wh, not idle-only 400 Wh); per-device and fleet
   energy equations added; provenance split into input provenance and output evidence status with

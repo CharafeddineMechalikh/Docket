@@ -25,7 +25,7 @@ once; the tests write artifacts into `target/` and overlapping builds corrupt th
 
 ## The test layers
 
-The suite is 280 tests, split by layer:
+The suite is 281 tests, split by layer:
 
 | Layer | Count | What it covers |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ The suite is 280 tests, split by layer:
 | Integration | 28 | End-to-end scenarios through the engine, including the two goodput views, recomputation accounting and first-token semantics. |
 | Invariant | 2 | The accounting invariant, checked on every run. |
 | Regression | 5 | Numbers that must not drift between releases, and the stale-event paths after cancellation. |
-| Command line | 16 | Flag parsing, overrides, and exit codes. |
+| Command line | 17 | Flag parsing, overrides, and exit codes. |
 | Examples | 55 | The worked examples, each asserting its measured result. |
 
 The invariant test is the load-bearing one: every finished run reconciles its per-request totals
