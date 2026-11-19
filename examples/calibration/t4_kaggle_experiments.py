@@ -302,13 +302,9 @@ def fit_and_evaluate(points, constants):
         r["bytes"] = bytes_
         r["predicted_s"] = roofline(flops, bytes_, achieved_flops, bandwidth)
 
-    return achieved_flops, bandwidth, {
-        "all": residual_table(points, achieved_flops, bandwidth),
-        "prefill": residual_table([r for r in points if r["kind"] == "prefill"],
-                                   achieved_flops, bandwidth),
-        "decode": residual_table([r for r in points if r["kind"] == "decode"],
-                                  achieved_flops, bandwidth),
-    }
+    # residual_table already returns {"all": summary, "by_batch": ..., "by_context": ...}.
+    # Return it directly; callers use residual["all"]["mape_percent"] etc.
+    return achieved_flops, bandwidth, residual_table(points, achieved_flops, bandwidth)
 
 
 # ---------------------------------------------------------------------------------------------
