@@ -16,8 +16,8 @@ cpu = [
     ("D63", 0.09795, 0.09794), ("D575", 0.1126, 0.09857),
 ]
 t4 = [
-    ("P256", -10.0), ("P512", 26.1), ("P1024", -6.9),
-    ("D0", 0.1), ("D512", -1.6), ("D2048", -8.0),
+    ("P256", -10.0, "fit"), ("P512", 26.1, "fit"), ("P1024", -6.9, "fit"),
+    ("D0", 0.1, "fit"), ("D512", -1.6, "held-out"), ("D2048", -8.0, "out-of-domain"),
 ]
 
 rows = list(csv.DictReader(CSV.open()))
@@ -42,13 +42,21 @@ a.set_yscale("log")
 
 b = axes[0, 1]
 x = range(len(t4))
-b.bar(x, [v for _, v in t4], color=["0.35" if abs(v) < 20 else "0.7" for _, v in t4],
-       edgecolor="black", linewidth=0.5, hatch=["" if abs(v) < 20 else "//" for _, v in t4])
-b.axhline(0, color="black", linewidth=0.6)
+styles = {"fit": dict(color="0.35", hatch=""),
+          "held-out": dict(color="0.7", hatch="\\\\"),
+          "out-of-domain": dict(color="0.85", hatch="//")}
+for i, (name, value, status) in enumerate(t4):
+    b.bar(i, value, edgecolor="black", linewidth=0.6, **styles[status])
+b.axhline(0, color="black", linewidth=0.7)
 b.set_xticks(list(x))
-b.set_xticklabels([name for name, _ in t4], rotation=45, fontsize=7)
+b.set_xticklabels([name for name, _, _ in t4], rotation=45, fontsize=7)
 b.set_ylabel("simulated - measured (%)")
-b.set_title("(b) T4 residuals by point")
+b.set_title("(b) T4 residuals by status")
+b.annotate("+26.1%", xy=(1, 26.1), xytext=(1.45, 24), fontsize=7,
+           arrowprops=dict(arrowstyle="-", color="black", linewidth=0.6))
+b.text(0.02, 0.96, "dark=fit  hatched=held-out  cross=out-of-domain",
+       transform=b.transAxes, fontsize=5.8, va="top")
+b.set_ylim(-15, 32)
 
 c = axes[1, 0]
 for model, style, marker in zip(models, ("-", "--", ":"), ("o", "s", "^")):

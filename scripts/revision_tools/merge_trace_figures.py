@@ -10,7 +10,7 @@ fig, axes = plt.subplots(2, 1, figsize=(5.0, 7.2))
 for ax, name, label in zip(axes,
                            ["fig_new_trace_shape_log.png", "fig_new_trace_cdf_counts.png"],
                            "ab"):
-    ax.imshow(Image.open(FIG / name).convert("L"))
+    ax.imshow(Image.open(FIG / name).convert("L"), cmap="gray", vmin=0, vmax=255)
     ax.set_title(f"({label})", loc="left", fontsize=10, fontweight="bold")
     ax.axis("off")
 fig.subplots_adjust(hspace=0.08)
