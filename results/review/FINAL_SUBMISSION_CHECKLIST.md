@@ -3,6 +3,7 @@
 **Manuscript:** `paper/main.pdf` (41 pages).
 **Supplement:** `paper/supplementary.pdf` (11 pages).
 **Results release:** tag `v1.1.0`, commit `75a3d6dd6e16f6f4a068fbd24402739b2ab3598d`.
+**Final source state:** tag `v1.1.1`, commit `24669427f7bb8ab24a085c8b3dfb35efcce06947` (documentation, figure and validation-range corrections only; no reported number changes).
 **Checks:** `mvn test` 282/282; `numerical_check.py` 25/25; both PDFs compile with no undefined references.
 
 ---
