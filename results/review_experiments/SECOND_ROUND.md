@@ -12,6 +12,11 @@ artifacts stay under `raw/`. Every row is a simulator run, not a hand calculatio
 | `E12_baseline_dispersion.csv` | Mean, SD and median for every baseline-table metric over three repetitions, so the table can print dispersion. |
 | `E13_parallelism.csv` | Per-device and aggregate flops, bytes and communication for one decode step at tensor sizes 1/2/4 and pipeline stages 1/2, computed by the released cost model. |
 | `E14_statistical_20seeds.csv` | 20 independent seeds for the baseline, rate-60, batch-16, chunk-128 and both disaggregated deployments, with per-seed mean, SD and 95% CI (`scripts/review_statistical_20seeds.py`). |
+| `E15_rate_sweep_20seeds.csv` | All six arrival rates over 20 seeds; updates the rate table and drives the error-bar figure (`scripts/review_rate_sweep.py`). |
+
+`scripts/plot_statistical_figures.py` builds three reviewer-requested figure variants from these
+artifacts: the rate sweep with 95% confidence bars, the trace-latency CDFs with per-curve sample
+counts in the legend, and a supplementary all-log trace-shape panel.
 
 Two results are worth reading in full rather than as a single number.
 

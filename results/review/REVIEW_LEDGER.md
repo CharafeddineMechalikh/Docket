@@ -231,6 +231,9 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-PAPER] Contributions reorganised into the four requested categories with a Stage 1 paragraph;
   the minimal-scenario figure and the worked-row table moved to appendices; cancellation, speculation,
   prefix reuse and quantisation stated as untested factors.
+- [DONE-CODE] E15 re-runs all six arrival rates with 20 seeds; the rate table, rate narrative and figure
+  now show 95% confidence intervals. Reviewer-requested figure variants add trace-CDF sample counts
+  and an all-log supplementary trace-shape panel (`plot_statistical_figures.py`).
 - [DONE-PAPER] Abstract harmonised on measured T4 watts vs unvalidated run-level energy; Kimi energy
   decomposition corrected (active 790 Wh plus idle 344 Wh, not idle-only 400 Wh); per-device and fleet
   energy equations added; provenance split into input provenance and output evidence status with
