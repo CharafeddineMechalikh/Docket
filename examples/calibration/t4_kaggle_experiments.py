@@ -1,7 +1,15 @@
 #!/usr/bin/env python3
-"""Kaggle T4 experiments that remain after the Q1 review.
+"""Kaggle T4 MULTI-MODEL benchmark for Docket's analytical cost model.
 
-Two experiments are implemented:
+Runs four dense decoder-only models below 8B parameters on a T4:
+    Qwen2.5-0.5B-Instruct, Qwen2.5-1.5B-Instruct, Qwen2.5-3B-Instruct,
+    Phi-3-mini-4k-instruct (3.8B).
+Run in a Kaggle GPU notebook:
+
+    !pip -q install "transformers>=4.45"
+    !python t4_kaggle_experiments.py
+
+To run a subset, set os.environ["DOCKET_MODELS"] = "qwen05b,phi3mini" before main().
 
 1. BATCH/CONTEXT GRID. For batch sizes 1,2,4,8; prompt lengths 256,512,1024; and decode
    contexts 64,512,2048, measure prefill and single-token decode step times with CUDA events
@@ -26,8 +34,10 @@ from __future__ import annotations
 
 import csv
 import ctypes
+import gc
 import json
 import math
+import os
 import random
 import statistics
 import threading
@@ -38,7 +48,18 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, __version__ as HF_VERSION
 
-MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"
+# Four dense decoder-only models below 8B parameters, all of which fit a 14.6 GiB T4 in fp16.
+# Select a subset in the notebook with: os.environ["DOCKET_MODELS"] = "qwen05b,phi3mini"
+MODELS = (
+    ("Qwen/Qwen2.5-0.5B-Instruct", "qwen05b"),
+    ("Qwen/Qwen2.5-1.5B-Instruct", "qwen15b"),
+    ("Qwen/Qwen2.5-3B-Instruct", "qwen3b"),
+    ("microsoft/Phi-3-mini-4k-instruct", "phi3mini"),
+)
+SELECTED = tuple(
+    (model_id, short) for model_id, short in MODELS
+    if not os.environ.get("DOCKET_MODELS") or short in os.environ["DOCKET_MODELS"].split(",")
+)
 DTYPE = torch.float16
 DTYPE_NAME = "fp16"
 BATCHES = (1, 2, 4, 8)
@@ -141,31 +162,31 @@ def roofline(flops, byte_count, achieved_flops, bandwidth, overhead=0.0):
 
 
 def residual_table(points, achieved_flops, bandwidth, overhead=0.0):
-    errors = [100.0 * (p["predicted_s"] - p["measured_s"]) / p["measured_s"] for p in points]
-    absolute = [abs(e) for e in errors]
+    def summarize(rows):
+        if not rows:
+            return {"n": 0}
+        errors = [100.0 * (r["predicted_s"] - r["measured_s"]) / r["measured_s"] for r in rows]
+        absolute = [abs(e) for e in errors]
+        return {
+            "n": len(errors),
+            "mape_percent": statistics.fmean(absolute),
+            "median_ape_percent": statistics.median(absolute),
+            "max_ape_percent": max(absolute),
+            "bias_percent": statistics.fmean(errors),
+        }
+
+    # Per-context breakdown only makes sense for the decode subset; when this helper is called
+    # on prefill-only points the decode list is empty, so skip those keys instead of fmean([]).
+    decode_points = [p for p in points if p["kind"] == "decode"]
     return {
-        "n": len(errors),
-        "mape_percent": statistics.fmean(absolute),
-        "median_ape_percent": statistics.median(absolute),
-        "max_ape_percent": max(absolute),
-        "bias_percent": statistics.fmean(errors),
+        "all": summarize(points),
         "by_batch": {
-            str(b): {
-                "n": sum(1 for p in points if p["batch"] == b),
-                "mape_percent": statistics.fmean(
-                    [abs(100.0 * (p["predicted_s"] - p["measured_s"]) / p["measured_s"])
-                     for p in points if p["batch"] == b]),
-            }
-            for b in BATCHES
+            str(b): summarize([p for p in points if p["batch"] == b]) for b in BATCHES
         },
         "by_context": {
-            str(c): {
-                "n": sum(1 for p in points if p["context"] == c),
-                "mape_percent": statistics.fmean(
-                    [abs(100.0 * (p["predicted_s"] - p["measured_s"]) / p["measured_s"])
-                     for p in points if p["batch"] == 1 and p["context"] == c]),
-            }
+            str(c): summarize([p for p in decode_points if p["batch"] == 1 and p["context"] == c])
             for c in CONTEXTS
+            if any(p["context"] == c for p in decode_points)
         },
     }
 
@@ -388,9 +409,9 @@ def percentile(values, q):
     return ordered[lo] if lo == hi else ordered[lo] * (hi - k) + ordered[hi] * (k - lo)
 
 
-def write_e2e_csv(e2e):
+def write_e2e_csv(e2e, short):
     OUT.mkdir(exist_ok=True)
-    path = OUT / "e2e_requests.csv"
+    path = OUT / f"{short}_e2e_requests.csv"
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["request_id", "arrival_s", "prefill_done_s", "first_token_s",
@@ -404,22 +425,20 @@ def write_e2e_csv(e2e):
 
 
 # ---------------------------------------------------------------------------------------------
-def main():
-    if not torch.cuda.is_available():
-        raise SystemExit("No CUDA GPU. Run this in a Kaggle GPU notebook with T4 enabled.")
-    OUT.mkdir(exist_ok=True)
-    torch.manual_seed(0)
-    device = torch.device("cuda")
-    props = torch.cuda.get_device_properties(0)
-
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, torch_dtype=DTYPE).to(device).eval()
+def benchmark_model(model_id, short, device, props):
+    """Runs both experiments for one model and returns a row for the combined summary."""
+    print("\n" + "=" * 78)
+    print(f"MODEL {short}: {model_id}")
+    print("=" * 78)
+    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=DTYPE).to(device).eval()
     cfg = model.config
     parameters = sum(p.numel() for p in model.parameters())
     layers = cfg.num_hidden_layers
     q_heads = cfg.num_attention_heads
     kv_heads = getattr(cfg, "num_key_value_heads", q_heads)
     head_dim = getattr(cfg, "head_dim", cfg.hidden_size // q_heads)
+    context_limit = int(getattr(cfg, "max_position_embeddings", 4096))
     bytes_each = 2
     constants = {
         "parameters": parameters, "layers": layers, "query_heads": q_heads,
@@ -429,63 +448,58 @@ def main():
         "kv_bytes_per_token": 2 * layers * kv_heads * head_dim * bytes_each,
     }
     vocab = model.get_input_embeddings().weight.shape[0]
-
-    print(f"Device: {torch.cuda.get_device_name(0)}, {props.total_memory / 1024**3:.1f} GiB")
-    print(f"Engine: Transformers {HF_VERSION}, PyTorch {torch.__version__}")
-    print(f"Model:  {MODEL_ID}, {DTYPE_NAME}, {parameters:,} parameters")
+    print(f"  {parameters:,} parameters, {layers} layers, {q_heads} query heads, "
+          f"{kv_heads} KV heads, context {context_limit}")
 
     power = PowerSampler().start()
-    time.sleep(3.0)  # idle baseline
+    time.sleep(3.0)
     idle = power.stop_and_report()
     power = PowerSampler().start()
 
-    print("\n=== Experiment 1: batch x context grid ===")
+    print("  --- batch x context grid ---")
     points = grid_experiment(model, tokenizer, vocab, constants, device, power)
     active = power.stop_and_report()
-    achieved_flops, bandwidth, residuals = fit_and_evaluate(points, constants)
-
-    print(f"fitted achieved TFLOP/s : {achieved_flops / 1e12:.4f}")
-    print(f"fitted effective GB/s   : {bandwidth / 1e9:.3f}")
-    print(f"residuals (all): MAPE {residuals['all']['mape_percent']:.1f}%, "
-          f"median {residuals['all']['median_ape_percent']:.1f}%, "
-          f"max {residuals['all']['max_ape_percent']:.1f}%, "
-          f"bias {residuals['all']['bias_percent']:+.1f}%")
-    for batch in BATCHES:
-        r = residuals["all"]["by_batch"][str(batch)]
-        print(f"  batch {batch}: MAPE {r['mape_percent']:.1f}% over {r['n']} points")
+    achieved_flops, bandwidth, residual = fit_and_evaluate(points, constants)
+    print(f"  fit: {achieved_flops / 1e12:.4f} TFLOP/s, {bandwidth / 1e9:.3f} GB/s")
+    print(f"  residuals: MAPE {residual['all']['mape_percent']:.1f}%, "
+          f"median {residual['all']['median_ape_percent']:.1f}%, "
+          f"max {residual['all']['max_ape_percent']:.1f}%, "
+          f"bias {residual['all']['bias_percent']:+.1f}%")
 
     grid = {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "engine": f"HuggingFace Transformers {HF_VERSION}, PyTorch {torch.__version__}",
         "device": torch.cuda.get_device_name(0),
-        "model": MODEL_ID,
-        "precision": DTYPE_NAME,
+        "gpu_memory_gib": round(props.total_memory / 1024 ** 3, 2),
+        "model": model_id, "short_name": short, "precision": DTYPE_NAME,
         "constants": constants,
         "settings": {"batches": BATCHES, "prompts": PROMPTS, "contexts": CONTEXTS,
                      "repeats": REPEATS, "decode_steps_per_sample": DECODE_STEPS},
-        "fit": {"achieved_flops": achieved_flops, "effective_bandwidth_bytes_s": bandwidth},
+        "fit": {"achieved_flops": achieved_flops,
+                "effective_bandwidth_bytes_s": bandwidth},
         "power": {"idle": idle, "active": active},
-        "residuals": residuals,
+        "residuals": residual,
         "points": points,
     }
-    grid_path = OUT / "t4_batch_context_grid.json"
+    grid_path = OUT / f"{short}_batch_context_grid.json"
     grid_path.write_text(json.dumps(grid, indent=2), encoding="utf-8")
-    print("wrote", grid_path.resolve())
+    print("  wrote", grid_path.resolve())
 
-    print("\n=== Experiment 2: matched end-to-end replay ===")
+    print("  --- matched end-to-end replay ---")
     e2e = e2e_replay(model, tokenizer, vocab, device)
-    write_e2e_csv(e2e)
-    e2e_path = OUT / "t4_e2e_replay.json"
+    write_e2e_csv(e2e, short)
+    e2e_path = OUT / f"{short}_e2e_replay.json"
     e2e_path.write_text(json.dumps(e2e, indent=2), encoding="utf-8")
-    print("wrote", e2e_path.resolve())
-    print("summary:", json.dumps(e2e["summary"], indent=2))
+    print("  wrote", e2e_path.resolve())
 
-    scenario = OUT / "matched_scenario.properties"
+    scenario = OUT / f"{short}_matched_scenario.properties"
     scenario.write_text(
         "experiment.durationSeconds=30\nexperiment.seed=1\nexperiment.repetitions=20\n"
-        "model.id=qwen05b\nmodel.parameterCount=494032768\nmodel.layers=24\n"
-        "model.hiddenDimension=896\nmodel.attentionHeads=14\nmodel.kvHeads=2\n"
-        "model.headDimension=64\nmodel.maxContextTokens=2048\nmodel.precision=fp16\n"
+        f"model.id={short}\nmodel.parameterCount={parameters}\n"
+        f"model.layers={layers}\nmodel.hiddenDimension={cfg.hidden_size}\n"
+        f"model.attentionHeads={q_heads}\nmodel.kvHeads={kv_heads}\n"
+        f"model.headDimension={head_dim}\nmodel.maxContextTokens={context_limit}\n"
+        f"model.precision={DTYPE_NAME}\n"
         "device.id=t4\ndevice.memoryBandwidthGBs=%.3f\ndevice.achievedTFLOPS.fp16=%.4f\n"
         "replicas.count=1\nreplica.maxBatchSize=8\nreplica.maxPrefillChunkTokens=512\n"
         "workload.pattern=poisson\nworkload.ratePerMinute=60\n"
@@ -493,11 +507,59 @@ def main():
         "workload.outputDistribution.name=constant\nworkload.outputDistribution.value=64\n"
         "workload.maxOutputTokens=64\nworkload.prediction=oracle\n"
         "cost.model=roofline-calibrated\n"
-        "cost.calibration.source=Transformers on Kaggle T4, matched replay 2026\n"
+        f"cost.calibration.source=Transformers on Kaggle T4, {short}, matched replay 2026\n"
         % (bandwidth / 1e9, achieved_flops / 1e12),
         encoding="utf-8")
-    print("wrote", scenario.resolve())
-    print("\nDone. Attach kaggle_out/*.json and kaggle_out/e2e_requests.csv to the revision.")
+    print("  wrote", scenario.resolve())
+
+    summary = e2e["summary"]
+    row = [short, model_id, parameters, f"{achieved_flops / 1e12:.4f}",
+           f"{bandwidth / 1e9:.3f}", f"{residual['all']['mape_percent']:.2f}",
+           f"{residual['all']['median_ape_percent']:.2f}",
+           f"{residual['all']['max_ape_percent']:.2f}",
+           f"{residual['all']['bias_percent']:+.2f}",
+           summary["offered"], summary["completed"],
+           f"{summary['ttft_mean_s']:.6f}", f"{summary['ttft_p99_s']:.6f}",
+           f"{summary['e2e_mean_s']:.6f}", f"{summary['tpot_mean_s']:.6f}",
+           f"{summary['throughput_tokens_per_s']:.3f}"]
+
+    del model, tokenizer
+    gc.collect()
+    torch.cuda.empty_cache()
+    return row
+
+
+def main():
+    if not torch.cuda.is_available():
+        raise SystemExit("No CUDA GPU. Run this in a Kaggle GPU notebook with T4 enabled.")
+    OUT.mkdir(exist_ok=True)
+    torch.manual_seed(0)
+    device = torch.device("cuda")
+    props = torch.cuda.get_device_properties(0)
+    print(f"Device: {torch.cuda.get_device_name(0)}, {props.total_memory / 1024**3:.1f} GiB")
+    print(f"Engine: Transformers {HF_VERSION}, PyTorch {torch.__version__}")
+    print(f"Models: {', '.join(short for _, short in SELECTED)}")
+
+    header = ["short", "model", "parameters", "achieved_tflops", "effective_gbs",
+              "mape_percent", "median_ape_percent", "max_ape_percent", "bias_percent",
+              "offered", "completed", "ttft_mean_s", "ttft_p99_s", "e2e_mean_s",
+              "tpot_mean_s", "throughput_tokens_per_s"]
+    rows = []
+    for model_id, short in SELECTED:
+        try:
+            rows.append(benchmark_model(model_id, short, device, props))
+        except Exception as exc:
+            print(f"MODEL {short} FAILED: {type(exc).__name__}: {exc}")
+            gc.collect()
+            torch.cuda.empty_cache()
+
+    summary_path = OUT / "all_models_summary.csv"
+    with summary_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(header)
+        writer.writerows(rows)
+    print("\nwrote", summary_path.resolve())
+    print("Done. Attach kaggle_out/* to the revision.")
 
 
 if __name__ == "__main__":
