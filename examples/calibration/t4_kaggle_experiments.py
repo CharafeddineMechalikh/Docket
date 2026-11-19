@@ -42,6 +42,7 @@ import random
 import statistics
 import threading
 import time
+import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -498,6 +499,14 @@ def benchmark_model(model_id, short, device, props):
     grid_path = OUT / f"{short}_batch_context_grid.json"
     grid_path.write_text(json.dumps(grid, indent=2), encoding="utf-8")
     print("  wrote", grid_path.resolve())
+    # Console JSON: everything except the raw per-point sample arrays, which stay in the file.
+    console_grid = {k: v for k, v in grid.items() if k != "points"}
+    console_grid["points"] = [
+        {k: v for k, v in p.items() if k != "samples_s"} for p in points
+    ]
+    print(f"\n--- GRID_JSON {short} ---")
+    print(json.dumps(console_grid, indent=2))
+    print(f"--- END GRID_JSON {short} ---\n")
 
     print("  --- matched end-to-end replay ---")
     e2e = e2e_replay(model, tokenizer, vocab, device)
@@ -505,6 +514,9 @@ def benchmark_model(model_id, short, device, props):
     e2e_path = OUT / f"{short}_e2e_replay.json"
     e2e_path.write_text(json.dumps(e2e, indent=2), encoding="utf-8")
     print("  wrote", e2e_path.resolve())
+    print(f"\n--- E2E_JSON {short} ---")
+    print(json.dumps(e2e, indent=2))
+    print(f"--- END E2E_JSON {short} ---\n")
 
     scenario = OUT / f"{short}_matched_scenario.properties"
     scenario.write_text(
@@ -537,6 +549,15 @@ def benchmark_model(model_id, short, device, props):
            f"{summary['e2e_mean_s']:.6f}", f"{summary['tpot_mean_s']:.6f}",
            f"{summary['throughput_tokens_per_s']:.3f}"]
 
+    print(f"\n--- MODEL_RESULT_JSON {short} ---")
+    print(json.dumps({"short": short, "model": model_id, "status": "ok",
+                      "parameters": parameters,
+                      "fit": {"achieved_tflops": achieved_flops / 1e12,
+                              "effective_gbs": bandwidth / 1e9},
+                      "residuals": residual["all"],
+                      "e2e": summary}, indent=2))
+    print(f"--- END MODEL_RESULT_JSON {short} ---\n")
+
     del model, tokenizer
     free_gpu_memory()
     return row
@@ -557,20 +578,26 @@ def main():
               "mape_percent", "median_ape_percent", "max_ape_percent", "bias_percent",
               "offered", "completed", "ttft_mean_s", "ttft_p99_s", "e2e_mean_s",
               "tpot_mean_s", "throughput_tokens_per_s"]
-    rows = []
-    for model_id, short in SELECTED:
-        try:
-            rows.append(benchmark_model(model_id, short, device, props))
-        except Exception as exc:
-            print(f"MODEL {short} FAILED: {type(exc).__name__}: {exc}")
-            free_gpu_memory()
-        free_gpu_memory()  # barrier between every model, success or failure
-
     summary_path = OUT / "all_models_summary.csv"
     with summary_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(header)
-        writer.writerows(rows)
+        handle.flush()
+        for model_id, short in SELECTED:
+            try:
+                row = benchmark_model(model_id, short, device, props)
+            except Exception as exc:
+                print(f"MODEL {short} FAILED: {type(exc).__name__}: {exc}")
+                traceback.print_exc()
+                row = [short, model_id, "ERROR", type(exc).__name__, str(exc)[:200]]
+                print(f"\n--- MODEL_RESULT_JSON {short} ---")
+                print(json.dumps({"short": short, "model": model_id, "status": "failed",
+                                  "error": f"{type(exc).__name__}: {exc}"}, indent=2))
+                print(f"--- END MODEL_RESULT_JSON {short} ---\n")
+            writer.writerow(row)
+            handle.flush()  # never leave a file with only a header after a mid-run failure
+            free_gpu_memory()  # barrier between every model, success or failure
+
     print("\nwrote", summary_path.resolve())
     print("Done. Attach kaggle_out/* to the revision.")
 
