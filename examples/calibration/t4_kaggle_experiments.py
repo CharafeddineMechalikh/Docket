@@ -71,9 +71,6 @@ CONTEXTS = tuple(int(x) for x in os.environ.get("DOCKET_CONTEXTS", "64,512,2048"
 REPEATS = 10
 WARMUP = 2
 DECODE_STEPS = 16
-# Drive a representative load before sampling clocks/power or timing the grid. Thermal and clock
-# ramp-up otherwise dominate the first batch-1 fits and make two captures disagree by ~2x.
-WARMUP_SECONDS = float(os.environ.get("DOCKET_WARMUP_SECONDS", "10"))
 
 E2E_ARRIVALS_PER_MIN = 60
 E2E_PROMPT = 512
@@ -91,29 +88,6 @@ def free_gpu_memory():
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
         torch.cuda.ipc_collect()
-
-
-def warm_up_gpu(model, vocab, device):
-    """Drive a representative load so clocks and thermals settle before any timing."""
-    prefill_ids = torch.randint(0, vocab, (4, 1024), device=device, dtype=torch.long)
-    decode_ids = torch.randint(0, vocab, (8, 2048), device=device, dtype=torch.long)
-    end = time.monotonic() + WARMUP_SECONDS
-    iterations = 0
-    while time.monotonic() < end or iterations == 0:
-        with torch.inference_mode():
-            model(input_ids=prefill_ids, use_cache=False)
-            out = model(input_ids=decode_ids, use_cache=True)
-            past = out.past_key_values
-            token = out.logits[:, -1, :].argmax(dim=-1, keepdim=True)
-            for _ in range(8):
-                out = model(input_ids=token, past_key_values=past, use_cache=True)
-                past = out.past_key_values
-                token = out.logits[:, -1, :].argmax(dim=-1, keepdim=True)
-        del past, token, out
-        iterations += 1
-    torch.cuda.synchronize()
-    free_gpu_memory()
-    return {"seconds": WARMUP_SECONDS, "iterations": iterations}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -170,29 +144,6 @@ class PowerSampler:
             "sd_watts": statistics.stdev(watts) if len(watts) > 1 else 0.0,
             "min_watts": min(watts),
             "max_watts": max(watts),
-        }
-
-    def device_info(self):
-        """Clock, temperature and power limit, so two captures can be compared fairly."""
-        if not self.ok:
-            return {}
-
-        def query(function, argument=None):
-            value = ctypes.c_uint()
-            try:
-                if argument is None:
-                    function(self.handle, ctypes.byref(value))
-                else:
-                    function(self.handle, argument, ctypes.byref(value))
-                return value.value
-            except Exception:
-                return None
-
-        return {
-            "graphics_clock_mhz": query(self.nvml.nvmlDeviceGetClockInfo, 0),
-            "memory_clock_mhz": query(self.nvml.nvmlDeviceGetClockInfo, 2),
-            "temperature_c": query(self.nvml.nvmlDeviceGetTemperature, 0),
-            "power_limit_mw": query(self.nvml.nvmlDeviceGetPowerManagementLimit),
         }
 
 
@@ -511,10 +462,7 @@ def benchmark_model(model_id, short, device, props):
     print(f"  {parameters:,} parameters, {layers} layers, {q_heads} query heads, "
           f"{kv_heads} KV heads, context {context_limit}")
 
-    print(f"  --- warming up for {WARMUP_SECONDS:.0f} s ---")
-    warmup = warm_up_gpu(model, vocab, device)
     power = PowerSampler().start()
-    device_state = power.device_info()
     time.sleep(3.0)
     idle = power.stop_and_report()
     power = PowerSampler().start()
@@ -538,8 +486,6 @@ def benchmark_model(model_id, short, device, props):
         "constants": constants,
         "settings": {"batches": BATCHES, "prompts": PROMPTS, "contexts": CONTEXTS,
                      "repeats": REPEATS, "decode_steps_per_sample": DECODE_STEPS},
-        "warmup": warmup,
-        "device_state_after_warmup": device_state,
         "fit": {"achieved_flops": achieved_flops,
                 "effective_bandwidth_bytes_s": bandwidth},
         "power": {"idle": idle, "active": active},
