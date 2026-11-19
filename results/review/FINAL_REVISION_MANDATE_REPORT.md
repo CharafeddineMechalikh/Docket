@@ -3,7 +3,7 @@
 **Input:** `main(20261119-101112).pdf` (42 pages).
 **Output:** `paper/main.pdf` (42 pages), `paper/supplementary.pdf` (10 pages).
 **Immutable release:** tag `v1.1.0`, commit `75a3d6dd6e16f6f4a068fbd24402739b2ab3598d`.
-**Test suite:** `mvn test` — 283 tests, 0 failures.
+**Test suite:** `mvn test` — 286 tests, 0 failures.
 
 No fonts, margins or line spacing were reduced to hold the page count. The revision is structural and
 scientific; the page count remains 42.
@@ -86,7 +86,7 @@ scientific; the page count remains 42.
 ## 5. Release and reproduction
 
 - Immutable code release: `git tag v1.1.0` → `75a3d6dd6e16f6f4a068fbd24402739b2ab3598d`.
-- Build: `mvn -q package`; tests: `mvn -q test` (283 tests).
+- Build: `mvn -q package`; tests: `mvn -q test` (286 tests).
 - Sweeps: `bash scripts/run_sweeps.sh`; figures: `python scripts/plot_sweeps.py`.
 - Trace replays: `bash examples/real-traces/run_replays.sh`.
 - Calibration: `python examples/calibration/fit.py`, `examples/calibration/run.sh`, and the Kaggle GPU/TPU scripts in `examples/calibration/`.

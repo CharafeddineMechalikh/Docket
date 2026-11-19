@@ -90,6 +90,11 @@ public final class Parallelism {
 		if (model.getLayers() % pipelineStages != 0)
 			throw new IllegalArgumentException("layers (" + model.getLayers()
 					+ ") is not divisible by pipelineStages (" + pipelineStages + ")");
+		int kvHeads = Math.max(1, model.getKvHeads());
+		if (kvHeads % tensorSize != 0)
+			throw new IllegalArgumentException("kvHeads (" + kvHeads
+					+ ") is not divisible by tensorSize (" + tensorSize
+					+ "); replicated KV heads are outside the sharded cache model");
 	}
 
 	/** @return devices per tensor-parallel group */

@@ -1,0 +1,4 @@
+prefill_replicas,decode_replicas,repetitions,completed_mean,completed_ci95,goodput_mean,goodput_ci95,ttft_p99_mean,ttft_p99_ci95,tpot_mean_mean,tpot_mean_ci95
+1,3,5,1462.0,39.425064,0.986354,0.002987,0.567557,0.066934,0.021136,5.5e-05
+2,2,5,1461.6,40.080288,0.986079,0.003739,0.321496,0.002519,0.021734,9e-05
+3,1,5,1459.6,41.067915,0.984721,0.004702,0.317777,0.006306,0.02374,0.000216

@@ -117,7 +117,8 @@ invocation that produced it.
 | `model.kvDataType` | `model.precision` | Used only to derive `kvBytesPerScalar` when absent |
 | `model.kvBytesPerScalar` | from `kvDataType` | Scalar width of the cache |
 | `model.quantization` | `none` | Label only; the arithmetic reads `bytesPerParameter` unless the kernel is on |
-| `model.activationBytesPerSequence` | `0` | Charged once per prefill step and once per sequence per decode step |
+| `model.activationBytesPerSequence` | `0` | Capacity reserved per sequence slot; contributes to the memory budget, not to traffic |
+| `model.activationTrafficBytesPerSequence` | `0` | Bytes actually charged to a step's traffic; independent of the reservation |
 | `model.activeParameterFraction` | `1` | In `(0, 1]`; flops use parameters x fraction |
 | `model.quantizedKernel` | `false` | Opt-in arithmetic beyond the byte width; off keeps the plain roofline |
 | `model.computePrecision` | `model.precision` | Precision the matmul runs at when the kernel is on; the device must declare its achieved throughput |
@@ -470,18 +471,19 @@ See [policies](policies.md) for the rules, the oracle distinction and the loadin
 
 | Key | Default | Rule |
 |---|---|---|
-| `cost.model` | `roofline-analytical` | `roofline-analytical` or `roofline-calibrated` |
+| `cost.model` | `roofline-analytical` | `roofline-analytical`, `roofline-calibrated` or `profile-calibrated` |
 | `cost.calibration.source` | required for `roofline-calibrated` | Non-empty; names the benchmark and hardware the coefficients were fitted to |
+| `cost.profile.source` | required for `profile-calibrated` | Path to the measured profile CSV |
+| `cost.profile.batchOneOnly` | `false` | When true, only batch-one profile rows are used and larger batches are marked held out |
 | `cost.supportedMaxBatchSize` | largest `replica.maxBatchSize` | At least 1; above it, a step is flagged as extrapolated |
 | `cost.supportedMaxStepTokens` | `16384` | At least 1; above it, a step is flagged |
+| `cost.kvReadFraction` | `1.0` | Cache-read fraction in `[0.25, 1]` |
 
-Both models use the same roofline arithmetic. `roofline-analytical` takes the device figures on
-trust and says so. `roofline-calibrated` assumes the achieved throughput and the effective
-bandwidth were fitted to a benchmark, which `cost.calibration.source` must name; a calibrated
-model without that line is refused at load time. The scenario label then follows
-[the provenance rules](cost-model.md#provenance-and-the-calibration-contract): measured profiles
-priced by a calibrated model report `measured`, and the same profiles priced by the analytical
-model report `synthetic`.
+All three models carry comparable flop and byte counts. `roofline-analytical` takes the device figures
+on trust; `roofline-calibrated` assumes the two roofline coefficients were fitted to a benchmark named
+by `cost.calibration.source`; `profile-calibrated` interpolates measured step durations indexed by
+model, phase, batch and prompt length or context. A profile is valid only inside its measured table;
+outside it the estimate carries an extrapolation warning.
 
 The support envelope does not refuse a step; it attaches a warning to the estimate and the run, so
 an extrapolated result is still produced and still labelled.

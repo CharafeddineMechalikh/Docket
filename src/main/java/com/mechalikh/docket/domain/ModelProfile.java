@@ -104,6 +104,11 @@ public class ModelProfile {
 	 * the key-value cache.
 	 */
 	protected double activationBytesPerSequence = 0;
+	/**
+	 * Bytes actually moved for activations per sequence and step. Kept separate from the reservation:
+	 * a capacity reservation is not evidence of high-bandwidth-memory traffic.
+	 */
+	protected double activationTrafficBytesPerSequence = 0;
 	/** Fraction of the weights that participate in the computation of a token. */
 	protected double activeParameterFraction = 1.0;
 	/** Where the numbers of this profile come from. */
@@ -791,6 +796,30 @@ public class ModelProfile {
 	 */
 	public ModelProfile setActivationBytesPerSequence(double activationBytesPerSequence) {
 		this.activationBytesPerSequence = activationBytesPerSequence;
+		return this;
+	}
+
+	/**
+	 * Returns the activation bytes actually moved per sequence and step. This is a traffic term,
+	 * distinct from the capacity reservation returned by {@link #getActivationBytesPerSequence()}.
+	 *
+	 * @return bytes moved per sequence and step, {@code 0} when activation traffic is not modelled
+	 */
+	public double getActivationTrafficBytesPerSequence() {
+		return activationTrafficBytesPerSequence;
+	}
+
+	/**
+	 * Sets the activation traffic moved per sequence and step. Leaving this at zero does not change
+	 * the memory budget, which still reserves {@link #getActivationBytesPerSequence()} per slot.
+	 *
+	 * @param bytes bytes moved per sequence and step, nonnegative
+	 * @return this profile
+	 */
+	public ModelProfile setActivationTrafficBytesPerSequence(double bytes) {
+		if (bytes < 0)
+			throw new IllegalArgumentException("Activation traffic must be nonnegative, found " + bytes);
+		this.activationTrafficBytesPerSequence = bytes;
 		return this;
 	}
 

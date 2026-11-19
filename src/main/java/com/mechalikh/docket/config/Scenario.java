@@ -32,6 +32,7 @@ import java.util.Set;
 
 import com.mechalikh.docket.cost.CalibratedRooflineCostModel;
 import com.mechalikh.docket.cost.ExecutionCostModel;
+import com.mechalikh.docket.cost.ProfileCostModel;
 import com.mechalikh.docket.cost.RooflineAnalyticalCostModel;
 import com.mechalikh.docket.domain.GpuProfile;
 import com.mechalikh.docket.domain.ModelProfile;
@@ -297,6 +298,8 @@ public class Scenario {
 		model.setDequantFlopsPerScalar(settings.number("model.dequantFlopsPerScalar", 0));
 		model.setComputeBytesPerScalar(settings.number("model.computeBytesPerScalar", 0));
 		model.setActivationBytesPerSequence(settings.number("model.activationBytesPerSequence", 0));
+		model.setActivationTrafficBytesPerSequence(
+				settings.number("model.activationTrafficBytesPerSequence", 0));
 		model.setActiveParameterFraction(settings.number("model.activeParameterFraction", 1));
 		model.setProvenance(Provenance.parse(settings.text("model.provenance", "synthetic"), "model.provenance"));
 		model.applyDefaults();
@@ -1031,9 +1034,20 @@ public class Scenario {
 			cost = new RooflineAnalyticalCostModel();
 		else if (name.equalsIgnoreCase(CalibratedRooflineCostModel.NAME))
 			cost = new CalibratedRooflineCostModel(settings.text("cost.calibration.source", ""));
-		else
+		else if (name.equalsIgnoreCase(ProfileCostModel.NAME)) {
+			String path = settings.text("cost.profile.source", "");
+			if (path.trim().isEmpty())
+				throw new IllegalArgumentException("The cost model \"" + name + "\" needs \"cost.profile.source\"");
+			try {
+				return new ProfileCostModel(java.nio.file.Path.of(path.trim()),
+						settings.flag("cost.profile.batchOneOnly", false));
+			} catch (java.io.IOException e) {
+				throw new IllegalArgumentException("Cannot read the cost profile \"" + path + "\"", e);
+			}
+		} else
 			throw new IllegalArgumentException("Unknown execution cost model \"" + name + "\", expected \""
-					+ RooflineAnalyticalCostModel.NAME + "\" or \"" + CalibratedRooflineCostModel.NAME + "\"");
+					+ RooflineAnalyticalCostModel.NAME + "\", \"" + CalibratedRooflineCostModel.NAME
+					+ "\" or \"" + ProfileCostModel.NAME + "\"");
 		cost.setSupportedMaxBatchSize(settings.integer("cost.supportedMaxBatchSize", Math.max(maxBatch, 1)));
 		cost.setSupportedMaxStepTokens(settings.integer("cost.supportedMaxStepTokens", 16384));
 		cost.setKvReadFraction(settings.number("cost.kvReadFraction", 1.0));

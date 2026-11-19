@@ -108,14 +108,14 @@ class CostModelTest {
 	@Test
 	void tensorParallelismShardsWeightsAndAddsAllReduce() {
 		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
-		ModelProfile plain = tiny();
-		ModelProfile sharded = tiny().setParallelism(new Parallelism(2, 1));
-		// Each of two shards holds half the projections and half the cache; the all-reduce adds
-		// 2*(2-1)/2 * hidden(8) * bytes(2) = 16 bytes per step.
+		ModelProfile plain = tiny().setKvHeads(2);
+		ModelProfile sharded = tiny().setKvHeads(2).setParallelism(new Parallelism(2, 1));
+		// Each of two shards holds half the projections and half the cache. The all-reduce is
+		// charged per layer (one here) and per token: 2*(2-1)/2 * hidden(8) * bytes(2) * 4 = 64 B.
 		assertEquals(cost.prefillFlops(plain, 4, 0) / 2, cost.prefillFlops(sharded, 4, 0), 1e-9);
 		double weightsPlain = plain.weightBytes();
 		double shardedBytes = cost.prefillBytes(sharded, 4, 0);
-		assertEquals(weightsPlain / 2 + plain.kvBytesPerToken() / 2 * 4 + 16, shardedBytes, 1e-9);
+		assertEquals(weightsPlain / 2 + plain.kvBytesPerToken() / 2 * 4 + 64, shardedBytes, 1e-9);
 		assertTrue(shardedBytes < cost.prefillBytes(plain, 4, 0), "sharding must reduce per-device traffic");
 	}
 
@@ -133,17 +133,29 @@ class CostModelTest {
 	}
 
 	@Test
+	void activationReservationIsNotCountedAsTrafficUnlessDeclared() {
+		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
+		ModelProfile reserved = tiny().setActivationBytesPerSequence(500);
+		ModelProfile withTraffic = tiny().setActivationBytesPerSequence(500)
+				.setActivationTrafficBytesPerSequence(5);
+		DecodeBatch batch = DecodeBatch.uniform(2, 4);
+		assertEquals(cost.decodeBytes(tiny(), batch), cost.decodeBytes(reserved, batch), 1e-9);
+		assertEquals(cost.decodeBytes(tiny(), batch) + 10, cost.decodeBytes(withTraffic, batch), 1e-9);
+		assertEquals(500, reserved.getActivationBytesPerSequence(), 1e-9);
+	}
+
+	@Test
 	void unshardedParallelismReducesExactlyToThePlainEquations() {
 		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
-		ModelProfile plain = tiny().setLayers(4).setParallelism(Parallelism.NONE);
-		ModelProfile identity = tiny().setLayers(4).setParallelism(new Parallelism(1, 1));
+		ModelProfile plain = tiny().setLayers(4).setKvHeads(2).setParallelism(Parallelism.NONE);
+		ModelProfile identity = tiny().setLayers(4).setKvHeads(2).setParallelism(new Parallelism(1, 1));
 		DecodeBatch batch = DecodeBatch.uniform(2, 8);
 		assertEquals(cost.prefillFlops(plain, 4, 2), cost.prefillFlops(identity, 4, 2), 1e-9);
 		assertEquals(cost.prefillBytes(plain, 4, 2), cost.prefillBytes(identity, 4, 2), 1e-9);
 		assertEquals(cost.decodeFlops(plain, batch), cost.decodeFlops(identity, batch), 1e-9);
 		assertEquals(cost.decodeBytes(plain, batch), cost.decodeBytes(identity, batch), 1e-9);
 
-		ModelProfile tp2 = tiny().setLayers(4).setParallelism(new Parallelism(2, 1));
+		ModelProfile tp2 = tiny().setLayers(4).setKvHeads(2).setParallelism(new Parallelism(2, 1));
 		// Aggregate arithmetic is invariant; the only extra byte term is the declared collective.
 		assertEquals(cost.decodeFlops(plain, batch), 2 * cost.decodeFlops(tp2, batch), 1e-9);
 		assertTrue(2 * cost.decodeBytes(tp2, batch) > cost.decodeBytes(plain, batch));

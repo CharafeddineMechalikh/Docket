@@ -7,6 +7,7 @@ files = [
     "results/review/FINAL_TARGETED_REVISION_REPORT.md",
     "results/review/Q1_REVISION_REPORT.md",
     "results/review/REVIEW_LEDGER.md",
+    "results/review/FINAL_SUBMISSION_CHECKLIST.md",
     "paper/main.tex", "paper/supplementary.tex",
 ]
 for name in files:
@@ -14,6 +15,6 @@ for name in files:
     if not p.exists():
         continue
     t = p.read_text(encoding="utf-8")
-    t = t.replace("282", "283").replace("175 unit", "176 unit")
+    t = t.replace("283", "286").replace("176 unit", "179 unit")
     p.write_text(t, encoding="utf-8")
 print("updated test counts")

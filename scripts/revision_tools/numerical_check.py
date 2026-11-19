@@ -64,6 +64,16 @@ checks.append(("source communication formula matches appendix",
                and "sequences * model.getHiddenDimension() * model.getBytesPerParameter()" in par))
 test_src = (ROOT / "src/test/java/com/mechalikh/docket/unit/CostModelTest.java").read_text()
 checks.append(("T=S=1 reduction test present", "unshardedParallelismReducesExactlyToThePlainEquations" in test_src))
+checks.append(("activation traffic separated", "getActivationTrafficBytesPerSequence()" in src
+               and "activationReservationIsNotCountedAsTrafficUnlessDeclared" in test_src))
+prof = (ROOT / "src/main/java/com/mechalikh/docket/cost/ProfileCostModel.java").read_text()
+checks.append(("profile cost model implements interpolation", "profileSeconds" in prof
+               and "batchOneOnly" in prof))
+checks.append(("profile comparison artifact exists", (ROOT / "results/review_experiments/E18_profile_comparison.csv").exists()))
+checks.append(("sharding worked example exists", (ROOT / "results/review_experiments/E19_sharding_worked_example.csv").exists()))
+checks.append(("disagg ratio artifact exists", (ROOT / "results/review_experiments/E20_disagg_ratio.csv").exists()))
+for token in ("RQ1.", "profile-calibrated", "b_{\\text{act}}", "131,072 tokens"):
+    checks.append((f"paper contains '{token}'", token in t))
 
 for name, ok in checks:
     print(("PASS " if ok else "FAIL ") + name)

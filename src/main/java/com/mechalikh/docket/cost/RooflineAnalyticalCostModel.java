@@ -190,8 +190,8 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	public double prefillBytes(ModelProfile model, int tokens, int cachedPrefixTokens) {
 		double weights = model.weightBytes() / model.parallelism().deviceCount();
 		double cache = model.kvBytesPerToken() / model.parallelism().deviceCount() * (cachedPrefixTokens + tokens);
-		double comm = communicationBytes(model, 1);
-		return weights + cache + model.getActivationBytesPerSequence() + comm;
+		double comm = communicationBytes(model, tokens);
+		return weights + cache + model.getActivationTrafficBytesPerSequence() + comm;
 	}
 
 	/**
@@ -199,10 +199,16 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	 * Tensor all-reduce moves the hidden activation of every token; pipeline hand-off sends the same
 	 * activation to the next stage. Both are charged at the device bandwidth in {@link #score}.
 	 */
-	protected double communicationBytes(ModelProfile model, int sequences) {
-		long elements = (long) model.getHiddenDimension() * sequences;
-		return model.parallelism().allReduceBytes(elements, model.getBytesPerParameter())
-				+ model.parallelism().pipelineHandoffBytes(sequences, model);
+	protected double communicationBytes(ModelProfile model, int elementsPerSequence) {
+		long elements = (long) model.getHiddenDimension() * elementsPerSequence;
+		// One ring all-reduce per layer resident on this stage. A real backend may fuse some of
+		// these; the scenario must declare that by setting a smaller traffic multiplier.
+		double allReduce = model.parallelism().allReduceBytes(elements, model.getBytesPerParameter())
+				* model.parallelism().layersPerStage(model);
+		// One activation hand-off at each stage boundary, not one for the whole pipeline.
+		double handoff = model.parallelism().pipelineHandoffBytes(elementsPerSequence, model)
+				* Math.max(0, model.parallelism().pipelineStages() - 1);
+		return allReduce + handoff;
 	}
 
 	/**
@@ -231,7 +237,8 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 		double kvPerToken = model.kvBytesPerToken() / model.parallelism().deviceCount();
 		double cacheRead = kvPerToken * batch.totalContextTokens() * kvReadFraction;
 		double cacheWrite = kvPerToken * batch.sequences();
-		return weights + cacheRead + cacheWrite + model.getActivationBytesPerSequence() * batch.sequences()
+		return weights + cacheRead + cacheWrite
+				+ model.getActivationTrafficBytesPerSequence() * batch.sequences()
 				+ communicationBytes(model, batch.sequences());
 	}
 

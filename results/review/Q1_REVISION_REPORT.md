@@ -59,7 +59,7 @@ the main text still substantiates.
 | 7 | Sharded formulas needed reduction check at T=S=1. | Appendix states the reduction and aggregate-work invariance; detailed probe moved to supplement with its six configurations. |
 | 8 | Fidelity factorial's 20 repetitions could be read as stochastic samples. | Main text now states they are deterministic fixed-arrival replays, not independent workload samples. |
 | 9 | Calibration point categories could be mixed in aggregate scores. | Fitting, in-domain, held-out and out-of-domain roles retained in the CPU/T4 tables and cross-model discussion; 235% error kept. |
-| 10 | Test count and release commands. | `mvn test` re-run: 283 tests pass. Reproduction commands and config-file paths checked in the supplement. |
+| 10 | Test count and release commands. | `mvn test` re-run: 286 tests pass. Reproduction commands and config-file paths checked in the supplement. |
 
 ---
 
@@ -78,7 +78,7 @@ the main text still substantiates.
 
 | Quantity | Value checked against source | Status |
 | --- | --- | --- |
-| Test count | 283 (`mvn test`) | consistent |
+| Test count | 286 (`mvn test`) | consistent |
 | Fitted T4 coefficients (0.5B) | 7.493 TFLOP/s, 30.091 GB/s | from `t4-multi-model-summary-2026-11-19.csv` |
 | Fitted T4 coefficients (1.5B) | 11.830 TFLOP/s, 69.546 GB/s | same |
 | Fitted T4 coefficients (3B) | 14.519 TFLOP/s, 125.515 GB/s | same |
