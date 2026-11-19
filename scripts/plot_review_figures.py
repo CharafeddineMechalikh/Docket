@@ -54,7 +54,7 @@ def cache_occupancy_multiseed():
 
 
 def outcome_breakdown():
-    fig, ax = plt.subplots(figsize=(4.0, 2.4))
+    fig, ax = plt.subplots(figsize=(4.2, 2.8))
     arms = ["preemption on", "preemption off"]
     s = []
     for a in ("preemption_on", "preemption_off"):
@@ -66,11 +66,17 @@ def outcome_breakdown():
         print("no E3 summaries"); return
     comp = [x[0] for x in s]; offered = [x[1] for x in s]
     unfinished = [o - c for o, c in zip(offered, comp)]
-    ax.bar(arms, comp, label="completed", color="#4d9221")
-    ax.bar(arms, unfinished, bottom=comp, label="not completed at horizon", color="#c51b7d")
-    ax.set(ylabel="requests offered (mean, 20 seeds)", title="Outcome breakdown")
-    ax.legend(frameon=False, fontsize=7)
-    fig.tight_layout(); save(fig, "fig_outcomes_split")
+    ax.bar(arms, comp, label="completed", color="0.15", edgecolor="black", linewidth=0.6)
+    ax.bar(arms, unfinished, bottom=comp, label="not completed at horizon", color="0.75",
+           edgecolor="black", linewidth=0.6, hatch="//")
+    ax.set(ylabel="requests offered (mean)", title="Outcome breakdown")
+    ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.grid(axis="y", color="0.85", linewidth=0.6)
+    ax.set_axisbelow(True)
+    fig.subplots_adjust(left=0.19, bottom=0.34)
+    save(fig, "fig_outcomes_split")
 
 
 if __name__ == "__main__":
