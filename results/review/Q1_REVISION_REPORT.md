@@ -1,7 +1,7 @@
 # Q1 revision report — Docket manuscript
 
 **Input:** `main(20261119-031117).pdf`, 60 pages.
-**Output:** `paper/main.pdf`, 45 pages, plus `paper/supplementary.pdf`, 9 pages.
+**Output:** `paper/main.pdf`, 43 pages, plus `paper/supplementary.pdf`, 9 pages.
 **Date:** 19 November 2026.
 
 The reduction is structural rather than typographic: font sizes, margins and line spacing are unchanged.
@@ -69,7 +69,7 @@ the main text still substantiates.
 | --- | --- |
 | Moved to supplement | tab:impllevels, tab:dimensions, tab:params, tab:ex14, tab:taxonomy, tab:parallel-check, tab:findings, tab:validation, tab:rate, tab:batch, tab:chunk, tab:block, tab:nopreempt, Algorithms 1–3, class inventory, artifact dictionary, reproduction recipe, minimal scenario |
 | Removed from main | duplicate common-log trace figure (`fig_new_trace_shape_log` retained as the main trace figure), standalone outcome-mix figure (`fig_new_sweep_outcomes`), evidence-level table, evaluation-summary subsection |
-| Redesigned | Figure 14 outcome breakdown regenerated in grayscale with hatching; trace shape switched to one common-log four-panel figure; calibration and sweep figures retained with reduced widths |
+| Redesigned / merged | Architecture + workflow merged into `fig_arch_combined`; lifecycle + memory merged into `fig_model_semantics`; fitted roofline + parity merged into `fig_calibration_combined`; cache + rate + batch merged into `fig_system_behaviour`; new `fig_chunk_block` and `fig_disaggregation` panels generated from committed CSVs; Figure 14 (outcome breakdown) regenerated in grayscale with hatching; all panels use black, white and grey with distinct markers and line styles |
 | Retained in main | simulator comparison, baseline, robustness, trace characteristics, trace results, SLO, disaggregation and resource table, CPU/T4/multi-model calibration, notation, worked example |
 
 ---
