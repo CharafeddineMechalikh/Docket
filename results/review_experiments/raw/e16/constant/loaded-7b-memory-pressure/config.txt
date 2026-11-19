@@ -1,0 +1,22 @@
+experiment  loaded-7b-memory-pressure, 30.0 s, seed 1, 20 repetition(s)
+model       big-7b: 7000000000 parameters, 32 layers, hidden 4096, kv 4096 scalars/token, fp16, context 4096 tokens [synthetic]
+device      gpu-synthetic: 24.0 GiB, 700 GB/s, achieved [fp16] 100.0 TFLOPS [synthetic]
+deployment  1 replica(s), batch <= 32, prefill chunk 512 tokens, block 16 tokens, preemption newest-first, deadline abort off
+cost        roofline-analytical [synthetic, uncalibrated]
+quality     linear (token weight 0.00, literature)
+workload    poisson, poisson 120.000 req/min; lengths: input=triangular, output=triangular; prediction=constant; targets=ttft 2.00 s s, e2e 30.0 s s, tpot 0.100 s s
+policies    admission unlimited, routing least-queued, scheduling fcfs
+
+# Provenance of the weakest input: synthetic
+# Cost model: roofline-analytical, provenance synthetic, calibrated=no, source=none
+# WARNING roofline-analytical is analytical and uncalibrated: no measured timing of this model, device or backend was used, so durations are estimates of the hardware limits, not of a serving engine
+# WARNING the achieved throughput of the device is used, never its published peak
+# WARNING weights are charged once per step, which assumes a fused kernel; a backend that re-reads them per layer would be slower
+# WARNING the cache is charged as a full read per step; a paged or sliding-window layout moves fewer bytes
+# Pooled ttft_s: n=892 mean=0.226904 p99=1.227682
+# Pooled e2e_s: n=630 mean=8.496833 p99=19.281297
+# Pooled tpot_s: n=891 mean=0.042684 p99=0.064600
+# Pooled mean_itl_s: n=891 mean=0.042684 p99=0.064600
+# Pooled queueing_s: n=902 mean=0.114710 p99=1.522881
+# Pooled prefill_s: n=893 mean=0.178480 p99=0.342783
+# Pooled decode_s: n=892 mean=0.476953 p99=1.577322

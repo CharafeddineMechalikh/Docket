@@ -46,13 +46,16 @@ b.legend(frameon=False, fontsize=6)
 
 # (c) block size: completed and allocation efficiency (committed sweep summary).
 c = axes[2]
+block_positions = [0, 1, 2]
 blocks = [8, 16, 32]
 completed = [35.0, 36.67, 36.0]
 eff = [0.988, 0.986, 0.979]
-c.plot(blocks, completed, "-o", color="0.2", label="completed")
+c.plot(block_positions, completed, "-o", color="0.2", label="completed")
 c2 = c.twinx()
-c2.plot(blocks, eff, ":^", color="0.45", label="efficiency")
+c2.plot(block_positions, eff, ":^", color="0.45", label="efficiency")
 c2.set_ylim(0.96, 1.0)
+c.set_xticks(block_positions)
+c.set_xticklabels([f"{b} tokens" for b in blocks], fontsize=7)
 c.set_xlabel("block tokens")
 c.set_ylabel("completed")
 c2.set_ylabel("efficiency")

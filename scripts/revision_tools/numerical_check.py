@@ -30,6 +30,12 @@ checks.append(("qwen3b MAPE 12.597", close(float(summary["qwen3b"]["mape_percent
 res = read_csv(ROOT / "examples/calibration/measurements/t4-multi-model-residuals-2026-11-19.csv")
 row = next(r for r in res if r["short"] == "qwen3b" and r["dimension"] == "batch" and r["level"] == "8")
 checks.append(("qwen3b batch8 MAPE 21.245", close(float(row["mape_percent"]), 21.245, 0.001)))
+sens = {r["variant"]: r for r in read_csv(ROOT / "results/review_experiments/E16_sensitivity_20seeds.csv")}
+checks.append(("alpha 0.25 completions 40.65", close(float(sens["alpha_0p25"]["completed_mean"]), 40.65)))
+checks.append(("alpha 1.0 CI 3.302", close(float(sens["alpha_1p0"]["completed_ci95"]), 3.302, 0.001)))
+e4 = read_csv(ROOT / "results/review_experiments/E4_scheduling.csv")
+chunks = sorted({int(r["chunk"]) for r in e4})
+checks.append(("E4 chunk sizes 128/512/1024/2048", chunks == [128, 512, 1024, 2048]))
 
 # Board power.
 p = json.loads((ROOT / "examples/calibration/measurements/t4-power-threaded-2026-11-18.json").read_text())
