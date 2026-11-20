@@ -1,0 +1,34 @@
+{
+  "generated_utc": "2026-11-20T05:01:53.628414+00:00",
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "torch_version": "2.11.0+cu130",
+  "transformers_version": "5.20.2",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "dtype": "float16",
+  "seed": 1,
+  "n": 120,
+  "rate_per_min": 240.0,
+  "horizon_s": 30.0,
+  "max_batch": 8,
+  "prompt_triangular": [
+    128,
+    256,
+    512
+  ],
+  "output_triangular": [
+    32,
+    64,
+    96
+  ],
+  "engine": "pytorch-transformers-dynamic-batching (NOT a production engine)",
+  "requests_offered": 107,
+  "requests_completed": 107,
+  "success_ratio": 1.0,
+  "ttft_p50_s": 0.06709172299988708,
+  "ttft_p95_s": 0.10035154109988213,
+  "e2e_p95_s": 12.383624768999887,
+  "tpot_mean_s": 0.12484548295040519,
+  "tokens_generated": 6887,
+  "tokens_per_second": 173.34102627268123
+}
