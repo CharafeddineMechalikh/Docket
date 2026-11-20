@@ -22,10 +22,11 @@ committed equations; all other edits are clarification, labelling or documentati
 | Area | Status |
 |---|---|
 | Ten original major issues | 10 verified against manuscript/artifacts |
-| High-priority remaining items | 2 addressed (numerical prefill illustration; sharding verification); figure artwork still open |
-| Medium remaining items | statistical labelling addressed; figure/Table 1 presentation still open |
+| High-priority remaining items | numerical prefill illustration, sharding verification and figure redrawing all addressed |
+| Medium remaining items | statistical labelling, Table 1 density and overfull tables addressed |
 | Low remaining item | reference [14] verified as correct canonical title |
-| Newly introduced problems | 3 identified, all documented below |
+| External comparator | Kaggle continuous-batching benchmark code written; **not yet run** |
+| Still author-supplied | institutional affiliation and Elsevier formatting |
 
 ---
 
@@ -110,41 +111,53 @@ These were not in the previous review; they are recorded so they are not silentl
    and Table-1 relabelling each broke two checks until the tokens were updated. It is a useful guard,
    but a phrase edit can produce a false failure. Action: keep it, but treat failures as "verify the
    phrase changed intentionally", not as a scientific regression.
-2. **Wide tables still overrun the text block.** LaTeX reports overfull boxes of up to ~121 pt in the
-   trace table (Table 8) and ~45 pt in the disaggregation and calibration tables. Text is not lost,
-   but the affected tables should be reset to `\small`/wider `\textwidth` or converted to `longtable`
-   during the presentation pass.
+2. **Wide tables still overrun the text block — fixed.** The trace table was reset to `\scriptsize`
+   with shorter headers and 2 pt column separation, and Table 11's deployment column is now a
+   wrapping `p{3.6cm}` column. The ~121 pt and ~45 pt overfull boxes are gone; only sub-17 pt
+   paragraph overruns remain.
 3. **The new sensitivity table is analytical, not experimental.** If an editor reads it as a measured
    comparison, the bounded-claims narrative is undermined. Its caption and lead-in state this twice;
    preserve that wording in any later edit.
+4. **Figure 4 contained stale numbers.** `plot_figure_groups.py` hardcoded 0.082 s / 0.661 s for the
+   artificial control, which contradicted corrected Table 11 (0.0837 s / 0.35 s). The script now reads
+   all four rows from the committed `summary.csv` files; this was a genuine data-provenance defect.
+5. **Figure 8's offered denominator was wrong in the prose.** The 20 paired repetitions have 58.95
+   offered, not the 68.3 of the three-repetition baseline; the prose now says so explicitly.
 
 ---
 
 ## 6. Remaining issues and exact actions
 
-### High — figure artwork (not done)
-Figures 4, 6, 7 and 8 need larger plotting areas, legible legends and numerical annotations.
-The captions already carry N, error-bar type and metric definitions; the artwork does not.
-Required actions:
-- Fig. 4: x-axis in Gb/s on the plot; mark the aggregate-capacity control separately; annotate
-  completion count beside TTFT on the 1 Gb/s point.
-- Fig. 6: put N in each panel title/legend (5 / 20 / 3); distinguish CI from SD visually.
-- Fig. 7: label the three phase policies directly; keep the 20-seed factorial separate from the
-  block-size sweep; N in panel (c).
-- Fig. 8: add numeric labels to the completed/not-completed bars and the offered denominator;
-  consider a paired-difference panel instead of two means.
-Sources: `paper/figures/*.mmd`, `scripts/plot_figures.py`, `scripts/plot_statistical_figures.py`.
+### High — figure artwork — done
+Figures 4, 6, 7 and 8 were regenerated from the committed data:
+- `scripts/revision_tools/plot_figure_groups.py:disaggregation()` now reads the four deployment
+  summaries from committed `summary.csv` files (fixing stale hardcoded values), plots the control
+  with distinct diamond markers, annotates completion counts, and uses 10 pt fonts.
+- `scripts/revision_tools/rebuild_system_figure.py` now uses a 6.6×10.6 in canvas, 10 pt fonts,
+  N in each panel title, CI/SD legend wording and numeric annotations.
+- `scripts/revision_tools/rebuild_chunk_figure.py` now uses an 11.5×3.4 in canvas, 10 pt fonts,
+  N per panel and unobstructed legends.
+- `scripts/plot_review_figures.py:outcome_breakdown()` now labels bars with counts and the offered
+  denominator, and states 20 paired repetitions.
+All four PDFs and PNGs were visually inspected at final size.
 
-### Medium — Table 1 density (not done)
-The two-panel structure is correct but still dense. Suggested action: move panel (b)'s
-"validation evidence" descriptions to the supplement, leaving four short columns in the main paper.
+### Medium — Table 1 density — done
+Panel (b) now has four short columns; the validation-evidence descriptions moved to a dedicated
+table in the supplementary "Comparison dimensions beyond feature presence" section.
 
-### Medium — venue formatting and affiliation (not done)
-No affiliation, postal address or Elsevier style is present. Must be supplied by the author.
+### Medium — venue formatting and affiliation — author action
+No affiliation, postal address or Elsevier style exists in the repository. These must be supplied
+by the author; they were deliberately not fabricated.
 
-### Low — no production serving-engine comparison (scope)
-No vLLM/SGLang validation was run. The manuscript states this explicitly; resolving it requires new
-experiments, which the reviewer advises against adding at this stage.
+### Low — no production serving-engine comparison — code provided, not run
+A Kaggle T4 continuous-batching comparator has been written under `examples/serving_validation/`:
+`kaggle_continuous_batching.py` replays a deterministic workload through vLLM's async engine and
+writes Docket-shaped per-request rows; `compare_to_docket.py` compares them with a Docket replay;
+`scenarios/docket-vllm-workload.properties` and `README.md` give the exact procedure. **No result
+has been generated or claimed.** Both Python files compile and the comparison script was smoke-tested
+on synthetic rows. Running it is the author's decision; the README states that Docket's current
+coefficients were fitted to static-batch Transformers, so a raw difference would conflate backend
+and cost-model effects.
 
 ### Replacement text still needed (figure captions)
 Use these when regenerating the figures:
@@ -156,7 +169,8 @@ Use these when regenerating the figures:
 
 > Fig. 8 caption: "Completed against not-completed requests at the arrival horizon, mean over 20
 > paired repetitions with common random numbers. Bars are labelled with counts; the offered mean is
-> 68.3. Reservation failures and preemptions are diagnostic events, not components of this split."
+> 58.95 (the 68.3 of the three-repetition baseline is a different experiment). Reservation failures
+> and preemptions are diagnostic events, not components of this split."
 
 ---
 
@@ -177,8 +191,11 @@ Use these when regenerating the figures:
 - [ ] Disaggregation control is labelled "Aggregate-capacity control" and called non-realizable.
 - [ ] Table 1 has two panels, a dated evidence protocol, and no stale "last five columns" claim.
 - [ ] Reference [14] retained as the canonical USENIX title (verified, not an error).
-- [ ] Figures 4, 6, 7 and 8 regenerated with larger fonts, N labels and numeric annotations.
-- [ ] Wide tables reset so no overfull box exceeds the text block.
-- [ ] `mvn test` 286/286; `numerical_check.py` 43/43; both PDFs rebuild with no undefined refs.
+- [x] Figures 4, 6, 7 and 8 regenerated with larger fonts, N labels and numeric annotations.
+- [x] Wide tables reset so the large overfull boxes are gone (remaining paragraph overruns < 17 pt).
+- [x] `mvn test` 286/286; `numerical_check.py` 43/43; both PDFs rebuild with no undefined refs.
+- [x] Kaggle continuous-batching comparator code written and smoke-tested; results explicitly pending.
+- [ ] If the Kaggle comparator is run: commit `kaggle_out/`, run `compare_to_docket.py`, and update the
+      manuscript only after the comparison exists.
 - [ ] Affiliation, venue formatting and the immutable release/commit are added at submission.
-- [ ] No new experiment added solely to lengthen the paper.
+- [x] No new experiment added solely to lengthen the paper.

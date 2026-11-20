@@ -54,7 +54,9 @@ def cache_occupancy_multiseed():
 
 
 def outcome_breakdown():
-    fig, ax = plt.subplots(figsize=(4.2, 2.8))
+    plt.rcParams.update({"font.size": 10, "axes.titlesize": 11, "axes.labelsize": 10,
+                         "legend.fontsize": 9, "xtick.labelsize": 10, "ytick.labelsize": 9})
+    fig, ax = plt.subplots(figsize=(5.6, 3.8))
     arms = ["preemption on", "preemption off"]
     s = []
     for a in ("preemption_on", "preemption_off"):
@@ -69,8 +71,14 @@ def outcome_breakdown():
     ax.bar(arms, comp, label="completed", color="0.15", edgecolor="black", linewidth=0.6)
     ax.bar(arms, unfinished, bottom=comp, label="not completed at horizon", color="0.75",
            edgecolor="black", linewidth=0.6, hatch="//")
-    ax.set(ylabel="requests offered (mean)", title="Outcome breakdown")
-    ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
+    ax.set(ylabel="requests offered (mean)",
+           title="Outcome at the arrival horizon (20 paired repetitions)")
+    for i, (c, o) in enumerate(zip(comp, offered)):
+        ax.text(i, c / 2, f"{c:.1f}", ha="center", va="center", fontsize=9, color="white")
+        ax.text(i, c + (o - c) / 2, f"{o - c:.1f}", ha="center", va="center", fontsize=9)
+        ax.text(i, o + 1.5, f"offered {o:.1f}", ha="center", va="bottom", fontsize=9, color="0.3")
+    ax.set_ylim(0, max(offered) * 1.18)
+    ax.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.19), ncol=2)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     ax.grid(axis="y", color="0.85", linewidth=0.6)

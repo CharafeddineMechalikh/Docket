@@ -18,7 +18,10 @@ def read(path):
         return list(csv.DictReader(h))
 
 
-fig, axes = plt.subplots(3, 1, figsize=(5.0, 8.6))
+plt.rcParams.update({"font.size": 10, "axes.titlesize": 11, "axes.labelsize": 10,
+                     "legend.fontsize": 9, "xtick.labelsize": 9, "ytick.labelsize": 9})
+
+fig, axes = plt.subplots(3, 1, figsize=(6.6, 10.6))
 
 # (a) cache occupancy, first five 20-seed baseline repetitions
 a = axes[0]
@@ -30,13 +33,13 @@ times = [float(r["time_s"]) for r in read(Path(sorted(glob.glob(str(RES / "raw/e
 n = min(len(s) for s in series)
 mean = [statistics.fmean(s[i] for s in series) for i in range(n)]
 sd = [statistics.stdev(s[i] for s in series) for i in range(n)]
-a.plot(times[:n], mean, "-", color="0.15", linewidth=1.1, label="mean, 5 seeds")
+a.plot(times[:n], mean, "-", color="0.15", linewidth=1.1, label="mean, 5 repetitions")
 a.fill_between(times[:n], [m - d for m, d in zip(mean, sd)], [m + d for m, d in zip(mean, sd)],
-               color="0.75", label="+/- 1 SD")
+               color="0.75", label="+/- 1 SD (descriptive)")
 a.set_xlabel("simulated time (s)")
 a.set_ylabel("KV cache blocks in use")
-a.set_title("(a) Cache occupancy")
-a.legend(frameon=False, fontsize=7)
+a.set_title("(a) Cache occupancy (5 repetitions)")
+a.legend(frameon=False, fontsize=9)
 
 # (b) arrival-rate response, 20-seed CI
 b = axes[1]
@@ -58,7 +61,11 @@ b.set_xticklabels([str(k) for k in x])
 b.set_xlabel("offered load (requests/min)")
 b.set_ylabel("requests in 30 s / goodput (%)")
 ax2.set_ylabel("TTFT p99 (s)")
-b.set_title("(b) Finite-horizon response, 20 seeds")
+b.set_title("(b) Finite-horizon response (20 repetitions, 95% CI)")
+for key in (15, 120):
+    b.annotate(f"{key}/min: {float(rate[key]['requests_completed_mean']):.2f} done",
+               (key, float(rate[key]["requests_completed_mean"])),
+               textcoords="offset points", xytext=(6, 8), fontsize=9, color="0.3")
 
 # (c) batch ceiling from the committed sweep table values
 c = axes[2]
@@ -79,7 +86,10 @@ c.set_xticklabels([str(k) for k in ceilings])
 c.set_xlabel("batch ceiling (sequences)")
 c.set_ylabel("requests in 30 s / goodput (%)")
 ax3.set_ylabel("sequences per iteration")
-c.set_title("(c) Batch ceiling")
+c.set_title("(c) Batch ceiling (3 repetitions)")
+c.annotate(f"{ceilings[0]}: {completed[0]:.0f} done, {100 * goodput[0]:.1f}% goodput",
+           (ceilings[0], completed[0]), textcoords="offset points", xytext=(8, 8),
+           fontsize=9, color="0.3")
 
 for ax in axes:
     ax.grid(axis="y", color="0.85", linewidth=0.6)

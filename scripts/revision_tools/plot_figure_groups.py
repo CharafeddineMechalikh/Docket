@@ -5,6 +5,7 @@ Inputs are committed figures and committed result CSVs; no values are typed from
 """
 import csv
 import os
+import statistics as st
 
 import matplotlib
 matplotlib.use("Agg")
@@ -78,28 +79,54 @@ def chunk_block():
     save(fig, "fig_chunk_block")
 
 
+def _summary_mean(path, key):
+    """Mean of a per-repetition summary column; all rows are committed artifacts."""
+    return st.fmean(float(r[key]) for r in rows(path))
+
+
 def disaggregation():
     data = [r for r in rows(os.path.join(RES, "E11_transfer.csv")) if r["dimension"] == "capacity"]
     x = [float(r["value"]) / 1000.0 for r in data]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.8))
-    a.plot(x, [float(r["ttft_mean_s"]) for r in data], "o-", color="0.15", label="TTFT mean")
+    completed = [float(r["completed"]) for r in data]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10.0, 4.2))
+    line1, = a.plot(x, [float(r["ttft_mean_s"]) for r in data], "o-", color="0.15", label="TTFT mean")
     a.set_xscale("log")
-    a.set_xlabel("fabric capacity (Gb/s)")
-    a.set_ylabel("TTFT mean (s)")
+    a.set_xlabel("fabric capacity (Gb/s, decimal)", fontsize=9)
+    a.set_ylabel("TTFT mean (s)", fontsize=9)
     a2 = a.twinx()
-    a2.plot(x, [float(r["completed"]) for r in data], "s--", color="0.45", label="completed / 2000")
-    a2.set_ylabel("completed / 2000")
-    a.set_title("(a) fabric sensitivity")
-    labels = ["colocated\n4 identical", "disaggregated\nidentical", "disaggregated\nspecialised", "colocated\nresource-norm."]
-    p99 = [0.311, 0.526, 0.273, 0.082]
-    e2e = [4.70, 4.26, 0.92, 0.661]
-    xp = range(len(labels))
-    b.plot(xp, p99, "o-", color="0.15", label="TTFT p99 (s)")
-    b.plot(xp, e2e, "s--", color="0.45", label="E2E (s)")
-    b.set_xticks(list(xp))
-    b.set_xticklabels(labels, fontsize=7)
-    b.set_ylabel("seconds")
-    b.set_title("(b) deployment comparison")
+    line2, = a2.plot(x, completed, "s--", color="0.45", label="completed / 2000")
+    a2.set_ylabel("completed / 2000", fontsize=9)
+    for xv, cv in zip(x, completed):
+        a2.annotate(f"{cv:.0f}", (xv, cv), textcoords="offset points", xytext=(0, 7),
+                    ha="center", fontsize=8, color="0.35")
+    a.legend(handles=[line1, line2], frameon=False, fontsize=9, loc="center right")
+    a.set_title("(a) fabric sensitivity (3 repetitions)", fontsize=10, loc="left")
+    a.grid(axis="y", color="0.85", linewidth=0.6)
+    a.set_axisbelow(True)
+
+    base = os.path.join(ROOT, "examples", "13-prefill-decode-disaggregation", "results")
+    control = os.path.join(RES, "raw", "e6-resource-normalized",
+                           "ex13-resource-normalized", "summary.csv")
+    specs = [
+        ("colocated\n4 identical", os.path.join(base, "ex13-colocated", "summary.csv")),
+        ("disaggregated\nidentical (1+3)", os.path.join(base, "ex13-pd-homogeneous", "summary.csv")),
+        ("disaggregated\nspecialised (1+3)", os.path.join(base, "ex13-pd-heterogeneous", "summary.csv")),
+        ("aggregate control\n(synthetic)", control),
+    ]
+    p99 = [_summary_mean(path, "ttft_s_p99") for _, path in specs]
+    e2e = [_summary_mean(path, "e2e_s_mean") for _, path in specs]
+    xp = list(range(len(specs)))
+    b.plot(xp[:-1], p99[:-1], "o-", color="0.15", label="TTFT p99 (s)")
+    b.plot(xp[:-1], e2e[:-1], "s--", color="0.45", label="E2E mean (s)")
+    b.plot(xp[-1], p99[-1], "D", color="0.15", markersize=9)
+    b.plot(xp[-1], e2e[-1], "D", color="0.45", markersize=9)
+    b.annotate("synthetic control\nnot a real device", (xp[-1], max(p99[-1], e2e[-1])),
+               textcoords="offset points", xytext=(-8, 10), ha="right", fontsize=8, color="0.3")
+    b.set_xticks(xp)
+    b.set_xticklabels([label for label, _ in specs], fontsize=9)
+    b.set_ylabel("seconds", fontsize=9)
+    b.set_title("(b) deployment comparison (3 repetitions)", fontsize=10, loc="left")
+    b.legend(frameon=False, fontsize=9, loc="upper right")
     b.grid(axis="y", color="0.85", linewidth=0.6)
     b.set_axisbelow(True)
     fig.tight_layout()
