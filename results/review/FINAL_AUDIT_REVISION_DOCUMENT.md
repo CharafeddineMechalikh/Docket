@@ -150,14 +150,16 @@ No affiliation, postal address or Elsevier style exists in the repository. These
 by the author; they were deliberately not fabricated.
 
 ### Low — no production serving-engine comparison — code provided, not run
-A Kaggle T4 continuous-batching comparator has been written under `examples/serving_validation/`:
-`kaggle_continuous_batching.py` replays a deterministic workload through vLLM's async engine and
-writes Docket-shaped per-request rows; `compare_to_docket.py` compares them with a Docket replay;
-`scenarios/docket-vllm-workload.properties` and `README.md` give the exact procedure. **No result
-has been generated or claimed.** Both Python files compile and the comparison script was smoke-tested
-on synthetic rows. Running it is the author's decision; the README states that Docket's current
-coefficients were fitted to static-batch Transformers, so a raw difference would conflate backend
-and cost-model effects.
+The vLLM variant (`kaggle_continuous_batching.py`) failed on a Kaggle Python 3.13 image with
+`TypeError: Config() got an unexpected keyword argument 'deprecated'` from vLLM's import-time
+`env_override` patching an older torch. It is deprecated. The working replacement is
+`kaggle_dynamic_batching.py`: a self-contained dynamic continuous-batching loop in pure
+torch + transformers with manually padded per-request KV caches, which needs no fragile install.
+It was smoke-tested locally on CPU with a tiny random model (three unequal prompts, three decode
+steps, correct token counts and KV lengths, CSVs written). `compare_to_docket.py` accepts its
+`dynamic_requests.csv` unchanged. **No result has been generated or claimed.** The comparator is a
+reference loop, not vLLM/SGLang, and the README states that Docket's coefficients were fitted to a
+static-batch Transformers loop, so differences conflate batching policy with the cost model.
 
 ### Replacement text still needed (figure captions)
 Use these when regenerating the figures:
