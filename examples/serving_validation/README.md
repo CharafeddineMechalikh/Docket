@@ -2,10 +2,25 @@
 
 ## Status
 
-**Code only — not yet run.** This directory contains a reproducible benchmark that can be run on
-a Kaggle T4 to obtain the comparison the manuscript currently does not have. No number produced
-by it has been copied into the paper. Do not write a reviewer response claiming validation until
-the outputs are committed and `compare_to_docket.py` has been run.
+**Code only — not yet run for the manuscript.** The Kaggle comparator has been run once by the
+author; no number from it has been copied into the paper. Do not write a reviewer response claiming
+validation until the outputs are committed and the comparison below has been run.
+
+## The easy way: one command
+
+After copying the Kaggle `kaggle_out/` folder into the repository root, run exactly:
+
+```bash
+python examples/serving_validation/run_full_comparison.py --kaggle-out kaggle_out
+```
+
+That single command (1) converts `workload.csv` to Docket's trace schema, (2) compiles and runs
+Docket on the identical trace, and (3) prints and saves the comparison to
+`results/serving_validation/comparison.csv`. No manual path editing. If Java/Maven are already
+built, add `--skip-build`.
+
+To get `kaggle_out/` out of Kaggle: in the notebook run `!zip -r kaggle_out.zip kaggle_out`,
+download `kaggle_out.zip` from the Output panel, and unzip it at the repository root.
 
 ## What it measures
 
@@ -103,23 +118,24 @@ model.maxContextTokens=2048
 model.precision=fp16
 model.provenance=literature
 
-devices=t4
-device.t4.type=accelerator
-device.t4.memoryGiB=16
-device.t4.memoryBandwidthGBs=33.384
-device.t4.achievedTFLOPS.fp16=7.9147
-device.t4.idlePowerWatts=10.571
-device.t4.activePowerWatts=46.15
-device.t4.kernelLaunchOverheadMs=0.02
-device.t4.provenance=measured
+device.id=t4
+device.type=accelerator
+device.memoryGiB=16
+device.unusableMemoryFraction=0.05
+device.memoryBandwidthGBs=33.384
+device.achievedTFLOPS.fp16=7.9147
+device.idlePowerWatts=10.571
+device.activePowerWatts=46.15
+device.kernelLaunchOverheadMs=0.02
+device.provenance=measured
 
 replicas.count=1
-replica.maxBatchSize=64
+replica.maxBatchSize=8
 replica.maxPrefillChunkTokens=512
 replica.tokensPerBlock=16
 
 workload.pattern=trace
-workload.traceFile=kaggle_out/workload_docket.csv
+workload.traceFile=workload_docket.csv   # overridden on the command line by run_full_comparison.py
 workload.prediction=trace-observed
 workload.serviceClass=default
 
