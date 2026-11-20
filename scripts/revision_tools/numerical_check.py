@@ -49,7 +49,7 @@ t = (ROOT / "paper/main.tex").read_text(encoding="utf-8")
 for token in ("70.1 percent absolute percentage error", "75a3d6dd6e16f6f4a068fbd24402739b2ab3598d",
               "input provenance", "output evidence status", "mean paired", "in-domain held-out",
               "N_{\\text{out}}", "sum_{j=1}^{R}", "12 prefill configurations",
-              "TTFT cells give mean / p99", "\\alpha\\in[0.25,1]",
+              "mean/p99;", "\\alpha\\in[0.25,1]",
               "Unless otherwise stated", "Aggregate-capacity control$", "three-repetition ablation",
               "strong-reuse", "b_{\\text{act}}$ (prefill)"):
     checks.append((f"paper contains '{token}'", token in t))
