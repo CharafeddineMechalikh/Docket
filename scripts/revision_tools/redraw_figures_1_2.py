@@ -106,7 +106,7 @@ arrow(ax, 1.8, 6.65, 2.4, 6.65)
 arrow(ax, 4.0, 6.65, 4.8, 6.65)
 arrow(ax, 6.8, 6.65, 7.8, 6.65)
 arrow(ax, 5.8, 6.2, 5.8, 4.7)
-ax.text(6.05, 5.5, "fabric", ha="left", fontsize=9)
+ax.text(6.05, 5.5, "fabric", ha="left", fontsize=9.5)
 arrow(ax, 6.8, 4.25, 7.8, 6.2)
 # chunked prefill self-loop (label in caption, not on the figure)
 ax.annotate("", xy=(6.4, 7.1), xytext=(5.2, 7.1), arrowprops=ARROW)
@@ -123,22 +123,23 @@ arrow(ax, 5.4, 6.2, 7.2, 3.1, dashed=True)
 
 ax = axes[1]
 base_axes(ax, "(b) Device memory budget")
-segments = [(0.0, 2.6, "weights"), (2.6, 1.2, "runtime"), (3.8, 1.4, "activation"), (5.2, 4.0, "KV pool")]
+ax.set_title("(b) Device memory budget", loc="left", fontsize=11, fontweight="bold")
+segments = [(0.0, 2.3, "weights"), (2.3, 1.8, "runtime"), (4.1, 1.8, "activation"), (5.9, 4.0, "KV pool")]
 for start, width, label in segments:
     ax.add_patch(Rectangle((start, 5.0), width, 1.5, facecolor="0.85" if label != "KV pool" else "0.65",
                            edgecolor="black", linewidth=0.8))
-    ax.text(start + width/2, 5.75, label, ha="center", va="center", fontsize=9)
-ax.annotate("", xy=(9.2, 5.0), xytext=(0, 5.0), arrowprops=ARROW)
-ax.text(4.6, 4.55, "device memory M", ha="center", fontsize=9)
+    ax.text(start + width/2, 5.75, label, ha="center", va="center", fontsize=9.5)
+ax.annotate("", xy=(9.9, 5.0), xytext=(0, 5.0), arrowprops=ARROW)
+ax.text(4.9, 4.55, "device memory M", ha="center", fontsize=9.5)
 for i in range(8):
-    ax.add_patch(Rectangle((5.3 + i*0.47, 2.6), 0.4, 1.2, facecolor="white",
+    ax.add_patch(Rectangle((6.0 + i*0.45, 2.6), 0.38, 1.2, facecolor="white",
                            edgecolor="0.3", linewidth=0.6))
 for i in range(3):
-    ax.add_patch(Rectangle((5.3 + i*0.47, 2.6), 0.4, 1.2, facecolor="0.5",
+    ax.add_patch(Rectangle((6.0 + i*0.45, 2.6), 0.38, 1.2, facecolor="0.5",
                            edgecolor="black", linewidth=0.6))
-ax.text(7.2, 2.0, "reserved (dark) / free (white) blocks", ha="center", fontsize=11)
-ax.text(7.2, 1.2, "capacity = floor(K / (kv T_b)) T_b tokens", ha="center", fontsize=11)
-ax.text(7.2, 0.5, "partial block = internal fragmentation", ha="center", fontsize=10, style="italic")
+ax.text(7.9, 2.0, "reserved (dark) / free (white) blocks", ha="center", fontsize=9.5)
+ax.text(7.9, 1.2, "capacity = floor(K / (kv T_b)) T_b tokens", ha="center", fontsize=9.5)
+ax.text(7.9, 0.5, "partial block = internal fragmentation", ha="center", fontsize=9, style="italic")
 ax.set_ylim(0, 10)
 fig.tight_layout()
 for ext in ("pdf", "png"):
