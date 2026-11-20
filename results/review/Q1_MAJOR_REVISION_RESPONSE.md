@@ -1,5 +1,11 @@
 # Response to the Q1 major-revision review
 
+> **Superseded where numbers changed.** A second review corrected the calibration-error
+> denominator: the maximum APE is now reported as **70.1%** (measured-value denominator), not
+> 235%, and Table 15's per-model MAPEs are stated to cover all 24 points per model. See
+> `Q1_SECOND_REVIEW_RESPONSE.md` and `Q1_SECOND_REVIEW_UNRESOLVED.md`. The technical findings
+> recorded below still stand.
+
 Manuscript: *Docket: An Auditable Discrete-Event Simulation Framework for Multi-Replica LLM
 Inference Serving*. Target venue: Simulation Modelling Practice and Theory (Elsevier).
 
