@@ -9,9 +9,19 @@ the outputs are committed and `compare_to_docket.py` has been run.
 
 ## What it measures
 
-`kaggle_dynamic_batching.py` is the **recommended** comparator. It needs only `torch` and
-`transformers` (already working on a Kaggle T4 in the repository's calibration script) and
-implements a real dynamic continuous-batching serving loop on measured hardware:
+`kaggle_torch_only_benchmark.py` is the **recommended** comparator. It imports **only torch** — no
+transformers, no vLLM — so it cannot fail on Kaggle version mismatches. It defines a decoder-only
+transformer with the operator shape of Qwen2.5-0.5B-Instruct (layers/heads/head-dim/FFN/vocab,
+seeded random weights) and runs a real dynamic continuous-batching serving loop on the GPU. It is
+a controlled hardware benchmark of the same per-step arithmetic Docket prices, **not** a
+production engine and **not** a pretrained model. Set `DOCKET_TINY=1` for a fast smoke test.
+
+The older `kaggle_dynamic_batching.py` (torch + transformers) also failed on a Kaggle Python 3.13
+image: its `transformers` expected `torch._utils._chunk_or_narrow_cat`, which the installed torch
+lacks. It is deprecated. The vLLM variant is deprecated for the reasons given below.
+
+For reference, the earlier `kaggle_dynamic_batching.py` loop with HF Transformers was:
+
 
 1. requests arrive on a fixed deterministic Poisson schedule;
 2. newly arrived prompts are prefilled with a real forward pass, producing the first token;
@@ -33,27 +43,24 @@ so prompt length is exact and content is irrelevant to serving cost.
 
 ## Run in Kaggle
 
-Create a GPU notebook with a T4 and run:
+Create a GPU notebook with a T4 and run one cell:
 
 ```python
-%pip install "transformers>=4.44" "accelerate"
-```
-```python
-!python kaggle_dynamic_batching.py
+!python kaggle_torch_only_benchmark.py
 ```
 
-No kernel restart is needed. Lower the cost with env vars before running, e.g.
+No installs, no kernel restart. Lower the cost with env vars before running, e.g.
 `os.environ["DOCKET_N"] = "60"`. Outputs (under `kaggle_out/`):
 
 | File | Contents |
 |---|---|
 | `workload.csv` | `request_id, arrival_s, prompt_tokens, output_tokens` |
-| `dynamic_requests.csv` | per-request arrival, submit, first-token, completion; TTFT/E2E/TPOT; token counts |
-| `dynamic_summary.json` | versions, GPU, environment, completion and aggregate latency/throughput |
+| `torch_requests.csv` | per-request arrival, submit, first-token, completion; TTFT/E2E/TPOT; token counts |
+| `torch_summary.json` | versions, GPU, model shape, completion and aggregate latency/throughput |
 
-The script was smoke-tested locally on CPU with a tiny random model: three requests with unequal
-prompt lengths (5/8/6) prefilled and decoded together for three steps produced the expected token
-counts and per-request KV lengths, and the output CSVs were written correctly.
+The script was smoke-tested locally on CPU with `DOCKET_TINY=1`: four requests with unequal
+prompt lengths (5/6/6/6) prefilled and decoded together in a shared batch completed with exactly
+the requested token counts, and `torch_requests.csv` / `torch_summary.json` were written correctly.
 
 Copy `kaggle_out/` back to the local machine before running the comparison.
 
@@ -138,11 +145,11 @@ java -cp "target/classes;target/lib/*" com.mechalikh.docket.cli.Main \
 ```bash
 python examples/serving_validation/compare_to_docket.py \
   --docket target/serving-validation/docket-vllm-workload/rep01/requests.csv \
-  --vllm kaggle_out/dynamic_requests.csv \
+  --vllm kaggle_out/torch_requests.csv \
   --out results/serving_validation/comparison.csv
 ```
 
-(The `--vllm` flag is just the comparator path; it accepts `dynamic_requests.csv` unchanged.)
+(The `--vllm` flag is just the comparator path; it accepts `torch_requests.csv` unchanged.)
 
 The script prints and saves completions, TTFT p50/p95, TPOT mean, E2E p95 and throughput for both
 arms with signed relative differences. Sample counts accompany every conditional latency.
@@ -160,7 +167,7 @@ arms with signed relative differences. Sample counts accompany every conditional
 4. The comparator's greedy decoding, manual KV padding and prefill-priority scheduling differ
    from Docket's analytical cost model in ways beyond batching; the comparison isolates observable
    serving behaviour, not internal state equivalence.
-5. Record the exact torch/transformers versions, GPU and timestamp from `dynamic_summary.json` in
+5. Record the exact torch version, GPU, model shape and timestamp from `torch_summary.json` in
    any manuscript table derived from this benchmark.
 
 ## Not yet done
