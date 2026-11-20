@@ -134,12 +134,17 @@ def from_legacy(past):
     if isinstance(past, tuple):
         try:
             from transformers.cache_utils import DynamicCache
+            # Build a real cache object: recent transformers asks it for get_query_offset(),
+            # which a raw legacy tuple does not have.
             make = getattr(DynamicCache, "from_legacy_cache", None)
             if callable(make):
                 return make(past)
+            cache = DynamicCache()
+            for layer_idx, (k, v) in enumerate(past):
+                cache.update(k, v, layer_idx=layer_idx)
+            return cache
         except Exception:
-            pass
-        return past  # models also accept the legacy tuple directly
+            return past  # older models accept the legacy tuple directly
     return past
 
 
