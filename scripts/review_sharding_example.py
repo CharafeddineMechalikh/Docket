@@ -11,7 +11,7 @@ L = 24
 D = 768
 B = 2
 W = P * B
-KV = 2 * L * 128 * B  # 12 KV heads, head_dim 64 -> Dkv = 128
+KV = 2 * L * D * B  # 12 KV heads, head_dim 64 -> Dkv = 768
 N = 4
 C = 512
 
@@ -22,7 +22,7 @@ for T in (1, 2, 4):
             continue
         TS = T * S
         layers = L // S
-        flops = 2 * (P / TS) * N + 4 * layers * (896 / T) * C
+        flops = 2 * (P / TS) * N + 4 * layers * (D / T) * C
         weights = W / TS
         kv_read = KV / TS * C
         kv_write = KV / TS * N

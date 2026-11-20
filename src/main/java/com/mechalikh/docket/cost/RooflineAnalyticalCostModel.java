@@ -44,9 +44,9 @@ import com.mechalikh.docket.domain.Provenance;
  * <ul>
  * <li>prefill of {@code t} tokens with {@code p} already cached:
  * {@code 2 * activeParameters * t} for the projections, plus the causal attention term
- * {@code 4 * layers * kvDimension * (t * p + t * (t + 1) / 2)};</li>
+ * {@code 4 * layers * queryDimension * (t * p + t * (t + 1) / 2)};</li>
  * <li>decode of a batch of {@code n} sequences with cached contexts {@code c_i}:
- * {@code 2 * activeParameters * n} plus {@code 4 * layers * kvDimension * sum(c_i)}.</li>
+ * {@code 2 * activeParameters * n} plus {@code 4 * layers * queryDimension * sum(c_i)}.</li>
  * </ul>
  * The traffic assumes the weights are streamed once per step, which is the behaviour of a
  * fused kernel, and that the whole key-value cache is read once per step, which is why decode
