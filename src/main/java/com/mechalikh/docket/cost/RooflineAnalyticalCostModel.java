@@ -202,7 +202,7 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	protected double communicationBytes(ModelProfile model, int elementsPerSequence) {
 		long elements = (long) model.getHiddenDimension() * elementsPerSequence;
 		// One ring all-reduce per layer resident on this stage. A real backend may fuse some of
-		// these; the scenario must declare that by setting a smaller traffic multiplier.
+		// these; no fusion multiplier is exposed by the scenario, so the unfused count is charged.
 		double allReduce = model.parallelism().allReduceBytes(elements, model.getBytesPerParameter())
 				* model.parallelism().layersPerStage(model);
 		// One activation hand-off at each stage boundary, not one for the whole pipeline.
