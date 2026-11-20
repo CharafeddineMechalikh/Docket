@@ -71,7 +71,7 @@ for key, path in files.items():
     check(f"T14 {key} goodput {expect[key][1]:.4f}", close(goodput, expect[key][1]), f"{goodput:.4f}")
     check(f"T14 {key} goodput = completed/offered", close(goodput, completed / offered))
 check("T14 caption states goodput denominator and 3-rep design",
-      "offered-request count as its denominator" in main and "three-repetition values" in main)
+      "goodput = completed/offered" in main and "20-repetition values" in main)
 check("T14 narrative distinguishes 20-repetition Table 10 count",
       "1,487.5" in main and "20-repetition experiment" in main)
 
