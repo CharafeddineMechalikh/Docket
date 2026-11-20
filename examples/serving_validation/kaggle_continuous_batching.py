@@ -299,8 +299,8 @@ def main() -> None:
         "output_triangular": [O_MIN, O_MODE, O_MAX],
     }
     try:
-        import vllm  # type: ignore
-        environment["vllm_version"] = vllm.__version__
+        import importlib.metadata as md
+        environment["vllm_version"] = md.version("vllm")
     except Exception as exc:  # pragma: no cover - depends on the Kaggle image
         environment["vllm_version"] = f"unavailable: {exc}"
 
