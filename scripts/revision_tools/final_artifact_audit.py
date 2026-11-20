@@ -144,6 +144,42 @@ for path in ["results/review_experiments/raw/e6-resource-normalized/ex13-resourc
         p = ROOT / path.replace("examples/serving_validation/", "")
     check(f"artifact path exists: {path}", p.exists())
 
+# --- figures: fabric, factorial, paired preemption, fragmentation ------------
+e11 = rows("results/review_experiments/E11_transfer.csv")
+cap = {float(r["value"]): r for r in e11 if r["dimension"] == "capacity"}
+check("Fig 4 fabric 1 Gb/s = 389 completions, 109 s TTFT",
+      close(float(cap[1000]["completed"]), 389) and close(float(cap[1000]["ttft_mean_s"]), 109.1, 0.2))
+check("Fig 4 fabric 10/100/400 Gb/s TTFT 0.262/0.186/0.180",
+      close(float(cap[10000]["ttft_mean_s"]), 0.262) and
+      close(float(cap[100000]["ttft_mean_s"]), 0.186) and
+      close(float(cap[400000]["ttft_mean_s"]), 0.180))
+
+e17 = {(r["policy"], int(r["chunk"])): r for r in rows("results/review_experiments/E17_e4_20seeds.csv")}
+check("Fig 7 factorial 27.45 +/- 5.46 at 128 prefill-first",
+      close(e17[("prefill-first", 128)]["completed_mean"], 27.45) and
+      close(e17[("prefill-first", 128)]["completed_ci95"], 5.46, 0.01))
+check("Fig 7 decode-first starvation ~5.7 at all chunks",
+      all(5.6 < float(e17[("decode-first", c)]["completed_mean"]) < 5.9
+          for c in (128, 512, 1024, 2048)))
+check("Fig 7 block-size efficiency 0.988/0.986/0.979",
+      all(f"{v:.3f}" in (ROOT / "results/review_experiments/FRAGMENTATION.md").read_text()
+          for v in (0.988, 0.986, 0.979)))
+
+e3 = {r["arm"]: r for r in rows("results/review_experiments/E3_statistical.csv")}
+diff = float(e3["preemption_on"]["completed"]) - float(e3["preemption_off"]["completed"])
+check("Fig 8 paired preemption +7.95", close(diff, 7.95))
+check("Fig 8 arm means 31.9 and 24.0",
+      close(e3["preemption_on"]["completed"], 31.9) and
+      close(e3["preemption_off"]["completed"], 24.0, 0.06))
+
+# --- calibration worst point detail -----------------------------------------
+res = rows("examples/calibration/measurements/t4-multi-model-residuals-2026-11-19.csv")
+worst = [r for r in res if r["short"] == "qwen3b" and r["dimension"] == "batch" and r["level"] == "8"]
+check("calibration worst point batch8 MAPE 21.245",
+      close(worst[0]["mape_percent"], 21.245, 0.01))
+check("calibration worst point max APE 70.111",
+      close(worst[0]["max_ape_percent"], 70.111, 0.01))
+
 print("Final artifact audit")
 failures = 0
 for name, ok, detail in checks:

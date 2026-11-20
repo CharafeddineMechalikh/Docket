@@ -12,12 +12,13 @@ no typography changes, no scientific result altered.
 | 29 | Added a sentence stating that the 1,487.5 completions for the specialised fleet in Table 10 come from a separate 20-repetition experiment and are not comparable with the three-repetition counts in Table 14. | Distinguishes repetition designs. |
 | 30 | Table 14 performance panel: added **Offered** and **Completed** columns; caption now states the goodput denominator and that these are three-repetition values not to be substituted with Table 10. Retained the aggregate-capacity control and its footnote. | Review issue 1. |
 | 32 | Added a sentence stating that the external dynamic-batching comparison exposes the magnitude and direction of differences between two execution abstractions and does **not** estimate prediction error against a production serving engine. | Review issue 4. |
-| 39 | No change to reference [14]: re-verified against USENIX ATC '25 primary metadata (and ACM/DL and DBLP records) that *"KVCache Cache in the Wild: Characterizing and Optimizing KVCache Cache at a Large Cloud Provider"* is the canonical published title. The repeated phrase is in the title, not a transcription error. Changing it would introduce an error. | Review issue 5; verification result. |
+| 30 | Added a sentence stating that completed/offered and all-objectives-met/offered coincide numerically in these four configurations while remaining distinct definitions. | Review item B. |
+| 39 | No change to reference [14]: fetched the USENIX ATC '25 primary page. Its own BibTeX reads `title = {{KVCache} Cache in the Wild: Characterizing and Optimizing {KVCache} Cache at a Large Cloud Provider}` — identical to our entry. The repeated phrase is in the published title (confirmed independently by ACM DL and DBLP), not a transcription error; changing it would introduce an error. | Review item A; verification result. |
 
 No other pages were edited. The bibliography was otherwise left unchanged: 38 entries, 13 DOIs; all
 previously checked against publisher records, and citation/reference consistency re-verified here.
 
-## Independently verified numerical values (`final_artifact_audit.py`, 64/64)
+## Independently verified numerical values (`final_artifact_audit.py`, 73/73)
 
 From the committed v1.1.0 artifacts:
 
@@ -35,6 +36,10 @@ From the committed v1.1.0 artifacts:
   and profile-vs-roofline held-out MAPE 37.9% vs 14.4%.
 - **Calibration:** 3B maximum APE 70.1% (from `t4-multi-model-summary-2026-11-19.csv`), pooled 14.4%
   present in the text, held-out power error 13.15% (from the NVML JSON).
+- **Figures:** fabric sweep (389 completions/109 s at 1 Gb/s; 0.262/0.186/0.180 s at 10/100/400
+  Gb/s), factorial (27.45 ± 5.46 at 128 prefill-first; decode-first starvation 5.7 at every chunk),
+  block-size efficiencies 0.988/0.986/0.979, paired preemption +7.95 with arm means 31.9/24.0, and
+  calibration worst point (batch-8 MAPE 21.245%, max APE 70.111%).
 - **Worked requests:** request 13 prefill start 5.282584 s and TTFT = queueing + prefill; request 29
   arrival 10.644291 s and TPOT 0.042453 s.
 - **Supplementary:** all nine expected sections/tables present; artifact paths for the control
