@@ -13,16 +13,21 @@ LIGHT = dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="0.35", lin
 ARROW = dict(arrowstyle="->", color="black", linewidth=0.9, shrinkA=2, shrinkB=2)
 
 
-def box(ax, x, y, w, h, text, **style):
+def box(ax, x, y, w, h, text, fontsize=6.6, **style):
     s = BOX.copy(); s.update(style)
     ax.add_patch(FancyBboxPatch((x, y), w, h, **s))
-    ax.text(x + w/2, y + h/2, text, ha="center", va="center", fontsize=6.6)
+    ax.text(x + w/2, y + h/2, text, ha="center", va="center", fontsize=fontsize)
 
 
-def arrow(ax, x1, y1, x2, y2, label=None):
-    ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=ARROW)
+def arrow(ax, x1, y1, x2, y2, label=None, fontsize=5.5, dashed=False):
+    props = ARROW.copy()
+    if dashed:
+        props["linestyle"] = "--"
+        props["color"] = "0.35"
+    ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=props)
     if label:
-        ax.text((x1+x2)/2, (y1+y2)/2 + 0.18, label, ha="center", va="bottom", fontsize=5.5)
+        ax.text((x1+x2)/2, (y1+y2)/2 + 0.18, label, ha="center", va="bottom",
+                fontsize=fontsize, color="0.3" if dashed else "black")
 
 
 def base_axes(ax, title, xlim=(0, 10), ylim=(0, 10)):
@@ -83,33 +88,38 @@ for ext in ("pdf", "png"):
     fig.savefig(FIG / f"fig_arch_bw.{ext}", bbox_inches="tight", dpi=200 if ext == "png" else None)
 plt.close(fig)
 
-# ---------------- Figure 2 ----------------
-fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.2))
+# ---------------- Figure 2 (stacked panels, larger labels) ----------------
+fig, axes = plt.subplots(1, 2, figsize=(9.6, 4.6))
 
 ax = axes[0]
-base_axes(ax, "(a) Request lifecycle")
-states = [
-    (0.4, 4.2, 1.5, 0.9, "ARRIVED"),
-    (2.4, 4.2, 1.5, 0.9, "QUEUED"),
-    (4.4, 4.2, 1.7, 0.9, "PREFILLING"),
-    (6.7, 4.2, 1.6, 0.9, "DECODING"),
-    (4.4, 2.2, 1.7, 0.9, "TRANSFERRING"),
-]
-for x, y, w, h, t in states:
-    box(ax, x, y, w, h, t)
-arrow(ax, 1.9, 4.65, 2.4, 4.65)
-arrow(ax, 3.9, 4.65, 4.4, 4.65)
-arrow(ax, 6.1, 4.65, 6.7, 4.65, "colocated")
-arrow(ax, 5.25, 4.2, 5.25, 3.1, "disaggregated")
-arrow(ax, 6.1, 2.65, 6.7, 4.2)
-# self loop for chunking
-ax.annotate("", xy=(5.8, 5.1), xytext=(4.7, 5.1), arrowprops=ARROW)
-ax.text(5.25, 5.35, "next chunk", ha="center", fontsize=5.5)
-# preemption and terminal region
-arrow(ax, 6.7, 4.2, 3.15, 5.6, "preempted")
-box(ax, 0.4, 6.2, 3.0, 2.4, "terminal states\nCOMPLETED, TRUNCATED\nTIMED_OUT, CANCELLED\nREJECTED", **LIGHT)
-arrow(ax, 8.3, 4.65, 3.4, 7.2, "last token / deadline")
-box(ax, 6.7, 0.7, 3.0, 1.0, "PREEMPTED -> QUEUED", **LIGHT)
+ax.set_xlim(0, 10); ax.set_ylim(0, 10); ax.axis("off")
+ax.set_title("(a) Request lifecycle", loc="left", fontsize=11, fontweight="bold")
+for x, y, w, h, t in [
+    (0.2, 6.2, 1.6, 0.9, "ARRIVED"),
+    (2.4, 6.2, 1.6, 0.9, "QUEUED"),
+    (4.7, 6.2, 2.2, 0.9, "PREFILLING"),
+    (7.9, 6.2, 1.9, 0.9, "DECODING"),
+    (4.7, 3.8, 2.2, 0.9, "TRANSFERRING"),
+]:
+    box(ax, x, y, w, h, t, fontsize=9.5)
+arrow(ax, 1.8, 6.65, 2.4, 6.65)
+arrow(ax, 4.0, 6.65, 4.8, 6.65)
+arrow(ax, 6.8, 6.65, 7.8, 6.65)
+arrow(ax, 5.8, 6.2, 5.8, 4.7)
+ax.text(6.05, 5.5, "fabric", ha="left", fontsize=9)
+arrow(ax, 6.8, 4.25, 7.8, 6.2)
+# chunked prefill self-loop (label in caption, not on the figure)
+ax.annotate("", xy=(6.4, 7.1), xytext=(5.2, 7.1), arrowprops=ARROW)
+# terminal
+box(ax, 0.2, 8.2, 6.2, 1.1,
+    "terminal: COMPLETED, TRUNCATED, TIMED_OUT, CANCELLED, REJECTED",
+    fontsize=8.5, **LIGHT)
+arrow(ax, 7.8, 6.2, 6.4, 8.2)
+# recovery paths: two labelled rows below the state row
+box(ax, 0.2, 2.0, 4.4, 1.1, "PREEMPTED -> QUEUED\ndiscard KV, recompute", fontsize=8.5, **LIGHT)
+arrow(ax, 7.8, 6.2, 2.4, 3.1)
+box(ax, 5.0, 2.0, 4.8, 1.1, "SUSPENDED PREFILL -> QUEUED\nliveness cache release", fontsize=8.5, **LIGHT)
+arrow(ax, 5.4, 6.2, 7.2, 3.1, dashed=True)
 
 ax = axes[1]
 base_axes(ax, "(b) Device memory budget")
@@ -117,19 +127,19 @@ segments = [(0.0, 2.6, "weights"), (2.6, 1.2, "runtime"), (3.8, 1.4, "activation
 for start, width, label in segments:
     ax.add_patch(Rectangle((start, 5.0), width, 1.5, facecolor="0.85" if label != "KV pool" else "0.65",
                            edgecolor="black", linewidth=0.8))
-    ax.text(start + width/2, 5.75, label, ha="center", va="center", fontsize=6.5)
+    ax.text(start + width/2, 5.75, label, ha="center", va="center", fontsize=9)
 ax.annotate("", xy=(9.2, 5.0), xytext=(0, 5.0), arrowprops=ARROW)
-ax.text(4.6, 4.55, "device memory M", ha="center", fontsize=6.5)
-# blocks inside KV pool
+ax.text(4.6, 4.55, "device memory M", ha="center", fontsize=9)
 for i in range(8):
-    ax.add_patch(Rectangle((5.3 + i*0.47, 2.7), 0.4, 1.2, facecolor="white",
+    ax.add_patch(Rectangle((5.3 + i*0.47, 2.6), 0.4, 1.2, facecolor="white",
                            edgecolor="0.3", linewidth=0.6))
 for i in range(3):
-    ax.add_patch(Rectangle((5.3 + i*0.47, 2.7), 0.4, 1.2, facecolor="0.5",
+    ax.add_patch(Rectangle((5.3 + i*0.47, 2.6), 0.4, 1.2, facecolor="0.5",
                            edgecolor="black", linewidth=0.6))
-ax.text(7.2, 2.2, "blocks: reserved (dark), free (white)", ha="center", fontsize=6.2)
-ax.text(7.2, 1.4, "capacity = floor(K / (kv * T_b)) * T_b tokens", ha="center", fontsize=6.2)
-ax.text(7.2, 0.7, "partial block = internal fragmentation", ha="center", fontsize=6.2, style="italic")
+ax.text(7.2, 2.0, "reserved (dark) / free (white) blocks", ha="center", fontsize=11)
+ax.text(7.2, 1.2, "capacity = floor(K / (kv T_b)) T_b tokens", ha="center", fontsize=11)
+ax.text(7.2, 0.5, "partial block = internal fragmentation", ha="center", fontsize=10, style="italic")
+ax.set_ylim(0, 10)
 fig.tight_layout()
 for ext in ("pdf", "png"):
     fig.savefig(FIG / f"fig_model_bw.{ext}", bbox_inches="tight", dpi=200 if ext == "png" else None)
