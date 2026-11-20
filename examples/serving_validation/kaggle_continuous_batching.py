@@ -15,15 +15,24 @@ until the outputs of this script are committed alongside the trace and a compari
 
 HOW TO RUN IN KAGGLE
 -------------------
-Create a GPU notebook (T4 x2 / T4 single), add this file as a cell, or upload it and run:
+Cell 1 (install a MATCHED torch/vLLM pair; use %pip so it targets the notebook kernel):
 
-    !pip -q install "vllm==0.6.6.post1" "transformers>=4.45"
-    !python kaggle_continuous_batching.py
+    %pip install --upgrade "torch==2.8.0" "transformers>=4.45" "vllm"
 
-T4 is compute capability 7.5 (Turing). vLLM 0.6.x is the last line with straightforward
-Turing support in a stock Kaggle image; if the pinned wheel is unavailable, try
-``pip install "vllm>=0.5,<0.7"``. ``enforce_eager=True`` avoids CUDA-graph capture problems on
-Turing. Single-GPU operation is forced by setting CUDA_VISIBLE_DEVICES=0.
+Cell 2: RESTART THE KERNEL (Runtime > Restart). This is required after changing torch.
+
+Cell 3: run this file.
+
+The original pin ``vllm==0.6.6.post1`` has no Python 3.13 wheel. On a Python 3.13 Kaggle image
+pip leaves the newer vLLM in place but does not upgrade torch, and vLLM's import-time
+``env_override`` then patches ``torch._config.Config`` in a way the old torch cannot accept
+(``TypeError: Config() got an unexpected keyword argument 'deprecated'``). Upgrading torch to
+2.8+ together with vLLM fixes it. On Python 3.11/3.12 the older pin still works:
+
+    %pip install "vllm==0.6.6.post1" "transformers>=4.45"
+
+T4 is compute capability 7.5 (Turing); ``enforce_eager=True`` avoids CUDA-graph capture problems.
+Single-GPU operation is forced by setting CUDA_VISIBLE_DEVICES=0.
 
 Set options with environment variables before calling main(), for example:
 
@@ -50,10 +59,12 @@ from __future__ import annotations
 
 import asyncio
 import csv
+import dataclasses
 import json
 import os
 import random
 import statistics
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -112,26 +123,63 @@ def save_workload(requests: list[dict]) -> None:
     print(f"wrote {path} ({len(requests)} requests)")
 
 
-def build_engine():
-    """Import and construct a vLLM async engine, tolerating the two historical class names."""
+def preflight() -> None:
+    """Print the versions that matter and fail early with an actionable message."""
+    print("python:", sys.version.split()[0], "| torch:", torch.__version__,
+          "| cuda:", torch.version.cuda, "| gpu:", torch.cuda.get_device_name(0))
     try:
-        from vllm import AsyncEngineArgs, AsyncLLM
-    except ImportError:  # older vLLM
-        from vllm.engine.async_llm_engine import AsyncLLMEngine as AsyncLLM  # type: ignore
-        from vllm import AsyncEngineArgs  # type: ignore
-    from vllm import SamplingParams  # type: ignore
+        import importlib.metadata as md
+        print("vllm:", md.version("vllm"))
+    except Exception as exc:  # pragma: no cover - depends on the image
+        print("vllm version unavailable:", exc)
 
-    args = AsyncEngineArgs(
-        model=MODEL,
-        dtype=DTYPE,
-        tensor_parallel_size=1,
-        max_model_len=MAX_MODEL_LEN,
-        gpu_memory_utilization=0.85,
-        enforce_eager=True,
-        disable_log_stats=True,
-        seed=SEED,
-    )
-    engine = AsyncLLM.from_engine_args(args)
+
+def _allowed_kwargs(cls) -> set[str] | None:
+    """Field names of a vLLM pydantic model or dataclass, across versions."""
+    try:
+        return {f.name for f in dataclasses.fields(cls)}
+    except Exception:
+        fields = getattr(cls, "model_fields", None) or getattr(cls, "__fields__", None)
+        return set(fields.keys()) if fields else None
+
+
+def build_engine():
+    """Import and construct a vLLM async engine, tolerating version differences."""
+    try:
+        from vllm import AsyncEngineArgs, AsyncLLM, SamplingParams
+    except ImportError:  # older vLLM class name
+        try:
+            from vllm.engine.async_llm_engine import AsyncLLMEngine as AsyncLLM  # type: ignore
+            from vllm import AsyncEngineArgs, SamplingParams  # type: ignore
+        except Exception as exc:
+            raise SystemExit(
+                "Could not import vLLM. This is almost always a torch/vLLM version mismatch.\n"
+                "In a Python 3.13 Kaggle image run:\n"
+                "    %pip install --upgrade 'torch==2.8.0' 'vllm'\n"
+                "then RESTART THE KERNEL and re-run this cell.\n"
+                "On Python 3.11/3.12 you may instead pin 'vllm==0.6.6.post1'.\n"
+                f"Original error: {exc!r}"
+            ) from exc
+    except Exception as exc:
+        raise SystemExit(
+            "vLLM import raised an exception (typically 'Config() got an unexpected keyword\n"
+            "argument deprecated' from vllm.env_override patching an old torch).\n"
+            "Fix: %pip install --upgrade 'torch==2.8.0' 'vllm', then RESTART THE KERNEL.\n"
+            f"Original error: {exc!r}"
+        ) from exc
+
+    wanted = {
+        "model": MODEL, "dtype": DTYPE, "tensor_parallel_size": 1,
+        "max_model_len": MAX_MODEL_LEN, "gpu_memory_utilization": 0.85,
+        "enforce_eager": True, "disable_log_stats": True, "seed": SEED,
+    }
+    allowed = _allowed_kwargs(AsyncEngineArgs)
+    if allowed is not None:
+        dropped = sorted(set(wanted) - allowed)
+        if dropped:
+            print("dropping unsupported AsyncEngineArgs:", dropped)
+        wanted = {k: v for k, v in wanted.items() if k in allowed}
+    engine = AsyncLLM.from_engine_args(AsyncEngineArgs(**wanted))
     return engine, SamplingParams
 
 
@@ -140,14 +188,17 @@ async def replay(engine, SamplingParams, requests: list[dict]) -> list[dict]:
     start = time.perf_counter()
     tasks: list[asyncio.Task] = []
 
+    sampling_kwargs = {
+        "max_tokens": None, "temperature": 0.0, "seed": SEED, "ignore_eos": True,
+    }
+    sampling_allowed = _allowed_kwargs(SamplingParams)
+    if sampling_allowed is not None:
+        sampling_kwargs = {k: v for k, v in sampling_kwargs.items() if k in sampling_allowed}
+
     async def one(req: dict) -> dict:
         submitted = time.perf_counter()
-        params = SamplingParams(
-            max_tokens=req["output_tokens"],
-            temperature=0.0,
-            seed=SEED,
-            ignore_eos=True,  # force the requested length so completion is comparable
-        )
+        kwargs = dict(sampling_kwargs, max_tokens=req["output_tokens"])
+        params = SamplingParams(**kwargs)  # ignore_eos forces the requested length
         first = None
         last = None
         generated = 0
@@ -230,6 +281,7 @@ def write_outputs(requests: list[dict], results: list[dict], environment: dict) 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    preflight()
     if not torch.cuda.is_available():
         raise SystemExit("A CUDA GPU (Kaggle T4) is required; this benchmark is not a CPU test.")
     environment = {

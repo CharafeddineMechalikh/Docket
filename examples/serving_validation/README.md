@@ -25,16 +25,35 @@ SGLang comparison is claimed.
 
 ## Run in Kaggle
 
-Create a GPU notebook with a T4, then in one cell:
+Create a GPU notebook with a T4. **On a Python 3.13 image** use three cells:
 
 ```python
-!pip -q install "vllm==0.6.6.post1" "transformers>=4.45"
+# Cell 1 — matched torch/vLLM pair (use %pip, not !pip)
+%pip install --upgrade "torch==2.8.0" "transformers>=4.45" "vllm"
+```
+
+Restart the kernel (`Runtime > Restart`), then:
+
+```python
+# Cell 2
 !python kaggle_continuous_batching.py
 ```
 
-vLLM 0.6.x is the practical line for Turing (T4, compute capability 7.5) in a stock Kaggle image.
-If the pinned wheel is unavailable, use `pip install "vllm>=0.5,<0.7"`. The engine is constructed
-with `enforce_eager=True` to avoid CUDA-graph capture problems on Turing.
+The old pin `vllm==0.6.6.post1` has no Python 3.13 wheel. If pip leaves a newer vLLM next to an
+older torch, vLLM's import-time `env_override` patches `torch._config.Config` and the notebook
+fails with `TypeError: Config() got an unexpected keyword argument 'deprecated'`. Upgrading torch
+to 2.8+ **together with** vLLM, then restarting the kernel, fixes it. The script now prints a
+preflight version line and raises a clear install message if the import still fails.
+
+On a **Python 3.11/3.12** image the older pin still works:
+
+```python
+%pip install "vllm==0.6.6.post1" "transformers>=4.45"
+```
+
+T4 is compute capability 7.5 (Turing); `enforce_eager=True` avoids CUDA-graph capture problems.
+Engine and sampling arguments are filtered against the installed vLLM version's accepted fields,
+so removed keys (e.g. `disable_log_stats`) are dropped rather than causing a `TypeError`.
 
 Outputs (under `kaggle_out/`):
 
