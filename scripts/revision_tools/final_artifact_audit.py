@@ -99,6 +99,51 @@ for token in ["Mathematical reference", "Artifact dictionary", "Reproduction rec
               "Assumed SLO targets", "Calibration capture detail", "Command-line and runtime detail"]:
     check(f"supplement contains {token}", token in supp)
 
+# --- rate sweep, sensitivity, replica-ratio and profile comparison -----------
+e15 = {int(r["rate_per_minute"]): r for r in rows("results/review_experiments/E15_rate_sweep_20seeds.csv")}
+check("rate sweep 15/min completed 5.95", close(e15[15]["requests_completed_mean"], 5.95))
+check("rate sweep 15/min goodput 0.850", close(e15[15]["goodput_mean"], 0.850, 0.001))
+check("rate sweep 120/min completed 31.9", close(e15[120]["requests_completed_mean"], 31.9))
+check("rate sweep 240/min completed 27.1", close(e15[240]["requests_completed_mean"], 27.1, 0.1))
+check("rate sweep 480/min completed 15.6", close(e15[480]["requests_completed_mean"], 15.6, 0.1))
+check("rate sweep TTFT p99 0.356/1.61/5.21",
+      close(e15[60]["ttft_s_p99_mean"], 0.356) and
+      close(e15[240]["ttft_s_p99_mean"], 1.61, 0.01) and
+      close(e15[480]["ttft_s_p99_mean"], 5.21, 0.01))
+
+e16 = {r["variant"]: r for r in rows("results/review_experiments/E16_sensitivity_20seeds.csv")}
+check("alpha sweep 40.7 / 35.9 / 34.5 / 31.9",
+      close(e16["alpha_0p25"]["completed_mean"], 40.7, 0.1) and
+      close(e16["alpha_0p5"]["completed_mean"], 35.9) and
+      close(e16["alpha_0p75"]["completed_mean"], 34.5, 0.1) and
+      close(e16["alpha_1p0"]["completed_mean"], 31.9))
+check("coefficient sweep 24.1->34.5 and 18.0->41.4",
+      close(e16["tflops_60"]["completed_mean"], 24.1, 0.1) and
+      close(e16["tflops_140"]["completed_mean"], 34.5, 0.1) and
+      close(e16["bw_420"]["completed_mean"], 18.0) and
+      close(e16["bw_980"]["completed_mean"], 41.4, 0.1))
+
+e20 = rows("results/review_experiments/E20_disagg_ratio.csv")
+check("replica ratio completions 1462.0/1461.6/1459.6",
+      [round(float(r["completed_mean"]), 1) for r in e20] == [1462.0, 1461.6, 1459.6])
+check("replica ratio p99 0.568/0.321/0.318",
+      all(close(float(r["ttft_p99_mean"]), v, 0.001) for r, v in zip(e20, [0.568, 0.321, 0.318])))
+
+prof = [r for r in rows("results/review_experiments/E18_profile_comparison.csv") if r["held_out"] == "True"]
+check("profile held-out MAPE 37.9 vs roofline 14.4",
+      close(statistics.fmean(abs(float(r["profile_error_pct"])) for r in prof), 37.9, 0.1) and
+      close(statistics.fmean(abs(float(r["roofline_error_pct"])) for r in prof), 14.4, 0.1))
+
+# --- supplementary references and artifact paths -----------------------------
+for path in ["results/review_experiments/raw/e6-resource-normalized/ex13-resource-normalized/summary.csv",
+             "examples/calibration/measurements/t4-power-threaded-2026-11-18.json",
+             "examples/serving_validation/kaggle_out/dynamic_summary.json"]:
+    p = ROOT / path
+    if "kaggle_out" in path:
+        # Kaggle results are committed under the repository-root kaggle_out directory.
+        p = ROOT / path.replace("examples/serving_validation/", "")
+    check(f"artifact path exists: {path}", p.exists())
+
 print("Final artifact audit")
 failures = 0
 for name, ok, detail in checks:

@@ -17,7 +17,7 @@ no typography changes, no scientific result altered.
 No other pages were edited. The bibliography was otherwise left unchanged: 38 entries, 13 DOIs; all
 previously checked against publisher records, and citation/reference consistency re-verified here.
 
-## Independently verified numerical values (`final_artifact_audit.py`, 50/50)
+## Independently verified numerical values (`final_artifact_audit.py`, 64/64)
 
 From the committed v1.1.0 artifacts:
 
@@ -29,11 +29,16 @@ From the committed v1.1.0 artifacts:
   1,440.33 / 1,444.00 / 1,459.67 / 1,462.67; goodput 0.9834 / 0.9859 / 0.9966 / 0.9986; each
   goodput recomputed as completed ÷ offered; caption and narrative verified to use this design and
   to distinguish Table 10's 20-repetition count.
+- **Sweeps and ablations (20 repetitions):** rate sweep (5.95/31.9/27.1/15.6 completions; TTFT p99
+  0.356/1.61/5.21 s), sensitivity (α sweep 40.7/35.9/34.5/31.9; coefficient sweeps 24.1→34.5 and
+  18.0→41.4), replica-ratio sweep (1,462.0/1,461.6/1,459.6 completions; p99 0.568/0.321/0.318 s),
+  and profile-vs-roofline held-out MAPE 37.9% vs 14.4%.
 - **Calibration:** 3B maximum APE 70.1% (from `t4-multi-model-summary-2026-11-19.csv`), pooled 14.4%
   present in the text, held-out power error 13.15% (from the NVML JSON).
 - **Worked requests:** request 13 prefill start 5.282584 s and TTFT = queueing + prefill; request 29
   arrival 10.644291 s and TPOT 0.042453 s.
-- **Supplementary:** all nine expected sections/tables present.
+- **Supplementary:** all nine expected sections/tables present; artifact paths for the control
+  summary, NVML capture and Kaggle comparator exist.
 - **Release:** `v1.1.0` tag and commit `75a3d6dd…` present in both main and supplement; 38 cited keys
   = 38 entries; RQ1–RQ4 present; `numerical_check.py` 43/43.
 
