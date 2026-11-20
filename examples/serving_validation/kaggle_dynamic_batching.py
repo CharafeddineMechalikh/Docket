@@ -91,12 +91,40 @@ def save_workload(requests):
 
 
 def to_legacy(past):
-    """Normalise HF cache to the legacy tuple-of-(k,v) form for stable manual padding."""
+    """Normalise any HF cache to a tuple-of-(k,v) so manual padding works across versions."""
     if past is None:
         return None
-    if hasattr(past, "to_legacy_cache"):
-        return past.to_legacy_cache()
-    return past
+    if isinstance(past, tuple):
+        out = []
+        for layer in past:
+            if isinstance(layer, (tuple, list)):
+                out.append((layer[0], layer[1]))
+            else:
+                out.append((layer.keys, layer.values))
+        return tuple(out)
+    to_old = getattr(past, "to_legacy_cache", None)
+    if callable(to_old):
+        return to_old()
+    # Newer DynamicCache is non-subscriptable but exposes .layers (CacheLayer) or key/value caches.
+    layers = getattr(past, "layers", None)
+    if layers is not None:
+        out = []
+        for layer in layers:
+            k = getattr(layer, "keys", None)
+            v = getattr(layer, "values", None)
+            if k is None:
+                k = getattr(layer, "key", None)
+            if v is None:
+                v = getattr(layer, "value", None)
+            if k is None or v is None:
+                raise TypeError(f"unrecognised cache layer: {type(layer)}")
+            out.append((k, v))
+        return tuple(out)
+    keys = getattr(past, "key_cache", None)
+    values = getattr(past, "value_cache", None)
+    if keys is not None and values is not None:
+        return tuple((k, v) for k, v in zip(keys, values))
+    raise TypeError(f"cannot convert cache of type {type(past)} to legacy tuple")
 
 
 def from_legacy(past):
@@ -106,9 +134,12 @@ def from_legacy(past):
     if isinstance(past, tuple):
         try:
             from transformers.cache_utils import DynamicCache
-            return DynamicCache.from_legacy_cache(past)
+            make = getattr(DynamicCache, "from_legacy_cache", None)
+            if callable(make):
+                return make(past)
         except Exception:
-            return past
+            pass
+        return past  # models also accept the legacy tuple directly
     return past
 
 
