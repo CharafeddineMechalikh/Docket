@@ -50,7 +50,7 @@ for token in ("70.1 percent absolute percentage error", "75a3d6dd6e16f6f4a068fbd
               "input provenance", "output evidence status", "mean paired", "in-domain held-out",
               "N_{\\text{out}}", "sum_{j=1}^{R}", "12 prefill configurations",
               "mean/p99;", "\\alpha\\in[0.25,1]",
-              "Unless otherwise stated", "Aggregate-capacity control$", "three-repetition ablation",
+              "Unless otherwise stated", "Aggregate control$", "three-repetition ablation",
               "strong-reuse", "b_{\\text{act}}$ (prefill)"):
     checks.append((f"paper contains '{token}'", token in t))
 src = (ROOT / "src/main/java/com/mechalikh/docket/cost/RooflineAnalyticalCostModel.java").read_text()
