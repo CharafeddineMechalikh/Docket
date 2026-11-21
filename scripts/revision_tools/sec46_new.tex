@@ -1,0 +1,86 @@
+\subsection{Metrics, service levels and provenance}
+\label{sec:metrics}
+
+Docket records each request's arrival, admission, queueing, prefill, first-token, last-token and terminal
+timestamps, together with its prefill and decode participation. TTFT is measured from arrival to the first
+token; TPOT is calculated over requests producing at least two tokens; and end-to-end latency is reported
+for completed requests. Completion and goodput use all offered requests as their denominator, while
+latency statistics use only the population for which the corresponding metric is measurable. Consequently,
+truncated or unfinished requests remain visible as unsuccessful outcomes rather than being silently removed
+from completion counts. Table~\ref{tab:metrics} states the class, type and population of each metric.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Primary and resource metrics, their class, type and population. Elapsed times measure what
+           the client waited; allocated service times divide a shared device step among the requests in
+           it. Optional proxies are described in the appendix.}
+  \label{tab:metrics}
+  \begin{tabular}{@{}p{2.2cm}p{1.7cm}p{1.7cm}p{2.7cm}p{4.4cm}@{}}
+    \toprule
+    Metric & Class & Type & Population \\
+    \midrule
+    Completion, goodput & primary & ratio & all offered requests \\
+    TTFT & primary & elapsed & requests emitting a first token \\
+    TPOT & primary & elapsed/token & requests with at least two tokens \\
+    End-to-end & primary & elapsed & \code{COMPLETED} requests \\
+    Utilisation & resource & ratio & all replicas, arrival horizon \\
+    Allocated active energy & resource & allocated & requests charged a step \\
+    Prefill / decode time & resource & allocated service & requests prefilled or decoded \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Elapsed latency and allocated service are distinct. A decode step is divided equally among its participating
+sequences for request-level service accounting, whereas a prefill step is charged in full to its single
+request. These allocations describe attributed device service, not the time the client waited. The run
+artifacts retain the underlying timestamps and counters so both quantities can be independently recomputed.
+
+The summary reports mean, maximum, p50, p90, p95 and p99 values. Percentiles use linear interpolation over
+the zero-based $(n-1)$-indexed order statistic (the type-7 definition). Pooled request distributions describe
+individual requests, whereas uncertainty is estimated across repetitions: each repetition first produces its
+own statistic, and the reported mean and standard error are calculated across those run-level values.
+Requests within one repetition are not treated as independent samples because they share queueing, cache and
+scheduling history. Every latency comparison must therefore be interpreted alongside its completion count
+and contributing population; conditional latency can appear better when slower requests fail to complete.
+
+Each request may carry TTFT, TPOT and end-to-end targets. A zero target means that objective is not applicable.
+The success ratio is the fraction of offered requests that complete; goodput is the fraction that complete
+while meeting every stated target. They coincide only when all completed requests meet their objectives.
+Optional fidelity-, token- and model-quality-weighted goodput measures are post-hoc proxies: they do not
+measure answer accuracy and do not influence scheduling or admission decisions.
+
+\emph{Input provenance} and \emph{output evidence status} are distinct axes and must not be collapsed.
+Inputs may be synthetic, literature-derived or measured; the overall input label is limited by the weakest
+contributing input. Outputs are separately labelled as simulated estimates, calibrated simulations or direct
+measurements. Measured coefficients do not turn a simulator-generated latency into a direct measurement.
+In particular, the T4 results are calibrated simulations within the named model, backend, batch and context
+domain; extrapolation beyond that domain is flagged in the output. The reporting path enforces the
+distinction per field through \code{cost\_provenance}, \code{cost\_calibrated} and \code{output\_evidence}
+columns, so a measured coefficient can never relabel a simulated output as a direct measurement.
+Table~\ref{tab:provenance} states the dimensions that together describe a number.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{The dimensions that together describe a number. A single overall label is kept for
+           convenience, but it is the weakest cell of this table, not a claim that every dimension
+           was measured. Input provenance and output evidence status are separate axes.}
+  \label{tab:provenance}
+  \begin{tabular}{@{}p{3.4cm}p{10.4cm}@{}}
+    \toprule
+    Dimension & Values and meaning \\
+    \midrule
+    Workload origin & synthetic, trace-derived, or measured on the serving stack \\
+    Calibration domain & the model, backend, batch and context range of the capture \\
+    Input provenance & synthetic, literature, or measured; the weakest label of all inputs \\
+    Output evidence status & simulated estimate, calibrated simulation, or direct measurement \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Each run writes a resolved configuration, repetition-level summary, service-level report, per-request
+CSV/JSONL records and time-series samples. The request-level records are the source of truth; aggregate
+values are checked against them before reporting. The configuration echo records resolved parameters,
+provenance and model caveats, allowing a reported result to be traced to its inputs and independently
+checked.

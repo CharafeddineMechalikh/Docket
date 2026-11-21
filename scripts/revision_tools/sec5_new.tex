@@ -1,0 +1,49 @@
+\section{Implementation and reproducibility}
+\label{sec:impl}
+
+\sys{} is implemented in Java and uses PureEdgeSim 6.1 as a Maven dependency. It builds to Java 11
+bytecode and extends the engine's event, entity, network and power abstractions with LLM-specific
+request handling, cost models, scheduling policies and reporting. Four design principles govern the
+implementation: execution durations come from declared analytical or profile-calibrated models; event
+semantics remain independent of the selected cost model; reported aggregates are recomputable from
+request-level records; and invariant violations abort the run rather than silently producing
+incomplete results.
+
+The default analytical roofline model prioritises inspectable accounting over general hardware
+prediction. The optional calibrated model interpolates measured step-time profiles and reports its
+supported domain. Calibration is limited to the named captures and must not be interpreted as general
+serving-stack validation. The implementation exposes controlled extension points for admission,
+routing, scheduling and cost modelling without requiring policy implementations to modify the event
+loop.
+
+\paragraph{Code availability.} The source, scenarios, traces, calibration captures, tests and scripts
+are released under GPL-3.0 at \url{https://github.com/CharafeddineMechalikh/Docket}. The exact release
+tag (\code{v1.1.0}), commit (\code{75a3d6dd6e16f6f4a068fbd24402739b2ab3598d}), toolchain versions and
+checksums are recorded in the reproducibility package; the default branch is not the archival
+reference. Later commits changed only manuscript text, figure sources, documentation and the declared
+range check for the sensitivity knob, not any reported number.
+
+\paragraph{Artifact manifest.} Each run stores a resolved configuration and per-request records. These
+records are the source of truth for the reported aggregates, which are checked before output. The
+immutable release, committed scenarios, traces, calibration captures and scripts provide the basis for
+reproducing the reported experiments; request identifiers are unique within a repetition only.
+
+\subsection{Policies as an extension surface}
+\label{sec:policies}
+
+Admission, routing, scheduling and fidelity budgeting are independent policy interfaces. They operate
+on requests and declared state snapshots, and each makes its information assumptions explicit,
+including whether it uses oracle knowledge. The implementation includes four admission rules, three
+routing policies, four scheduling policies and an optional fidelity ladder; external policies can be
+loaded by class name without modifying the simulation loop.
+
+The fourteen repository examples exercise these interfaces. The paper retains representative cases
+rather than describing every example. Their results use synthetic device profiles and the uncalibrated
+analytical model; they demonstrate policy behaviour within the implemented simulation, not hardware
+performance.
+
+The fidelity experiment is an extension-surface demonstration, not an evaluation of answer quality.
+Its quality-weighted measures are post-hoc proxies, and the 20 repetitions are deterministic replays
+of fixed arrivals rather than independent stochastic workload samples. Under the joint placement
+scorer the ladder raises attainment from 0.167 to 0.972 at $3\times$ overhead; this result illustrates
+the interaction between the policy interfaces, not a claim about model accuracy.

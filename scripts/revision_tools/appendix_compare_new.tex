@@ -1,0 +1,27 @@
+Simulator comparisons differ along eight dimensions: execution abstraction, cost model, calibration
+domain, validation evidence, reproducibility, accounting, distributed execution and statistical support.
+Docket's differentiators are explicit per-step arithmetic, input provenance kept separate from output
+evidence status, independently recomputed request-level metrics, row-wise trace reconciliation and an
+immutable release; higher fidelity than cycle-level simulators or a production-equivalent engine is not
+claimed.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Validation evidence per simulator. ``Reported in cited paper'' does not imply a uniform
+           level across open artifacts; no cross-tool ranking is made. ``Not verified'' does not mean
+           a feature is absent.}
+  \begin{tabular}{@{}p{3.2cm}p{10.2cm}@{}}
+    \toprule
+    Simulator & Validation evidence \\
+    \midrule
+    Vidur & reported in cited publication; operator-level timing fidelity \\
+    ReaLLM & reported in cited publication; trace-driven scheduling fidelity \\
+    LLMServingSim & reported in cited publication; cycle-level backend comparison \\
+    LLMServingSim 2.0 & reported in cited publication; heterogeneous and disaggregated scenarios \\
+    CloudSimLLM & reported in cited publication; energy/SLO datacenter scenarios \\
+    \sys{} & implementation verification, row-level trace reconciliation, board-power check;
+             no production continuous-batching engine comparison \\
+    \bottomrule
+  \end{tabular}
+\end{table}
