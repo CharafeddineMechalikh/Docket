@@ -1,0 +1,431 @@
+[ERROR] COMPILATION ERROR : 
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateWithHeadroomRouting.java:[23,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[46,44] cannot find symbol
+  symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateWithHeadroomRouting.java:[67,41] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.consolidate.ConsolidateWithHeadroomRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateWithHeadroomRouting.java:[67,19] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.consolidate.ConsolidateWithHeadroomRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[68,32] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[68,52] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[85,41] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[85,19] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[100,51] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[100,26] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[118,52] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[118,26] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/EdgeTierOnlyRouting.java:[24,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/EdgeTierOnlyRouting.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/EdgeTierOnlyRouting.java:[26,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/EdgeTierOnlyRouting.java:[46,45] cannot find symbol
+  symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/EdgeTierOnlyRouting.java:[71,32] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.fidelityedge.EdgeTierOnlyRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/EdgeTierOnlyRouting.java:[71,52] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.fidelityedge.EdgeTierOnlyRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[24,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[26,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[51,48] cannot find symbol
+  symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[80,32] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[80,52] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[124,50] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[137,50] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[157,58] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[157,26] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[184,61] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[184,26] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[43,51] cannot find symbol
+  symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[66,32] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.weighted.WeightedLoadRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[66,52] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.weighted.WeightedLoadRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[88,36] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.weighted.WeightedLoadRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/01-sla-earliest-deadline-first/src/main/java/com/mechalikh/docket/examples/edf/EarliestDeadlineFirst.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/01-sla-earliest-deadline-first/src/main/java/com/mechalikh/docket/examples/edf/EarliestDeadlineFirst.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/01-sla-earliest-deadline-first/src/main/java/com/mechalikh/docket/examples/edf/EarliestDeadlineFirst.java:[41,53] cannot find symbol
+  symbol: class SchedulingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/01-sla-earliest-deadline-first/src/main/java/com/mechalikh/docket/examples/edf/EarliestDeadlineFirst.java:[69,27] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.edf.EarliestDeadlineFirst
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/01-sla-earliest-deadline-first/src/main/java/com/mechalikh/docket/examples/edf/EarliestDeadlineFirst.java:[82,40] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.edf.EarliestDeadlineFirst
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[41,53] cannot find symbol
+  symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[61,32] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.fairshare.ClassObjectiveRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[61,52] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.fairshare.ClassObjectiveRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[82,39] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.fairshare.ClassObjectiveRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[82,62] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.fairshare.ClassObjectiveRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[25,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[26,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[27,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[45,54] cannot find symbol
+  symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[65,32] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.affinity.SessionAffinityRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[65,52] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.affinity.SessionAffinityRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[89,43] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.affinity.SessionAffinityRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[96,53] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.affinity.SessionAffinityRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[96,24] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.affinity.SessionAffinityRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstWithinBudgetRouting.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstWithinBudgetRouting.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[25,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[26,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[27,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[47,42] cannot find symbol
+  symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstWithinBudgetRouting.java:[68,32] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstWithinBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstWithinBudgetRouting.java:[68,52] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstWithinBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstWithinBudgetRouting.java:[92,50] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstWithinBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[73,32] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[73,52] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[94,50] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[120,55] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[120,26] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/09-custom-policy-template/src/main/java/com/mechalikh/docket/examples/template/TemplateScheduling.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/09-custom-policy-template/src/main/java/com/mechalikh/docket/examples/template/TemplateScheduling.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/09-custom-policy-template/src/main/java/com/mechalikh/docket/examples/template/TemplateScheduling.java:[47,50] cannot find symbol
+  symbol: class SchedulingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/09-custom-policy-template/src/main/java/com/mechalikh/docket/examples/template/TemplateScheduling.java:[71,27] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.template.TemplateScheduling
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[24,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[26,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[27,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[45,63] cannot find symbol
+  symbol: class AdmissionPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[81,41] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.reservation.InteractiveReservationAdmission
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[81,72] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.reservation.InteractiveReservationAdmission
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[81,16] cannot find symbol
+  symbol:   class AdmissionDecision
+  location: class com.mechalikh.docket.examples.reservation.InteractiveReservationAdmission
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[49,58] cannot find symbol
+  symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[79,32] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.offload.OffloadByPromptSizeRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[79,52] cannot find symbol
+  symbol:   class InferenceRequest
+  location: class com.mechalikh.docket.examples.offload.OffloadByPromptSizeRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[100,53] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.offload.OffloadByPromptSizeRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[100,24] cannot find symbol
+  symbol:   class ReplicaLoad
+  location: class com.mechalikh.docket.examples.offload.OffloadByPromptSizeRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[51,9] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[59,9] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[67,9] method does not override or implement a method from a supertype
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:testCompile (default-testCompile) on project docket: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateWithHeadroomRouting.java:[23,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[46,44] cannot find symbol
+[ERROR]   symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateWithHeadroomRouting.java:[67,41] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.consolidate.ConsolidateWithHeadroomRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateWithHeadroomRouting.java:[67,19] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.consolidate.ConsolidateWithHeadroomRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[68,32] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[68,52] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[85,41] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[85,19] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[100,51] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[100,26] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[118,52] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[118,26] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.consolidate.ConsolidateRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/EdgeTierOnlyRouting.java:[24,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/EdgeTierOnlyRouting.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/EdgeTierOnlyRouting.java:[26,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/EdgeTierOnlyRouting.java:[46,45] cannot find symbol
+[ERROR]   symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/EdgeTierOnlyRouting.java:[71,32] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.fidelityedge.EdgeTierOnlyRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/EdgeTierOnlyRouting.java:[71,52] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.fidelityedge.EdgeTierOnlyRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[24,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[26,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[51,48] cannot find symbol
+[ERROR]   symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[80,32] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[80,52] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[124,50] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[137,50] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[157,58] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[157,26] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[184,61] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/14-fidelity-aware-edge-routing/src/main/java/com/mechalikh/docket/examples/fidelityedge/JointTierBudgetRouting.java:[184,26] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.fidelityedge.JointTierBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[43,51] cannot find symbol
+[ERROR]   symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[66,32] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.weighted.WeightedLoadRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[66,52] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.weighted.WeightedLoadRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/05-weighted-load-routing/src/main/java/com/mechalikh/docket/examples/weighted/WeightedLoadRouting.java:[88,36] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.weighted.WeightedLoadRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/01-sla-earliest-deadline-first/src/main/java/com/mechalikh/docket/examples/edf/EarliestDeadlineFirst.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/01-sla-earliest-deadline-first/src/main/java/com/mechalikh/docket/examples/edf/EarliestDeadlineFirst.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/01-sla-earliest-deadline-first/src/main/java/com/mechalikh/docket/examples/edf/EarliestDeadlineFirst.java:[41,53] cannot find symbol
+[ERROR]   symbol: class SchedulingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/01-sla-earliest-deadline-first/src/main/java/com/mechalikh/docket/examples/edf/EarliestDeadlineFirst.java:[69,27] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.edf.EarliestDeadlineFirst
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/01-sla-earliest-deadline-first/src/main/java/com/mechalikh/docket/examples/edf/EarliestDeadlineFirst.java:[82,40] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.edf.EarliestDeadlineFirst
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[41,53] cannot find symbol
+[ERROR]   symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[61,32] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.fairshare.ClassObjectiveRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[61,52] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.fairshare.ClassObjectiveRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[82,39] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.fairshare.ClassObjectiveRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/03-class-fair-share/src/main/java/com/mechalikh/docket/examples/fairshare/ClassObjectiveRouting.java:[82,62] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.fairshare.ClassObjectiveRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[25,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[26,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[27,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[45,54] cannot find symbol
+[ERROR]   symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[65,32] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.affinity.SessionAffinityRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[65,52] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.affinity.SessionAffinityRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[89,43] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.affinity.SessionAffinityRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[96,53] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.affinity.SessionAffinityRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/04-session-affinity/src/main/java/com/mechalikh/docket/examples/affinity/SessionAffinityRouting.java:[96,24] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.affinity.SessionAffinityRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstWithinBudgetRouting.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstWithinBudgetRouting.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[25,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[26,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[27,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[47,42] cannot find symbol
+[ERROR]   symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstWithinBudgetRouting.java:[68,32] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstWithinBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstWithinBudgetRouting.java:[68,52] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstWithinBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstWithinBudgetRouting.java:[92,50] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstWithinBudgetRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[73,32] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[73,52] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[94,50] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[120,55] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/10-edge-first-placement/src/main/java/com/mechalikh/docket/examples/edgefirst/EdgeFirstRouting.java:[120,26] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.edgefirst.EdgeFirstRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/09-custom-policy-template/src/main/java/com/mechalikh/docket/examples/template/TemplateScheduling.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/09-custom-policy-template/src/main/java/com/mechalikh/docket/examples/template/TemplateScheduling.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/09-custom-policy-template/src/main/java/com/mechalikh/docket/examples/template/TemplateScheduling.java:[47,50] cannot find symbol
+[ERROR]   symbol: class SchedulingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/09-custom-policy-template/src/main/java/com/mechalikh/docket/examples/template/TemplateScheduling.java:[71,27] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.template.TemplateScheduling
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[24,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[26,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[27,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[45,63] cannot find symbol
+[ERROR]   symbol: class AdmissionPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[81,41] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.reservation.InteractiveReservationAdmission
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[81,72] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.reservation.InteractiveReservationAdmission
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/02-sla-admission-protection/src/main/java/com/mechalikh/docket/examples/reservation/InteractiveReservationAdmission.java:[81,16] cannot find symbol
+[ERROR]   symbol:   class AdmissionDecision
+[ERROR]   location: class com.mechalikh.docket.examples.reservation.InteractiveReservationAdmission
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[23,35] package com.mechalikh.docket.domain does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[24,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[25,35] package com.mechalikh.docket.policy does not exist
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[49,58] cannot find symbol
+[ERROR]   symbol: class RoutingPolicy
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[79,32] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.offload.OffloadByPromptSizeRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[79,52] cannot find symbol
+[ERROR]   symbol:   class InferenceRequest
+[ERROR]   location: class com.mechalikh.docket.examples.offload.OffloadByPromptSizeRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[100,53] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.offload.OffloadByPromptSizeRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/11-access-link-offloading/src/main/java/com/mechalikh/docket/examples/offload/OffloadByPromptSizeRouting.java:[100,24] cannot find symbol
+[ERROR]   symbol:   class ReplicaLoad
+[ERROR]   location: class com.mechalikh.docket.examples.offload.OffloadByPromptSizeRouting
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[51,9] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[59,9] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/Mechalikh/AppData/Local/Temp/opencode/docket-v110/examples/12-replica-consolidation/src/main/java/com/mechalikh/docket/examples/consolidate/ConsolidateRouting.java:[67,9] method does not override or implement a method from a supertype
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
