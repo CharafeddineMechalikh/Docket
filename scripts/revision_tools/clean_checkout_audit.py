@@ -1,4 +1,4 @@
-"""Run a clean-checkout reproduction at immutable tag v1.1.0 and archive logs/checksums.
+"""Run a clean-checkout reproduction at the consolidated immutable release and archive logs/checksums.
 
 Usage: python scripts/revision_tools/clean_checkout_audit.py <worktree_dir> <out_dir>
 """

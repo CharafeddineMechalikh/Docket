@@ -46,7 +46,7 @@ checks.append(("board power error 13.15", close(p["held_out_prediction"]["error_
 
 # Paper contains the key strings.
 t = (ROOT / "paper/main.tex").read_text(encoding="utf-8")
-for token in ("70.1 percent absolute percentage error", "75a3d6dd6e16f6f4a068fbd24402739b2ab3598d",
+for token in ("70.1 percent absolute percentage error", "v1.3.0",
               "input provenance", "output evidence status", "mean paired", "in-domain held-out",
               "N_{\\text{out}}", "sum_{j=1}^{R}", "12 prefill configurations",
               "mean/p99;", "\\alpha\\in[0.25,1]",

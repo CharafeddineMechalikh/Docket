@@ -28,11 +28,11 @@ def check(name, ok, detail=""):
 # --- immutable release -------------------------------------------------------
 main = (ROOT / "paper/main.tex").read_text(encoding="utf-8")
 supp = (ROOT / "paper/supplementary.tex").read_text(encoding="utf-8")
-commit = "75a3d6dd6e16f6f4a068fbd24402739b2ab3598d"
-check("release tag v1.1.0 in main and supplement",
-      "v1.1.0" in main and "v1.1.0" in supp)
-check("commit id in main and supplement",
-      commit.replace("6e16f6f4", "") in main or "75a3d6dd" in main and "75a3d6dd" in supp)
+commit = "2aee0ac357facdbaf00220d18efdc2a1762384d1"
+check("release tag v1.3.0 in main and supplement",
+      "v1.3.0" in main and "v1.3.0" in supp)
+check("release identifier in main and supplement",
+      "2aee0ac3" in main and "2aee0ac3" in supp)
 
 # --- Table 6: three-repetition smoke test ------------------------------------
 e12 = {(r["scenario"], r["metric"]): r for r in rows("results/review_experiments/E12_baseline_dispersion.csv")}

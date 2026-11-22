@@ -12,14 +12,13 @@ than replaying four fixed windows; (iii) report those results separately from in
 No such data exists in the repository (all 1,061 request files use seed 1). Until then the intervals
 remain conditional run-to-run intervals.
 
-## P2 — Consolidated archival release (R8) — PENDING MAINTAINER ACTION
+## P2 — Consolidated archival release (R8) — RESOLVED
 
-The manuscript cites immutable tag `v1.1.0` → `75a3d6dd6e16f6f4a068fbd24402739b2ab3598d`. A clean
-checkout at that tag fails to build, and two calibration artifacts carrying reported numbers
-(`t4-cross-model-grid-2026-11-19.csv`, `E18_profile_comparison.csv`) were only added at commit
-`9e39256158d0ac84bb3a361da3f1dcd54882fc16`. The manuscript now states this explicitly. Required to
-close: create a single tag at a commit where the complete submission artifact set is present and the
-build succeeds, then rerun the clean-checkout audit and archive the passing log and checksums.
+Consolidated immutable tag `v1.3.0` → `2aee0ac357facdbaf00220d18efdc2a1762384d1` now contains the
+complete submission artifact set. Clean-checkout `mvn clean package` succeeds (exit 0) and all five
+key artifacts are present and checksummed in `results/reproduction_audit_v130/`. The manuscript cites
+the consolidated tag/commit in all three locations (code availability, conclusion, supplement).
+No further release action required.
 
 ## P3 — Figure/table visual checks at final journal resolution — AUTHOR CHECK
 
