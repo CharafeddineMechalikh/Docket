@@ -1,0 +1,28 @@
+\section{Implementation and reproducibility details}
+
+Docket is implemented in Java 11 and built with Maven. PureEdgeSim 6.1 supplies the event queue,
+clock, entity lifecycle, network and power abstractions. Docket extends these interfaces with
+request-state management, replica batching, KV-cache and memory accounting, analytical cost and power
+models, policy interfaces, and request-level reporting. The main manuscript describes the execution
+semantics; the implementation separates these mechanisms so that policies and cost models can be
+changed without modifying the event engine.
+
+The command-line interface accepts a scenario file, output directory, seed, repetition count,
+verbosity options, version/help requests, and ordered \code{-D key=value} overrides. Configuration is
+strictly validated before execution. Exit status 0 indicates successful artifact generation; statuses
+2, 3 and 4 distinguish usage, scenario-validation and invariant failures.
+
+Each run produces a resolved configuration, one summary row per repetition, service-level results,
+per-request CSV and JSONL records, and periodic resource samples. Missing observations remain empty in
+CSV and null in JSONL rather than being converted to zero. Request-level records are the source of
+truth; aggregate statistics are checked against them. The full field definitions are maintained in the
+released artifact schema.
+
+External admission, routing, scheduling and fidelity policies are loaded through their declared
+interfaces. The class-based configuration keys permit external implementations to be added without
+changing the event loop. Tests cover invalid classes, interface compliance, constructors,
+representative policy decisions and execution of the example scenarios.
+
+The published implementation was executed on Windows~11 using an Intel Core i7-8550U host, Maven
+3.8.1 and the declared Java toolchains. These host details describe the simulation environment, not
+the accelerator performance model.

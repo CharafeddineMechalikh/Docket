@@ -1,0 +1,16 @@
+\section{Fidelity-factorial specification}
+
+The factorial crosses six policy arms with four generated overhead levels (1.0, 1.5, 2.0 and 3.0),
+producing 24 configurations. Each cell uses 20 deterministic replays of the same fixed-arrival trace;
+these are not independent stochastic samples. The arms compare least-predicted-work placement, fidelity
+budgeting, edge-only placement and joint placement/budget scoring, with and without the ladder as
+applicable; the joint policy scores the wide-area hop and granted budget against the class deadline.
+
+Attainment is the fraction of offered requests that complete and satisfy their class end-to-end
+objective (0.80\,s for \code{rag-inference}, 0.25\,s for \code{control-reasoning}; no token-time
+objective is applicable). The ladder grants one of four reasoning-budget levels (1.0, 0.5, 0.25 or 0.1),
+subject to a 64-token floor and 15\% prediction margin. The quality function is a declared post-hoc
+proxy; it does not measure answer correctness, and granted fidelity is not necessarily delivered output
+length. Table~\ref{tab:ex14} reports the 24-cell values; raw per-arm records, design metadata and hashes
+are in \code{results/fidelity\_ablation/}, reproduced by the scripts named in the repository
+reproduction documentation.

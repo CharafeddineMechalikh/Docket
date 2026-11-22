@@ -1,0 +1,30 @@
+\section{Scheduling algorithm summary}
+
+\begin{algorithm}[htbp]
+  \footnotesize
+  \caption{Replica scheduling pump: one step at a time, with a bounded retry pass.}
+  \label{sup:alg:pump}
+  \begin{algorithmic}[1]
+    \If{a step is in flight} \Return \EndIf
+    \State $retries \gets$ size of the waiting queue
+    \While{true}
+      \If{waiting and running are both empty} \State charge idle until now; \Return \EndIf
+      \If{\textsc{startPrefillChunk}()} \Return \EndIf
+      \Comment{resume target $= \text{inputTokens}+\text{generatedTokens}$: a resumed prefill recomputes produced tokens}
+      \If{\textsc{startDecodeIteration}()} \Return \EndIf
+      \Comment{decode service $d/|R|$ is shared among participating sequences; a cache refusal is counted, not completed}
+      \If{running is empty}
+        \If{$retries \le 0$} \State count a stall; charge idle; \Return \EndIf
+        \State $retries \gets retries-1$; \Continue \Comment{retry the next head; bound prevents a busy loop}
+      \EndIf
+      \If{preemption enabled \textbf{and} a victim suspended} \Continue \EndIf
+      \State count a stall; charge idle until now; \Return
+    \EndWhile
+  \end{algorithmic}
+\end{algorithm}
+
+On completion the scheduler updates request state, cache accounting and service counters before the next
+pass. A cache refusal retains or releases the reservation according to the implemented rule; a genuine
+stall is recorded in the artifact rather than silently ignored. The retry bound is a robustness guard,
+not a modelled behaviour. These are summaries; the authoritative semantics are the main-text request
+lifecycle, event ordering and three preemption/recovery cases.

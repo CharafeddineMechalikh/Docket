@@ -1,0 +1,29 @@
+\section{Consolidated sensitivity evidence}
+
+The full raw sweep outputs remain in the repository. Table~\ref{tab:sweeps} records the representative
+values that establish each finding; the arrival-rate sweep is a 20-repetition experiment with a 95\%
+confidence half-width on completions, while the batch, chunk, block and preemption sweeps are
+three-repetition results. The separate 20-repetition paired preemption comparison is reported in the
+main paper.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Representative sensitivity evidence. The arrival-rate row is a 20-repetition mean; all other
+           rows are three-repetition means. Conditional latency must be read with the completion count:
+           a configuration that completes fewer requests can show a lower conditional percentile
+           because its slowest requests are censored.}
+  \label{tab:sweeps}
+  \label{tab:rate}\label{tab:batch}\label{tab:chunk}\label{tab:block}\label{tab:nopreempt}
+  \begin{tabular}{@{}p{2.1cm}p{6.2cm}p{6.1cm}@{}}
+    \toprule
+    Mechanism & Representative evidence & Interpretation \\
+    \midrule
+    Arrival rate & 480/min: goodput 0.055; 150.5 tokens/s against 230.9 at 240/min & Overload reduces useful completions faster than raw activity \\
+    Batch ceiling & Ceiling 16: 36.67 completions; ceilings 32 and 64 keep peak batch at 19 & KV capacity, not the nominal ceiling, limits concurrency \\
+    Prefill chunking & Chunk 128: prefill mean 182\,ms versus 156\,ms unchunked; TTFT p99 701\,ms versus 573\,ms & Smaller chunks can raise overhead and tail latency \\
+    KV block size & 8- versus 32-token blocks: 285.0 versus 438.7 refusals; 3.0 versus 1.0 preemptions & Block size changes the refusal/preemption balance \\
+    Preemption & Enabled: 36.67 completions; disabled: 27.00 & Preemption improves completion; latency must be read with censoring \\
+    \bottomrule
+  \end{tabular}
+\end{table}
