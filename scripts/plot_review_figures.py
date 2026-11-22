@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import csv, glob, os, statistics as st
+from decimal import Decimal, ROUND_HALF_UP
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -62,8 +63,12 @@ def outcome_breakdown():
     for a in ("preemption_on", "preemption_off"):
         p = os.path.join(E3, a, "loaded-7b-memory-pressure", "summary.csv")
         if os.path.exists(p):
-            r = rows(p)[0]
-            s.append((float(r["requests_completed"]), float(r["requests_offered"])))
+            r = rows(p)
+            # Mean over all 20 paired repetitions: the plotted estimand must match
+            # the arm means and the common-random-number difference reported in the text.
+            comp_mean = st.mean(float(x["requests_completed"]) for x in r)
+            off_mean = st.mean(float(x["requests_offered"]) for x in r)
+            s.append((comp_mean, off_mean))
     if len(s) < 2:
         print("no E3 summaries"); return
     comp = [x[0] for x in s]; offered = [x[1] for x in s]
@@ -73,10 +78,13 @@ def outcome_breakdown():
            edgecolor="black", linewidth=0.6, hatch="//")
     ax.set(ylabel="requests offered (mean)",
            title="Outcome at the arrival horizon (20 paired repetitions)")
+    def fmt1(x):
+        return str(Decimal(str(round(x, 6))).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
     for i, (c, o) in enumerate(zip(comp, offered)):
-        ax.text(i, c / 2, f"{c:.1f}", ha="center", va="center", fontsize=9, color="white")
-        ax.text(i, c + (o - c) / 2, f"{o - c:.1f}", ha="center", va="center", fontsize=9)
-        ax.text(i, o + 1.5, f"offered {o:.1f}", ha="center", va="bottom", fontsize=9, color="0.3")
+        ax.text(i, c / 2, fmt1(c), ha="center", va="center", fontsize=9, color="white")
+        ax.text(i, c + (o - c) / 2, fmt1(o - c), ha="center", va="center", fontsize=9)
+        ax.text(i, o + 1.5, f"offered {round(o, 2):.2f}", ha="center", va="bottom", fontsize=9, color="0.3")
     ax.set_ylim(0, max(offered) * 1.18)
     ax.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.19), ncol=2)
     for side in ("top", "right"):
