@@ -1,0 +1,5 @@
+c7dd4a5f3bdf2af0ec043635a37126b5a34a08a85cf0d2386ab4a42245edad3d  examples/calibration/measurements/t4-cross-model-grid-2026-11-19.csv
+0258e9b2cf82a494f40e33b55952c66519a1b47b5d406b46fc53b53c4fdb44a0  examples/calibration/measurements/t4-multi-model-summary-2026-11-19.csv
+5c5e9e748f5a440e01347a0a451d91e3fadbe360466a1aa6941d9e1f4f291ceb  examples/calibration/measurements/hf-transformers-t4-2026-11-18.json
+f58cf142b99e936a8a78b1fdc17cf2a6651afde9adc464f814fb124ef80837a9  results/review_experiments/E18_profile_comparison.csv
+362f1a65795ca5152a362fa16fa00d76d557f54a889f45afec702540c86b690a  examples/real-traces/data/manifest.json
