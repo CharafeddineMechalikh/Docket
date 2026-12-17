@@ -176,23 +176,27 @@ the numbers are measured or estimated.
 
 ## `requests.csv` columns
 
-Fifty-three columns, in this order:
+Columns (in this order):
 
 ```text
-experiment, seed, repetition, cost_model, cost_provenance, cost_calibrated,
+experiment, seed, repetition, cost_model, cost_provenance, cost_calibrated, output_evidence,
 model_provenance, device_provenance,
 request_id, model_id, replica_id, tenant_id, service_class, priority, session_id,
 arrival_time_s, admitted_time_s, queue_entry_time_s, prefill_start_time_s,
 first_token_time_s, last_token_time_s, terminal_time_s, delivery_time_s,
 final_state, outcome_reason,
 input_tokens, output_tokens_requested, output_tokens_generated, predicted_output_tokens,
-cached_tokens, allocated_blocks,
+cached_tokens, recomputed_tokens, allocated_blocks,
 ttft_s, tpot_s, mean_itl_s, max_itl_s, e2e_s, queueing_s, prefill_s, decode_s,
 uplink_s, downlink_s,
 energy_j, energy_wh, preemptions,
 ttft_target_s, e2e_target_s, tpot_target_s, cancellation_time_s,
-ttft_met, e2e_met, tpot_met, all_slo_met, decode_iterations_expected
+ttft_met, e2e_met, tpot_met, all_slo_met, decode_iterations_expected, fidelity_level, output_token_budget,
+reasoning_tokens_requested, reasoning_tokens_generated, answer_tokens_generated,
+tool_calls_total, tool_calls_done, tool_result_tokens, tool_context_tokens, tool_wait_s, agentic
 ```
+
+Agentic/reasoning fields: `reasoning_*` track hidden thinking tokens (decode+KV cost, separate from visible answer). `tool_*`/`agentic` track agentic tool-call loops (tool calls, tool-result context tokens prefetched, tool wait time). For plain single-shot inference these are zero.
 
 Timestamps that never happened are empty. A time of `0` in a timestamp column is a real instant at
 the start of the run, not a sentinel; the sentinel is an empty cell.

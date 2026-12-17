@@ -66,6 +66,8 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 	protected long generatedRequests;
 	/** Requests still to be released inside the current burst. */
 	protected int burstRemaining;
+	/** When true, no further arrival is scheduled after the one in flight. */
+	protected boolean arrivalsClosed;
 
 	/**
 	 * Creates the source of one experiment.
@@ -102,16 +104,25 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 	 */
 	@Override
 	protected void processEvent(Event e) {
+		if (arrivalsClosed)
+			return;
 		if (e.getTag() != ARRIVE)
 			throw new IllegalArgumentException(getClass().getSimpleName() + " received tag " + e.getTag()
 					+ ", it only knows " + ARRIVE + " (ARRIVE)");
 		releaseOne();
+		if (arrivalsClosed)
+			return;
 		if (burstRemaining > 0) {
 			burstRemaining--;
 			scheduleNow(this, ARRIVE);
 		} else {
 			scheduleNextArrival();
 		}
+	}
+
+	/** Stops the release of further arrivals; used by a drain-to-completion run. */
+	public void closeArrivals() {
+		arrivalsClosed = true;
 	}
 
 	/**
@@ -149,6 +160,7 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 		applyTargets(request, clock, plan.ttftTargetFor(plan.getServiceClass()),
 				plan.endToEndTargetFor(plan.getServiceClass()), plan.tpotTargetFor(plan.getServiceClass()),
 				plan.getCancellationDelaySeconds());
+		applyReasoningAndAgentic(request);
 		return request;
 	}
 
@@ -173,6 +185,7 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 				statedOrPlanned(row.endToEndTarget(), plan.endToEndTargetFor(row.serviceClass())),
 				statedOrPlanned(row.tpotTarget(), plan.tpotTargetFor(row.serviceClass())),
 				row.cancellationDelay());
+		applyReasoningAndAgentic(request);
 		return request;
 	}
 
@@ -189,6 +202,16 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 	 */
 	protected static double statedOrPlanned(double stated, double planned) {
 		return stated > 0 ? stated : planned;
+	}
+
+	/** Stamps reasoning (thinking) and agentic tool-call behavior on a request. */
+	protected void applyReasoningAndAgentic(InferenceRequest request) {
+		if (plan.getReasoningTokens() > 0)
+			request.setReasoningTokens(plan.getReasoningTokens());
+		if (plan.getAgenticProbability() > 0 && plan.getAgenticToolCalls() > 0
+				&& Randomness.getRandom().nextDouble() < plan.getAgenticProbability()) {
+			request.setAgentic(plan.getAgenticToolCalls(), plan.getAgenticToolResultTokens(), plan.getAgenticToolLatencySeconds());
+		}
 	}
 
 	/**

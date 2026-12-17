@@ -61,7 +61,9 @@ public class RequestRecorder {
 			"recomputed_tokens", "allocated_blocks", "ttft_s", "tpot_s", "mean_itl_s", "max_itl_s", "e2e_s", "queueing_s", "prefill_s",
 			"decode_s", "uplink_s", "downlink_s", "energy_j", "energy_wh", "preemptions", "ttft_target_s",
 			"e2e_target_s", "tpot_target_s", "cancellation_time_s", "ttft_met", "e2e_met", "tpot_met", "all_slo_met",
-			"decode_iterations_expected", "fidelity_level", "output_token_budget"));
+			"decode_iterations_expected", "fidelity_level", "output_token_budget",
+			"reasoning_tokens_requested", "reasoning_tokens_generated", "answer_tokens_generated",
+			"tool_calls_total", "tool_calls_done", "tool_result_tokens", "tool_context_tokens", "tool_wait_s", "agentic"));
 
 	/** Columns whose value is text, and is therefore quoted in the JSON lines. */
 	protected static final Set<String> TEXT_COLUMNS = Collections.unmodifiableSet(new HashSet<>(
@@ -223,6 +225,15 @@ public class RequestRecorder {
 		values.add(Integer.toString(Math.max(0, request.getGeneratedTokens() - 1)));
 		values.add(ratio(request.getFidelityLevel()));
 		values.add(Integer.toString(request.getOutputTokenBudget()));
+		values.add(Integer.toString(request.getReasoningTokens()));
+		values.add(Integer.toString(request.getGeneratedReasoningTokens()));
+		values.add(Integer.toString(request.getGeneratedAnswerTokens()));
+		values.add(Integer.toString(request.getTotalToolCalls()));
+		values.add(Integer.toString(request.getToolCallsDone()));
+		values.add(Integer.toString(request.getToolResultTokens()));
+		values.add(Integer.toString(request.getToolContextTokens()));
+		values.add(seconds(request.getToolWaitSeconds()));
+		values.add(request.isAgentic() ? "1" : "0");
 		return values;
 	}
 

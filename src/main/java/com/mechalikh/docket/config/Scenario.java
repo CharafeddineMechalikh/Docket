@@ -237,6 +237,10 @@ public class Scenario {
 		// such as a trace belongs to the scenario and is read next to it.
 		Path output = path(settings.text("experiment.outputDir", "output"), null);
 		double sampling = settings.number("metrics.samplingIntervalSeconds", 1);
+		// Read here so the strict loader records these keys as consumed before Main checks for
+		// unused settings; Experiment reads the same values when building a repetition.
+		settings.flag("experiment.drainAtHorizon", false);
+		settings.number("experiment.drainMaxSeconds", 300.0);
 		if (sampling < 0)
 			throw new IllegalArgumentException("The sampling interval cannot be negative, found " + sampling);
 
@@ -779,6 +783,11 @@ public class Scenario {
 		plan.setEndToEndTargetSeconds(settings.number("workload.endToEndTargetSeconds", 0));
 		plan.setTpotTargetSeconds(settings.number("workload.tpotTargetSeconds", 0));
 		plan.setCancellationDelaySeconds(settings.number("workload.cancellationDelaySeconds", 0));
+		plan.setReasoningTokens(settings.integer("workload.reasoningTokens", 0));
+		plan.setAgenticProbability(settings.number("workload.agentic.probability", 0));
+		plan.setAgenticToolCalls(settings.integer("workload.agentic.toolCalls", 0));
+		plan.setAgenticToolResultTokens(settings.integer("workload.agentic.toolResultTokens", 128));
+		plan.setAgenticToolLatencySeconds(settings.number("workload.agentic.toolLatencySeconds", 0.5));
 		applyClassTargets(plan, settings);
 		if (plan.isTrace()) {
 			String file = settings.text("workload.traceFile");

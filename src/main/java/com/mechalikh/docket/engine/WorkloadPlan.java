@@ -241,6 +241,20 @@ public class WorkloadPlan {
 	/** Attributes of the output-length distribution. */
 	protected Map<String, String> outputDistributionAttributes = Collections.emptyMap();
 
+	// --- Reasoning / thinking ---
+	/** Hidden reasoning (thinking) tokens generated in addition to visible answer tokens (0 = disabled). */
+	protected int reasoningTokens = 0;
+
+	// --- Agentic (tool-call) workload ---
+	/** Probability that a generated request is agentic (0 disables). */
+	protected double agenticProbability = 0;
+	/** Tool calls per agentic request. */
+	protected int agenticToolCalls = 0;
+	/** Tokens appended to context by each tool result. */
+	protected int agenticToolResultTokens = 128;
+	/** Simulated tool execution latency per call, in seconds. */
+	protected double agenticToolLatencySeconds = 0.5;
+
 	/**
 	 * Checks that the plan can generate requests.
 	 *
@@ -299,6 +313,11 @@ public class WorkloadPlan {
 		require(outputJitterTokens >= 0, "the output jitter cannot be negative, found " + outputJitterTokens);
 		require(ttftTargetSeconds >= 0 && endToEndTargetSeconds >= 0 && tpotTargetSeconds >= 0
 				&& cancellationDelaySeconds >= 0, "targets and cancellation delays cannot be negative");
+		require(reasoningTokens >= 0, "reasoning (thinking) tokens cannot be negative, found " + reasoningTokens);
+		require(agenticProbability >= 0 && agenticProbability <= 1, "agentic probability must be in [0,1], found " + agenticProbability);
+		require(agenticToolCalls >= 0, "agentic tool calls cannot be negative, found " + agenticToolCalls);
+		require(agenticToolResultTokens >= 0, "agentic tool result tokens cannot be negative, found " + agenticToolResultTokens);
+		require(agenticToolLatencySeconds >= 0, "agentic tool latency cannot be negative, found " + agenticToolLatencySeconds);
 		for (String serviceClass : classTargets.keySet())
 			if (pattern == Pattern.TRACE)
 				require(hasTraceClass(serviceClass), "the targets declared for service class \"" + serviceClass
@@ -399,6 +418,11 @@ public class WorkloadPlan {
 			out.append(outputLength == null ? "trace" : outputLength.getName());
 		out.append("; prediction=").append(prediction.label);
 		out.append("; targets=").append(targetSummary());
+		if (reasoningTokens > 0)
+			out.append(", reasoningTokens=").append(reasoningTokens);
+		if (agenticProbability > 0 && agenticToolCalls > 0)
+			out.append(String.format(Locale.ROOT, "; agentic p=%.2f calls=%d toolTokens=%d toolLatency=%.3fs",
+					agenticProbability, agenticToolCalls, agenticToolResultTokens, agenticToolLatencySeconds));
 		return out.toString();
 	}
 
@@ -715,6 +739,11 @@ public class WorkloadPlan {
 		copy.inputDistributionAttributes = inputDistributionAttributes;
 		copy.outputDistributionName = outputDistributionName;
 		copy.outputDistributionAttributes = outputDistributionAttributes;
+		copy.reasoningTokens = reasoningTokens;
+		copy.agenticProbability = agenticProbability;
+		copy.agenticToolCalls = agenticToolCalls;
+		copy.agenticToolResultTokens = agenticToolResultTokens;
+		copy.agenticToolLatencySeconds = agenticToolLatencySeconds;
 		copy.inputLength = inputDistributionName == null ? inputLength : build(inputDistributionName,
 				inputDistributionAttributes);
 		copy.outputLength = outputDistributionName == null ? outputLength : build(outputDistributionName,
@@ -1190,6 +1219,17 @@ public class WorkloadPlan {
 		this.trace = trace == null ? Collections.emptyList() : trace;
 		return this;
 	}
+
+	public int getReasoningTokens() { return reasoningTokens; }
+	public WorkloadPlan setReasoningTokens(int v) { this.reasoningTokens = Math.max(0, v); return this; }
+	public double getAgenticProbability() { return agenticProbability; }
+	public WorkloadPlan setAgenticProbability(double v) { this.agenticProbability = v; return this; }
+	public int getAgenticToolCalls() { return agenticToolCalls; }
+	public WorkloadPlan setAgenticToolCalls(int v) { this.agenticToolCalls = v; return this; }
+	public int getAgenticToolResultTokens() { return agenticToolResultTokens; }
+	public WorkloadPlan setAgenticToolResultTokens(int v) { this.agenticToolResultTokens = v; return this; }
+	public double getAgenticToolLatencySeconds() { return agenticToolLatencySeconds; }
+	public WorkloadPlan setAgenticToolLatencySeconds(double v) { this.agenticToolLatencySeconds = v; return this; }
 
 	/**
 	 * Returns the one-line description wrapped in {@code WorkloadPlan[...]}.

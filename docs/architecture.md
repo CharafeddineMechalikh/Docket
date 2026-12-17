@@ -57,6 +57,16 @@ The separation is checked by construction: `ReplicaServer` holds no execution fo
 A scenario that fails to load exits with code `3`. A run that fails an invariant exits with `4`.
 A usage error exits with `2`.
 
+## Agentic and reasoning requests
+
+Docket supports both plain single-shot LLM inference and agentic workloads. A request may carry
+hidden reasoning (thinking) tokens (`reasoningTokens`) that are generated as decode work and occupy
+KV cache but are accounted separately from visible answer tokens. An agentic request may also perform
+tool calls: when a round boundary is reached the replica emits a `TOOL_RESULT` event, moves the request
+to `WAITING_TOOL` (KV reservation retained), waits for simulated tool latency, then queues the request
+to prefetch tool-result tokens into context before decoding resumes. This repeats for configured tool
+calls, so context and latency evolve across rounds.
+
 ## Entities and events
 
 Three entity types participate:

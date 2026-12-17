@@ -390,9 +390,24 @@ The first rate is the default; at minute 1 the rate becomes 30, at minute 2 it b
 | `workload.outputToInputRatio` | `0` | Positive alternative to an output distribution |
 | `workload.outputJitterTokens` | `0` | Zero or more; uniform jitter around the correlated length |
 | `workload.maxOutputTokens` | `4096` | At least 1; hard cap applied after every draw |
+| `workload.reasoningTokens` | `0` | Zero or more; hidden thinking/reasoning tokens generated in addition to visible answer tokens (consume decode + KV cache) |
 
 If an output distribution is given it wins; otherwise the output is `ratio x prompt`, with optional
-jitter, clamped to `[1, maxOutputTokens]`.
+jitter, clamped to `[1, maxOutputTokens]`. `reasoningTokens` models hidden chain-of-thought/thinking:
+total generation = `reasoningTokens + visible answer tokens`.
+
+### Agentic tool-call workload
+
+| Key | Default | Rule |
+|---|---|---|
+| `workload.agentic.probability` | `0` | `0..1`; probability a generated request is agentic |
+| `workload.agentic.toolCalls` | `0` | Zero or more; tool calls per agentic request |
+| `workload.agentic.toolResultTokens` | `128` | Zero or more; tokens appended to context per tool result |
+| `workload.agentic.toolLatencySeconds` | `0.5` | Zero or more; simulated external tool execution time per call |
+
+When enabled, a request runs repeated inference rounds: decode -> tool call (`WAITING_TOOL`, KV retained)
+-> tool-result tokens prefetched into context -> resume decode. This simulates agentic workloads whose
+context and latency grow with tool use. Leave probability/calls at `0` for plain single-shot inference.
 
 ### Controller knowledge
 

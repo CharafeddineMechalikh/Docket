@@ -139,6 +139,36 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	/** Prompt-plus-generated tokens recomputed after the cache was lost. */
 	protected int recomputedTokens;
 
+	// --- Reasoning / thinking (hidden chain-of-thought tokens) ---
+	/** Hidden reasoning (thinking) tokens to generate in addition to visible answer tokens. */
+	protected int reasoningTokens;
+	/** Reasoning tokens generated so far. */
+	protected int generatedReasoningTokens;
+	/** Visible answer tokens generated so far. */
+	protected int generatedAnswerTokens;
+	/** Simulation time at which the first visible answer token was emitted. */
+	protected double firstAnswerTokenTime;
+
+	// --- Agentic (tool-call) execution ---
+	/** Total tool calls this agentic request will make (0 = plain inference request). */
+	protected int totalToolCalls;
+	/** Tool calls not yet completed. */
+	protected int remainingToolCalls;
+	/** Tokens appended to context by each tool result (simulated). */
+	protected int toolResultTokens;
+	/** Simulated tool execution latency per call, in seconds. */
+	protected double toolLatencySeconds;
+	/** Total generation tokens (reasoning+answer) per round before a tool call. */
+	protected int tokensPerToolRound;
+	/** Tool calls completed so far. */
+	protected int toolCallsDone;
+	/** Tool-result tokens waiting to be prefetched into context. */
+	protected int pendingToolResultTokens;
+	/** Tool-result tokens already prefetched into the KV context. */
+	protected int toolContextTokens;
+	/** Total time spent waiting for tool execution, in seconds. */
+	protected double toolWaitSeconds;
+
 	/**
 	 * Creates a request for the given model and prompt length.
 	 *
@@ -204,6 +234,17 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 			maxInterTokenLatency = Math.max(maxInterTokenLatency, iterationSeconds);
 		}
 		generatedTokens++;
+		// Track hidden reasoning (thinking) vs visible answer tokens.
+		if (reasoningTokens > 0 && generatedTokens <= reasoningTokens) {
+			generatedReasoningTokens = generatedTokens;
+		} else {
+			if (generatedAnswerTokens == 0) {
+				firstAnswerTokenTime = clock;
+				if (reasoningTokens > 0)
+					generatedReasoningTokens = reasoningTokens;
+			}
+			generatedAnswerTokens++;
+		}
 		lastTokenTime = clock;
 	}
 
@@ -217,7 +258,8 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	 */
 	public int finalContextTokens(boolean usePrediction) {
 		int output = Math.min(maxOutputTokens, usePrediction ? predictedOutputTokens : outputTokens);
-		return inputTokens + Math.max(1, output);
+		int toolContext = Math.max(0, totalToolCalls) * Math.max(0, toolResultTokens);
+		return inputTokens + Math.max(1, output) + Math.max(0, reasoningTokens) + toolContext;
 	}
 
 	/**
@@ -229,7 +271,9 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	 * @return the expected number of processed tokens
 	 */
 	public int expectedTotalTokens(boolean usePrediction) {
-		return inputTokens + Math.min(maxOutputTokens, usePrediction ? predictedOutputTokens : outputTokens);
+		int output = Math.min(maxOutputTokens, usePrediction ? predictedOutputTokens : outputTokens);
+		int toolContext = Math.max(0, totalToolCalls) * Math.max(0, toolResultTokens);
+		return inputTokens + Math.max(1, output) + Math.max(0, reasoningTokens) + toolContext;
 	}
 
 	/**
@@ -1119,4 +1163,89 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 			throw new IllegalArgumentException("Recomputed tokens cannot be negative, found " + tokens);
 		recomputedTokens += tokens;
 	}
+
+	// --- Reasoning / thinking ---
+
+	/** Hidden thinking/reasoning tokens to generate (0 for plain inference). */
+	public int getReasoningTokens() { return reasoningTokens; }
+	public int getGeneratedReasoningTokens() { return generatedReasoningTokens; }
+	public int getGeneratedAnswerTokens() { return generatedAnswerTokens; }
+	public double getFirstAnswerTokenTime() { return firstAnswerTokenTime; }
+
+	/** Sets hidden thinking tokens generated before/alongside the answer. */
+	public InferenceRequest setReasoningTokens(int reasoningTokens) {
+		this.reasoningTokens = Math.max(0, reasoningTokens);
+		return this;
+	}
+
+	/**
+	 * Total tokens to generate: visible answer tokens plus hidden reasoning/thinking tokens.
+	 * The maxOutputTokens cap applies to visible answer tokens (backward compat).
+	 */
+	public int totalGenerationTokens() {
+		int answer = Math.min(maxOutputTokens, outputTokens);
+		return Math.max(1, answer) + Math.max(0, reasoningTokens);
+	}
+
+	/** Visible answer token budget (existing outputTokens semantics). */
+	public int answerTokenBudget() {
+		return Math.max(1, Math.min(maxOutputTokens, outputTokens));
+	}
+
+	// --- Agentic (tool-call) execution ---
+
+	/** Whether this request is an agentic request that performs tool calls. */
+	public boolean isAgentic() { return totalToolCalls > 0; }
+
+	public int getTotalToolCalls() { return totalToolCalls; }
+	public int getRemainingToolCalls() { return remainingToolCalls; }
+	public int getToolResultTokens() { return toolResultTokens; }
+	public double getToolLatencySeconds() { return toolLatencySeconds; }
+	public int getToolCallsDone() { return toolCallsDone; }
+	public int getPendingToolResultTokens() { return pendingToolResultTokens; }
+	public int getToolContextTokens() { return toolContextTokens; }
+	public double getToolWaitSeconds() { return toolWaitSeconds; }
+	public void addToolWaitSeconds(double s) { if (s > 0) toolWaitSeconds += s; }
+
+	/** Configures agentic tool-call behavior. */
+	public InferenceRequest setAgentic(int toolCalls, int toolResultTokens, double toolLatencySeconds) {
+		this.totalToolCalls = Math.max(0, toolCalls);
+		this.remainingToolCalls = this.totalToolCalls;
+		this.toolResultTokens = Math.max(0, toolResultTokens);
+		this.toolLatencySeconds = Math.max(0, toolLatencySeconds);
+		int rounds = this.totalToolCalls + 1;
+		// Split total generation (reasoning + answer) across rounds.
+		this.tokensPerToolRound = Math.max(1, (int) Math.ceil((double) totalGenerationTokens() / rounds));
+		return this;
+	}
+
+	/** True when the next generated-token boundary should trigger a tool call. */
+	public boolean shouldTriggerToolCall() {
+		if (remainingToolCalls <= 0) return false;
+		int roundBudget = toolCallsDone * tokensPerToolRound;
+		int generatedInCurrentRound = generatedTokens - roundBudget;
+		return generatedInCurrentRound >= tokensPerToolRound;
+	}
+
+	/** Records that a tool call was issued (GPU work paused, waiting for tool). */
+	public void beginToolCall() {
+		if (remainingToolCalls <= 0) throw new IllegalStateException("No remaining tool calls for " + label());
+		remainingToolCalls--;
+		toolCallsDone++;
+		pendingToolResultTokens = toolResultTokens;
+	}
+
+	/** Tokens to prefill after a tool result arrives; clears the pending amount. */
+	public int consumePendingToolResultTokens() {
+		int t = pendingToolResultTokens;
+		pendingToolResultTokens = 0;
+		return t;
+	}
+
+	/** Marks pending tool result tokens as incorporated into context after prefill. */
+	public void commitToolResultTokens(int tokens) {
+		if (tokens > 0) toolContextTokens += tokens;
+	}
+
+	public int getTokensPerToolRound() { return tokensPerToolRound; }
 }

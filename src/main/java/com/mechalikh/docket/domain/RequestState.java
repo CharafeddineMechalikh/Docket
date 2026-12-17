@@ -53,6 +53,8 @@ public enum RequestState {
 	DECODING,
 	/** The GPU work was suspended and the cached state was dropped. */
 	PREEMPTED,
+	/** The agent is waiting for an external tool call to return a result. */
+	WAITING_TOOL,
 	/** Every requested token was generated. */
 	COMPLETED,
 	/** The context window filled before every requested token was generated. */
@@ -89,7 +91,8 @@ public enum RequestState {
 	 * @return {@code true} for the non-terminal states after arrival
 	 */
 	public boolean isInSystem() {
-		return this == ADMITTED || this == QUEUED || isRunningOnGpu() || this == PREEMPTED || this == TRANSFERRING;
+		return this == ADMITTED || this == QUEUED || isRunningOnGpu() || this == PREEMPTED || this == TRANSFERRING
+				|| this == WAITING_TOOL;
 	}
 
 	/**
@@ -123,9 +126,12 @@ public enum RequestState {
 			// client that gives up or a deadline that passes ends the request mid-transfer.
 			return EnumSet.of(QUEUED, TIMED_OUT, CANCELLED);
 		case DECODING:
-			return EnumSet.of(DECODING, COMPLETED, TRUNCATED, PREEMPTED, TIMED_OUT, CANCELLED);
+			return EnumSet.of(DECODING, COMPLETED, TRUNCATED, PREEMPTED, WAITING_TOOL, TIMED_OUT, CANCELLED);
 		case PREEMPTED:
 			return EnumSet.of(QUEUED, REJECTED, TIMED_OUT, CANCELLED);
+		case WAITING_TOOL:
+			// Tool result arrives -> request is queued to prefill the tool result tokens.
+			return EnumSet.of(QUEUED, TIMED_OUT, CANCELLED);
 		default:
 			return Collections.emptySet();
 		}

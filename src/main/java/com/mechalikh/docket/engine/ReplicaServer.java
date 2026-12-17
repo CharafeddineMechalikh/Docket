@@ -74,6 +74,8 @@ public class ReplicaServer extends SimEntity {
 	public static final int PREFILL_DONE = 21;
 	/** Tag carrying the end of one decode iteration. */
 	public static final int ITERATION_DONE = 22;
+	/** Tag carrying the return of an agentic tool call. */
+	public static final int TOOL_RESULT = 23;
 
 	/** Service this replica belongs to. */
 	protected final InferenceService service;
@@ -171,6 +173,11 @@ public class ReplicaServer extends SimEntity {
 		this.power = new GpuPowerModel(device);
 	}
 
+	/** Whether this replica still holds queued, prefilling or decoding work. */
+	public boolean hasWork() {
+		return !waiting.isEmpty() || !running.isEmpty() || prefilling != null || iterationBatch != null;
+	}
+
 	/**
 	 * {@inheritDoc}
 	 */
@@ -182,6 +189,9 @@ public class ReplicaServer extends SimEntity {
 			break;
 		case ITERATION_DONE:
 			onIterationDone();
+			break;
+		case TOOL_RESULT:
+			onToolResult((InferenceRequest) e.getData());
 			break;
 		default:
 			throw new IllegalArgumentException("Replica " + getId() + " received unknown tag " + e.getTag());
@@ -401,6 +411,9 @@ public class ReplicaServer extends SimEntity {
 	protected boolean schedulePrefillChunk(InferenceRequest request, int target) {
 		int already = request.getCachedTokens();
 		if (already >= target) {
+			if (request.getPendingToolResultTokens() > 0) {
+				request.commitToolResultTokens(request.consumePendingToolResultTokens());
+			}
 			joinBatch(request);
 			return false;
 		}
@@ -490,6 +503,10 @@ public class ReplicaServer extends SimEntity {
 				return;
 			pump();
 			return;
+		}
+		// Commit agentic tool-result tokens that were just prefetched into context.
+		if (request.getPendingToolResultTokens() > 0) {
+			request.commitToolResultTokens(request.consumePendingToolResultTokens());
 		}
 		// A prefill instance stops at the cache: it emits no token and decodes nothing, it hands
 		// the finished prompt state to a decode instance over the fabric.
@@ -656,12 +673,15 @@ public class ReplicaServer extends SimEntity {
 					finished.add(request);
 				else if (reachesContextLimit(request))
 					stopAtContextLimit(request);
+				else if (maybePauseForToolCall(request, clock))
+					continue;
 				continue;
 			}
 			// A verification step emits its accepted tokens at the end of one iteration, so the step
 			// duration is split evenly over them. The loop stops the instant the sequence has produced
 			// everything it asked for or would pass the context window, so speculation never overshoots.
 			double perToken = secondsThisStep / accepted;
+			boolean pausedForTool = false;
 			for (int t = 0; t < accepted; t++) {
 				if (isFinished(request))
 					break;
@@ -672,8 +692,12 @@ public class ReplicaServer extends SimEntity {
 				request.setCachedTokens(request.getCachedTokens() + 1);
 				request.emitToken(clock, perToken);
 				decodeTokenEmissions++;
+				if (!isFinished(request) && !reachesContextLimit(request) && maybePauseForToolCall(request, clock)) {
+					pausedForTool = true;
+					break;
+				}
 			}
-			if (request.getState() == RequestState.DECODING && isFinished(request))
+			if (!pausedForTool && request.getState() == RequestState.DECODING && isFinished(request))
 				finished.add(request);
 		}
 		for (InferenceRequest request : finished)
@@ -683,12 +707,13 @@ public class ReplicaServer extends SimEntity {
 
 	/**
 	 * Returns whether the request generated every token it may produce.
+	 * Includes hidden reasoning/thinking tokens when configured.
 	 *
 	 * @param request a running request
 	 * @return {@code true} when it is done
 	 */
 	protected boolean isFinished(InferenceRequest request) {
-		return request.getGeneratedTokens() >= Math.min(request.getOutputTokens(), request.getMaxOutputTokens());
+		return request.getGeneratedTokens() >= request.totalGenerationTokens();
 	}
 
 	/**
@@ -775,16 +800,52 @@ public class ReplicaServer extends SimEntity {
 	}
 
 	/**
+	 * Pauses an agentic request for a tool call when its round boundary is reached.
+	 * The request keeps its KV cache (memory remains reserved) while waiting for the
+	 * tool result; on return the tool-result tokens are prefetched before decoding resumes.
+	 */
+	protected boolean maybePauseForToolCall(InferenceRequest request, double clock) {
+		if (!request.isAgentic() || !request.shouldTriggerToolCall())
+			return false;
+		request.beginToolCall();
+		running.remove(request.getRequestId());
+		// Keep KV cache allocated: the context is still needed after the tool returns.
+		request.transitionTo(RequestState.WAITING_TOOL);
+		double toolLatency = Math.max(0, request.getToolLatencySeconds());
+		request.addToolWaitSeconds(toolLatency);
+		schedule(this, toolLatency, TOOL_RESULT, request);
+		return true;
+	}
+
+	/**
+	 * Handles the return of an agentic tool call: queue the request so tool-result
+	 * tokens are prefetched into the KV cache, then decoding can continue.
+	 */
+	protected void onToolResult(InferenceRequest request) {
+		if (request.getState() != RequestState.WAITING_TOOL)
+			return; // cancelled/timed out while waiting
+		// Move to queue for prefill of the pending tool-result tokens.
+		request.transitionTo(RequestState.QUEUED);
+		request.setQueueEntryTime(simulation.clock());
+		waiting.add(request);
+		waitingDirty = true;
+		pendingWorkByRequest.put(request.getRequestId(), predictedWaitingWork(request));
+		pump();
+	}
+
+	/**
 	 * Returns the number of cached tokens a prefill must reach for a request.
 	 * <p>
 	 * A resumed request recomputes its prompt and every token it already produced, so the target
-	 * grows with the progress it made before being suspended.
+	 * grows with the progress it made before being suspended. For agentic requests, tool-result
+	 * tokens appended to the context are also part of the prefill target.
 	 *
 	 * @param request the request being prefilled
 	 * @return tokens that must be in the cache before the next token is emitted
 	 */
 	protected static int prefillTarget(InferenceRequest request) {
-		return request.getInputTokens() + request.getGeneratedTokens();
+		return request.getInputTokens() + request.getGeneratedTokens()
+				+ request.getToolContextTokens() + request.getPendingToolResultTokens();
 	}
 
 	/**
