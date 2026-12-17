@@ -103,6 +103,8 @@ public class ReplicaServer extends SimEntity {
 	protected final List<InferenceRequest> waiting = new ArrayList<>();
 	/** Sequences generating tokens, in the order they started decoding. */
 	protected final LinkedHashMap<Long, InferenceRequest> running = new LinkedHashMap<>();
+	/** Agentic requests paused for an external tool call (KV kept reserved). */
+	protected final Map<Long, InferenceRequest> waitingTool = new LinkedHashMap<>();
 	/** Predicted work of the waiting requests, by request identifier. */
 	protected final Map<Long, Double> pendingWorkByRequest = new LinkedHashMap<>();
 	/** Whether the waiting list must be sorted before its head is read. */
@@ -174,8 +176,29 @@ public class ReplicaServer extends SimEntity {
 	}
 
 	/** Whether this replica still holds queued, prefilling or decoding work. */
+	/**
+	 * Releases agentic requests still waiting for a tool result at simulation end.
+	 * The run horizon cut them off mid-tool-call; they are timed out.
+	 */
+	public void drainWaitingToolAtEnd() {
+		if (waitingTool.isEmpty())
+			return;
+		for (InferenceRequest request : new ArrayList<>(waitingTool.values())) {
+			waitingTool.remove(request.getRequestId());
+			if (request.getState() == RequestState.WAITING_TOOL) {
+				if (request.getAllocatedBlocks() > 0) {
+					pool.release(request.getRequestId());
+					request.setAllocatedBlocks(0);
+					request.setCachedTokens(0);
+				}
+				request.finish(RequestState.TIMED_OUT, "simulation_end_during_tool_wait", simulation.clock());
+			}
+		}
+	}
+
 	public boolean hasWork() {
-		return !waiting.isEmpty() || !running.isEmpty() || prefilling != null || iterationBatch != null;
+		return !waiting.isEmpty() || !running.isEmpty() || prefilling != null || iterationBatch != null
+				|| !waitingTool.isEmpty();
 	}
 
 	/**
@@ -272,11 +295,12 @@ public class ReplicaServer extends SimEntity {
 	 * @return waiting, prefilling and running requests together
 	 */
 	public List<InferenceRequest> requestsInside() {
-		List<InferenceRequest> inside = new ArrayList<>(waiting.size() + running.size() + 1);
+		List<InferenceRequest> inside = new ArrayList<>(waiting.size() + running.size() + waitingTool.size() + 1);
 		inside.addAll(waiting);
 		if (prefilling != null)
 			inside.add(prefilling);
 		inside.addAll(running.values());
+		inside.addAll(waitingTool.values());
 		return inside;
 	}
 
@@ -811,6 +835,7 @@ public class ReplicaServer extends SimEntity {
 		running.remove(request.getRequestId());
 		// Keep KV cache allocated: the context is still needed after the tool returns.
 		request.transitionTo(RequestState.WAITING_TOOL);
+		waitingTool.put(request.getRequestId(), request);
 		double toolLatency = Math.max(0, request.getToolLatencySeconds());
 		request.addToolWaitSeconds(toolLatency);
 		schedule(this, toolLatency, TOOL_RESULT, request);
@@ -822,8 +847,16 @@ public class ReplicaServer extends SimEntity {
 	 * tokens are prefetched into the KV cache, then decoding can continue.
 	 */
 	protected void onToolResult(InferenceRequest request) {
-		if (request.getState() != RequestState.WAITING_TOOL)
-			return; // cancelled/timed out while waiting
+		waitingTool.remove(request.getRequestId());
+		if (request.getState() != RequestState.WAITING_TOOL) {
+			// cancelled/timed out while waiting for tool; ensure no stale reservation
+			if (!request.getState().isInSystem() && request.getAllocatedBlocks() > 0) {
+				pool.release(request.getRequestId());
+				request.setAllocatedBlocks(0);
+				request.setCachedTokens(0);
+			}
+			return;
+		}
 		// Move to queue for prefill of the pending tool-result tokens.
 		request.transitionTo(RequestState.QUEUED);
 		request.setQueueEntryTime(simulation.clock());

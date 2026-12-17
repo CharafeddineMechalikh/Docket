@@ -693,6 +693,7 @@ public class InferenceService extends SimEntity {
 	 */
 	public void checkNoRequestIsLost() {
 		for (ReplicaServer replica : replicas) {
+			replica.drainWaitingToolAtEnd();
 			if (!replica.requestsInside().isEmpty())
 				throw new IllegalStateException("Replica " + replica.getId() + " still holds "
 						+ replica.requestsInside().size() + " requests at the end of the run");
