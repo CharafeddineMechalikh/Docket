@@ -185,7 +185,7 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 				statedOrPlanned(row.endToEndTarget(), plan.endToEndTargetFor(row.serviceClass())),
 				statedOrPlanned(row.tpotTarget(), plan.tpotTargetFor(row.serviceClass())),
 				row.cancellationDelay());
-		applyReasoningAndAgentic(request);
+		applyReasoningAndAgentic(request, row);
 		return request;
 	}
 
@@ -206,8 +206,23 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 
 	/** Stamps reasoning (thinking) and agentic tool-call behavior on a request. */
 	protected void applyReasoningAndAgentic(InferenceRequest request) {
-		if (plan.getReasoningTokens() > 0)
-			request.setReasoningTokens(plan.getReasoningTokens());
+		applyReasoningAndAgentic(request, null);
+	}
+
+	/** Stamps reasoning (thinking) and agentic tool-call behavior on a request, preferring trace values when present. */
+	protected void applyReasoningAndAgentic(InferenceRequest request, com.mechalikh.docket.domain.TraceRecord row) {
+		int reasoning = (row != null && row.reasoningTokens() >= 0) ? row.reasoningTokens() : plan.getReasoningTokens();
+		if (reasoning > 0)
+			request.setReasoningTokens(reasoning);
+
+		if (row != null && row.toolCalls() >= 0 && (plan.getAgenticProbability() > 0 || plan.hasAgenticToolCalls())) {
+			int tc = row.toolCalls();
+			int tr = row.toolResultTokens() >= 0 ? row.toolResultTokens() : plan.getAgenticToolResultTokens();
+			if (tc > 0)
+				request.setAgentic(tc, tr, plan.getAgenticToolLatencySeconds());
+			return;
+		}
+
 		if (plan.getAgenticProbability() > 0 && plan.hasAgenticToolCalls()
 				&& Randomness.getRandom().nextDouble() < plan.getAgenticProbability()) {
 			int toolCalls = plan.sampleAgenticToolCalls();

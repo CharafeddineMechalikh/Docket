@@ -53,6 +53,12 @@ public final class TraceRecord {
 	private final double tpotTarget;
 	/** Client abandonment delay after the arrival, in seconds, zero when the client never gives up. */
 	private final double cancellationDelay;
+	/** Tool calls for this request, negative when unspecified. */
+	private final int toolCalls;
+	/** Tokens per tool result, negative when unspecified. */
+	private final int toolResultTokens;
+	/** Reasoning tokens, negative when unspecified. */
+	private final int reasoningTokens;
 
 	/**
 	 * Creates a trace row.
@@ -72,6 +78,13 @@ public final class TraceRecord {
 	public TraceRecord(double arrivalTime, String modelId, int inputTokens, int outputTokens, int priority,
 			String serviceClass, String sessionId, double ttftTarget, double endToEndTarget, double tpotTarget,
 			double cancellationDelay) {
+		this(arrivalTime, modelId, inputTokens, outputTokens, priority, serviceClass, sessionId, ttftTarget,
+				endToEndTarget, tpotTarget, cancellationDelay, -1, -1, -1);
+	}
+
+	public TraceRecord(double arrivalTime, String modelId, int inputTokens, int outputTokens, int priority,
+			String serviceClass, String sessionId, double ttftTarget, double endToEndTarget, double tpotTarget,
+			double cancellationDelay, int toolCalls, int toolResultTokens, int reasoningTokens) {
 		if (arrivalTime < 0 || Double.isNaN(arrivalTime))
 			throw new IllegalArgumentException("A trace row cannot arrive at time " + arrivalTime);
 		if (inputTokens < 1)
@@ -91,6 +104,9 @@ public final class TraceRecord {
 		this.endToEndTarget = positiveOrZero(endToEndTarget, "end-to-end target", arrivalTime);
 		this.tpotTarget = positiveOrZero(tpotTarget, "per-token target", arrivalTime);
 		this.cancellationDelay = positiveOrZero(cancellationDelay, "cancellation delay", arrivalTime);
+		this.toolCalls = toolCalls;
+		this.toolResultTokens = toolResultTokens;
+		this.reasoningTokens = reasoningTokens;
 	}
 
 	/**
@@ -217,6 +233,10 @@ public final class TraceRecord {
 	public double cancellationDelay() {
 		return cancellationDelay;
 	}
+
+	public int toolCalls() { return toolCalls; }
+	public int toolResultTokens() { return toolResultTokens; }
+	public int reasoningTokens() { return reasoningTokens; }
 
 	/**
 	 * Returns a one-line summary of the row, with the arrival instant, the model and the two token

@@ -75,6 +75,12 @@ public final class TraceLoader {
 	public static final String COL_TPOT_TARGET = "tpot_target_s";
 	/** Column holding the client abandonment delay, in seconds from the arrival. */
 	public static final String COL_CANCELLATION = "cancellation_delay_s";
+	/** Column holding the number of tool calls (optional, -1/empty = use plan). */
+	public static final String COL_TOOL_CALLS = "tool_calls";
+	/** Column holding tokens per tool result (optional, -1/empty = use plan). */
+	public static final String COL_TOOL_RESULT_TOKENS = "tool_result_tokens";
+	/** Column holding reasoning tokens (optional, -1/empty = use plan). */
+	public static final String COL_REASONING_TOKENS = "reasoning_tokens";
 
 	/** Not instantiable: the loader is a set of static reads. */
 	private TraceLoader() {
@@ -244,8 +250,11 @@ public final class TraceLoader {
 		double e2e = Double.parseDouble(field(fields, columns, COL_E2E_TARGET, "0"));
 		double tpot = Double.parseDouble(field(fields, columns, COL_TPOT_TARGET, "0"));
 		double cancellation = Double.parseDouble(field(fields, columns, COL_CANCELLATION, "0"));
+		int toolCalls = (int) Math.round(Double.parseDouble(field(fields, columns, COL_TOOL_CALLS, "-1")));
+		int toolResultTokens = (int) Math.round(Double.parseDouble(field(fields, columns, COL_TOOL_RESULT_TOKENS, "-1")));
+		int reasoningTokens = (int) Math.round(Double.parseDouble(field(fields, columns, COL_REASONING_TOKENS, "-1")));
 		return new TraceRecord(arrival, model, input, output, priority, serviceClass, session, ttft, e2e, tpot,
-				cancellation);
+				cancellation, toolCalls, toolResultTokens, reasoningTokens);
 	}
 
 	/**
