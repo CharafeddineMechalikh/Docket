@@ -787,6 +787,10 @@ public class Scenario {
 		plan.setAgenticProbability(settings.number("workload.agentic.probability", 0));
 		plan.setAgenticToolCalls(settings.integer("workload.agentic.toolCalls", 0));
 		plan.setAgenticToolResultTokens(settings.integer("workload.agentic.toolResultTokens", 128));
+		String toolTokDist = settings.text("workload.agentic.toolResultTokensDistribution.name", "");
+		if (!toolTokDist.isEmpty())
+			plan.setAgenticToolResultTokensDistribution(toolTokDist,
+					settings.distributionAttributes("workload.agentic.toolResultTokensDistribution"));
 		plan.setAgenticToolLatencySeconds(settings.number("workload.agentic.toolLatencySeconds", 0.5));
 		applyClassTargets(plan, settings);
 		if (plan.isTrace()) {

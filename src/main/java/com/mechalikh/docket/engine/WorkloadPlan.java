@@ -250,8 +250,14 @@ public class WorkloadPlan {
 	protected double agenticProbability = 0;
 	/** Tool calls per agentic request. */
 	protected int agenticToolCalls = 0;
-	/** Tokens appended to context by each tool result. */
+	/** Tokens appended to context by each tool result (fixed fallback / max bound). */
 	protected int agenticToolResultTokens = 128;
+	/** Optional distribution for per-request tool-result token size. */
+	protected String agenticToolResultTokensDistributionName;
+	/** Attributes of the tool-result token distribution. */
+	protected Map<String, String> agenticToolResultTokensDistributionAttributes = Collections.emptyMap();
+	/** Built distribution for sampling tool-result tokens. */
+	protected Distribution agenticToolResultTokensDistribution;
 	/** Simulated tool execution latency per call, in seconds. */
 	protected double agenticToolLatencySeconds = 0.5;
 
@@ -420,9 +426,12 @@ public class WorkloadPlan {
 		out.append("; targets=").append(targetSummary());
 		if (reasoningTokens > 0)
 			out.append(", reasoningTokens=").append(reasoningTokens);
-		if (agenticProbability > 0 && agenticToolCalls > 0)
-			out.append(String.format(Locale.ROOT, "; agentic p=%.2f calls=%d toolTokens=%d toolLatency=%.3fs",
-					agenticProbability, agenticToolCalls, agenticToolResultTokens, agenticToolLatencySeconds));
+		if (agenticProbability > 0 && agenticToolCalls > 0) {
+			String toolTok = agenticToolResultTokensDistributionName == null ? String.valueOf(agenticToolResultTokens)
+					: agenticToolResultTokensDistributionName;
+			out.append(String.format(Locale.ROOT, "; agentic p=%.2f calls=%d toolTokens=%s toolLatency=%.3fs",
+					agenticProbability, agenticToolCalls, toolTok, agenticToolLatencySeconds));
+		}
 		return out.toString();
 	}
 
@@ -743,6 +752,10 @@ public class WorkloadPlan {
 		copy.agenticProbability = agenticProbability;
 		copy.agenticToolCalls = agenticToolCalls;
 		copy.agenticToolResultTokens = agenticToolResultTokens;
+		copy.agenticToolResultTokensDistributionName = agenticToolResultTokensDistributionName;
+		copy.agenticToolResultTokensDistributionAttributes = agenticToolResultTokensDistributionAttributes;
+		copy.agenticToolResultTokensDistribution = agenticToolResultTokensDistributionName == null ? agenticToolResultTokensDistribution
+				: build(agenticToolResultTokensDistributionName, agenticToolResultTokensDistributionAttributes);
 		copy.agenticToolLatencySeconds = agenticToolLatencySeconds;
 		copy.inputLength = inputDistributionName == null ? inputLength : build(inputDistributionName,
 				inputDistributionAttributes);
@@ -1228,6 +1241,18 @@ public class WorkloadPlan {
 	public WorkloadPlan setAgenticToolCalls(int v) { this.agenticToolCalls = v; return this; }
 	public int getAgenticToolResultTokens() { return agenticToolResultTokens; }
 	public WorkloadPlan setAgenticToolResultTokens(int v) { this.agenticToolResultTokens = v; return this; }
+	public WorkloadPlan setAgenticToolResultTokensDistribution(String name, Map<String, String> attributes) {
+		this.agenticToolResultTokensDistributionName = name;
+		this.agenticToolResultTokensDistributionAttributes = copy(attributes);
+		this.agenticToolResultTokensDistribution = build(name, this.agenticToolResultTokensDistributionAttributes);
+		return this;
+	}
+	/** Samples tool-result tokens for one agentic request (fixed fallback when no distribution). */
+	public int sampleAgenticToolResultTokens() {
+		if (agenticToolResultTokensDistribution == null)
+			return Math.max(0, agenticToolResultTokens);
+		return Math.max(1, (int) Math.round(agenticToolResultTokensDistribution.sample()));
+	}
 	public double getAgenticToolLatencySeconds() { return agenticToolLatencySeconds; }
 	public WorkloadPlan setAgenticToolLatencySeconds(double v) { this.agenticToolLatencySeconds = v; return this; }
 
