@@ -786,6 +786,10 @@ public class Scenario {
 		plan.setReasoningTokens(settings.integer("workload.reasoningTokens", 0));
 		plan.setAgenticProbability(settings.number("workload.agentic.probability", 0));
 		plan.setAgenticToolCalls(settings.integer("workload.agentic.toolCalls", 0));
+		String toolCallsDist = settings.text("workload.agentic.toolCallsDistribution.name", "");
+		if (!toolCallsDist.isEmpty())
+			plan.setAgenticToolCallsDistribution(toolCallsDist,
+					settings.distributionAttributes("workload.agentic.toolCallsDistribution"));
 		plan.setAgenticToolResultTokens(settings.integer("workload.agentic.toolResultTokens", 128));
 		String toolTokDist = settings.text("workload.agentic.toolResultTokensDistribution.name", "");
 		if (!toolTokDist.isEmpty())

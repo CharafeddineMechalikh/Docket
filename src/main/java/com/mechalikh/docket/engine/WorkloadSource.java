@@ -208,9 +208,11 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 	protected void applyReasoningAndAgentic(InferenceRequest request) {
 		if (plan.getReasoningTokens() > 0)
 			request.setReasoningTokens(plan.getReasoningTokens());
-		if (plan.getAgenticProbability() > 0 && plan.getAgenticToolCalls() > 0
+		if (plan.getAgenticProbability() > 0 && plan.hasAgenticToolCalls()
 				&& Randomness.getRandom().nextDouble() < plan.getAgenticProbability()) {
-			request.setAgentic(plan.getAgenticToolCalls(), plan.sampleAgenticToolResultTokens(), plan.getAgenticToolLatencySeconds());
+			int toolCalls = plan.sampleAgenticToolCalls();
+			if (toolCalls > 0)
+				request.setAgentic(toolCalls, plan.sampleAgenticToolResultTokens(), plan.getAgenticToolLatencySeconds());
 		}
 	}
 

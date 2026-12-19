@@ -248,8 +248,14 @@ public class WorkloadPlan {
 	// --- Agentic (tool-call) workload ---
 	/** Probability that a generated request is agentic (0 disables). */
 	protected double agenticProbability = 0;
-	/** Tool calls per agentic request. */
+	/** Tool calls per agentic request (fixed fallback). */
 	protected int agenticToolCalls = 0;
+	/** Optional distribution for per-request tool-call count. */
+	protected String agenticToolCallsDistributionName;
+	/** Attributes of the tool-call count distribution. */
+	protected Map<String, String> agenticToolCallsDistributionAttributes = Collections.emptyMap();
+	/** Built distribution for sampling tool-call count. */
+	protected Distribution agenticToolCallsDistribution;
 	/** Tokens appended to context by each tool result (fixed fallback / max bound). */
 	protected int agenticToolResultTokens = 128;
 	/** Optional distribution for per-request tool-result token size. */
@@ -426,11 +432,13 @@ public class WorkloadPlan {
 		out.append("; targets=").append(targetSummary());
 		if (reasoningTokens > 0)
 			out.append(", reasoningTokens=").append(reasoningTokens);
-		if (agenticProbability > 0 && agenticToolCalls > 0) {
+		if (agenticProbability > 0 && (agenticToolCalls > 0 || agenticToolCallsDistributionName != null)) {
 			String toolTok = agenticToolResultTokensDistributionName == null ? String.valueOf(agenticToolResultTokens)
 					: agenticToolResultTokensDistributionName;
-			out.append(String.format(Locale.ROOT, "; agentic p=%.2f calls=%d toolTokens=%s toolLatency=%.3fs",
-					agenticProbability, agenticToolCalls, toolTok, agenticToolLatencySeconds));
+			String calls = agenticToolCallsDistributionName == null ? String.valueOf(agenticToolCalls)
+					: agenticToolCallsDistributionName;
+			out.append(String.format(Locale.ROOT, "; agentic p=%.2f calls=%s toolTokens=%s toolLatency=%.3fs",
+					agenticProbability, calls, toolTok, agenticToolLatencySeconds));
 		}
 		return out.toString();
 	}
@@ -751,6 +759,10 @@ public class WorkloadPlan {
 		copy.reasoningTokens = reasoningTokens;
 		copy.agenticProbability = agenticProbability;
 		copy.agenticToolCalls = agenticToolCalls;
+		copy.agenticToolCallsDistributionName = agenticToolCallsDistributionName;
+		copy.agenticToolCallsDistributionAttributes = agenticToolCallsDistributionAttributes;
+		copy.agenticToolCallsDistribution = agenticToolCallsDistributionName == null ? agenticToolCallsDistribution
+				: build(agenticToolCallsDistributionName, agenticToolCallsDistributionAttributes);
 		copy.agenticToolResultTokens = agenticToolResultTokens;
 		copy.agenticToolResultTokensDistributionName = agenticToolResultTokensDistributionName;
 		copy.agenticToolResultTokensDistributionAttributes = agenticToolResultTokensDistributionAttributes;
@@ -1239,6 +1251,21 @@ public class WorkloadPlan {
 	public WorkloadPlan setAgenticProbability(double v) { this.agenticProbability = v; return this; }
 	public int getAgenticToolCalls() { return agenticToolCalls; }
 	public WorkloadPlan setAgenticToolCalls(int v) { this.agenticToolCalls = v; return this; }
+	public WorkloadPlan setAgenticToolCallsDistribution(String name, Map<String, String> attributes) {
+		this.agenticToolCallsDistributionName = name;
+		this.agenticToolCallsDistributionAttributes = copy(attributes);
+		this.agenticToolCallsDistribution = build(name, this.agenticToolCallsDistributionAttributes);
+		return this;
+	}
+	/** Samples tool-call count for one agentic request (fixed fallback when no distribution). */
+	public int sampleAgenticToolCalls() {
+		if (agenticToolCallsDistribution == null)
+			return Math.max(0, agenticToolCalls);
+		return Math.max(0, (int) Math.round(agenticToolCallsDistribution.sample()));
+	}
+	public boolean hasAgenticToolCalls() {
+		return agenticToolCalls > 0 || agenticToolCallsDistribution != null;
+	}
 	public int getAgenticToolResultTokens() { return agenticToolResultTokens; }
 	public WorkloadPlan setAgenticToolResultTokens(int v) { this.agenticToolResultTokens = v; return this; }
 	public WorkloadPlan setAgenticToolResultTokensDistribution(String name, Map<String, String> attributes) {
