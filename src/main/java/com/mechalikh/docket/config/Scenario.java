@@ -803,6 +803,16 @@ public class Scenario {
 			plan.setAgenticToolResultTokensDistribution(toolTokDist,
 					settings.distributionAttributes("workload.agentic.toolResultTokensDistribution"));
 		plan.setAgenticToolLatencySeconds(settings.number("workload.agentic.toolLatencySeconds", 0.5));
+		plan.setAdmissionContextEstimate(settings.text("workload.contextEstimate", "oracle"));
+		plan.setAdmissionExpectedToolCalls(settings.integer("workload.contextEstimate.expectedToolCalls", 0));
+		plan.setAdmissionExpectedToolResultTokens(
+				settings.integer("workload.contextEstimate.expectedToolResultTokens", 0));
+		plan.setAdmissionExpectedReasoningTokens(
+				settings.integer("workload.contextEstimate.expectedReasoningTokens", 0));
+		plan.setAdmissionForecastHeadroomTokens(
+				settings.integer("workload.contextEstimate.headroomTokens", 0));
+		plan.setAdmissionConservativeTokens(
+				settings.integer("workload.contextEstimate.conservativeTokens", 0));
 		applyClassTargets(plan, settings);
 		if (plan.isTrace()) {
 			String file = settings.text("workload.traceFile");

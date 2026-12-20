@@ -406,6 +406,12 @@ total generation = `reasoningTokens + visible answer tokens`.
 | `workload.agentic.toolCalls` | `0` | Zero or more; tool calls per agentic request |
 | `workload.agentic.toolResultTokens` | `128` | Zero or more; tokens appended to context per tool result |
 | `workload.agentic.toolLatencySeconds` | `0.5` | Zero or more; simulated external tool execution time per call |
+| `workload.contextEstimate` | `oracle` | `oracle` reads the request's planned final context in the placement filter; `forecast` uses the expectations below; `conservative` reserves a fixed amount |
+| `workload.contextEstimate.expectedToolCalls` | `0` | Forecast expectation, not the arriving request's realized count |
+| `workload.contextEstimate.expectedToolResultTokens` | `0` | Forecast expectation per call |
+| `workload.contextEstimate.expectedReasoningTokens` | `0` | Forecast expectation |
+| `workload.contextEstimate.headroomTokens` | `0` | Extra tokens kept free by the forecast |
+| `workload.contextEstimate.conservativeTokens` | `0` | Fixed reserve beyond the prompt and predicted answer |
 
 When enabled, a request runs repeated inference rounds: decode -> tool call (`WAITING_TOOL`, KV retained)
 -> tool-result tokens prefetched into context -> resume decode. This simulates agentic workloads whose

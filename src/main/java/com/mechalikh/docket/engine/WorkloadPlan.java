@@ -266,6 +266,18 @@ public class WorkloadPlan {
 	protected Distribution agenticToolResultTokensDistribution;
 	/** Simulated tool execution latency per call, in seconds. */
 	protected double agenticToolLatencySeconds = 0.5;
+	/** Context estimate the placement filter may use: {@code oracle}, {@code forecast} or {@code conservative}. */
+	protected String admissionContextEstimate = "oracle";
+	/** Expected calls used by the forecast estimate. */
+	protected int admissionExpectedToolCalls = 0;
+	/** Expected result tokens per call used by the forecast estimate. */
+	protected int admissionExpectedToolResultTokens = 0;
+	/** Expected reasoning tokens used by the forecast estimate. */
+	protected int admissionExpectedReasoningTokens = 0;
+	/** Extra tokens kept free by the forecast estimate. */
+	protected int admissionForecastHeadroomTokens = 0;
+	/** Fixed tokens reserved beyond the prompt and predicted answer by the conservative estimate. */
+	protected int admissionConservativeTokens = 0;
 
 	/**
 	 * Checks that the plan can generate requests.
@@ -769,6 +781,12 @@ public class WorkloadPlan {
 		copy.agenticToolResultTokensDistribution = agenticToolResultTokensDistributionName == null ? agenticToolResultTokensDistribution
 				: build(agenticToolResultTokensDistributionName, agenticToolResultTokensDistributionAttributes);
 		copy.agenticToolLatencySeconds = agenticToolLatencySeconds;
+		copy.admissionContextEstimate = admissionContextEstimate;
+		copy.admissionExpectedToolCalls = admissionExpectedToolCalls;
+		copy.admissionExpectedToolResultTokens = admissionExpectedToolResultTokens;
+		copy.admissionExpectedReasoningTokens = admissionExpectedReasoningTokens;
+		copy.admissionForecastHeadroomTokens = admissionForecastHeadroomTokens;
+		copy.admissionConservativeTokens = admissionConservativeTokens;
 		copy.inputLength = inputDistributionName == null ? inputLength : build(inputDistributionName,
 				inputDistributionAttributes);
 		copy.outputLength = outputDistributionName == null ? outputLength : build(outputDistributionName,
@@ -1282,6 +1300,25 @@ public class WorkloadPlan {
 	}
 	public double getAgenticToolLatencySeconds() { return agenticToolLatencySeconds; }
 	public WorkloadPlan setAgenticToolLatencySeconds(double v) { this.agenticToolLatencySeconds = v; return this; }
+
+	public String getAdmissionContextEstimate() { return admissionContextEstimate; }
+	public WorkloadPlan setAdmissionContextEstimate(String v) {
+		String value = v == null ? "oracle" : v.trim().toLowerCase(java.util.Locale.ROOT);
+		if (!value.equals("oracle") && !value.equals("forecast") && !value.equals("conservative"))
+			throw new IllegalArgumentException("workload.contextEstimate must be oracle, forecast or conservative, found " + v);
+		this.admissionContextEstimate = value;
+		return this;
+	}
+	public int getAdmissionExpectedToolCalls() { return admissionExpectedToolCalls; }
+	public WorkloadPlan setAdmissionExpectedToolCalls(int v) { this.admissionExpectedToolCalls = Math.max(0, v); return this; }
+	public int getAdmissionExpectedToolResultTokens() { return admissionExpectedToolResultTokens; }
+	public WorkloadPlan setAdmissionExpectedToolResultTokens(int v) { this.admissionExpectedToolResultTokens = Math.max(0, v); return this; }
+	public int getAdmissionExpectedReasoningTokens() { return admissionExpectedReasoningTokens; }
+	public WorkloadPlan setAdmissionExpectedReasoningTokens(int v) { this.admissionExpectedReasoningTokens = Math.max(0, v); return this; }
+	public int getAdmissionForecastHeadroomTokens() { return admissionForecastHeadroomTokens; }
+	public WorkloadPlan setAdmissionForecastHeadroomTokens(int v) { this.admissionForecastHeadroomTokens = Math.max(0, v); return this; }
+	public int getAdmissionConservativeTokens() { return admissionConservativeTokens; }
+	public WorkloadPlan setAdmissionConservativeTokens(int v) { this.admissionConservativeTokens = Math.max(0, v); return this; }
 
 	/**
 	 * Returns the one-line description wrapped in {@code WorkloadPlan[...]}.

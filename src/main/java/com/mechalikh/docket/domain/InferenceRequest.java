@@ -172,6 +172,12 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	protected int toolContextTokens;
 	/** Total time spent waiting for tool execution, in seconds. */
 	protected double toolWaitSeconds;
+	/**
+	 * Context length the placement feasibility filter may use, set by the workload
+	 * from an oracle, forecast or conservative estimate; negative means unset and
+	 * the filter falls back to the request's planned final context.
+	 */
+	protected int admissionContextTokens = -1;
 
 	/**
 	 * Creates a request for the given model and prompt length.
@@ -1222,6 +1228,20 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	public int getToolContextTokens() { return toolContextTokens; }
 	public double getToolWaitSeconds() { return toolWaitSeconds; }
 	public void addToolWaitSeconds(double s) { if (s > 0) toolWaitSeconds += s; }
+
+	/**
+	 * Returns the context length the placement filter may use.
+	 *
+	 * @return tokens, or a negative value when no estimate was supplied
+	 */
+	public int getAdmissionContextTokens() { return admissionContextTokens; }
+
+	/**
+	 * Sets the context length the placement filter may use.
+	 *
+	 * @param tokens tokens, or a negative value to use the planned final context
+	 */
+	public void setAdmissionContextTokens(int tokens) { this.admissionContextTokens = tokens; }
 
 	/** Sets one result size per tool call, in call order; an empty array disables them. */
 	public InferenceRequest setToolResultTokensPerCall(int[] sizes) {

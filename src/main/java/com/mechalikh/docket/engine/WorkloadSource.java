@@ -161,6 +161,7 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 				plan.endToEndTargetFor(plan.getServiceClass()), plan.tpotTargetFor(plan.getServiceClass()),
 				plan.getCancellationDelaySeconds());
 		applyReasoningAndAgentic(request);
+		applyAdmissionContext(request);
 		return request;
 	}
 
@@ -186,7 +187,46 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 				statedOrPlanned(row.tpotTarget(), plan.tpotTargetFor(row.serviceClass())),
 				row.cancellationDelay());
 		applyReasoningAndAgentic(request, row);
+		applyAdmissionContext(request);
 		return request;
+	}
+
+	/**
+	 * Stamps the context estimate the placement feasibility filter may use.
+	 * <p>
+	 * {@code forecast} uses only the workload's configured expectations, never the
+	 * arriving request's realized future tool count or result sizes.
+	 * {@code conservative} reserves a fixed number of tokens. {@code oracle}, the
+	 * default, leaves the estimate unset and reproduces the historical behavior of
+	 * reading the request's planned final context.
+	 *
+	 * @param request the request being released
+	 */
+	protected void applyAdmissionContext(InferenceRequest request) {
+		applyAdmissionContext(request, plan);
+	}
+
+	/**
+	 * Stamps the context estimate from an explicit plan, without an engine.
+	 * <p>
+	 * Exposed to the tests so that the estimate can be checked against a request
+	 * carrying a very different realized future demand.
+	 *
+	 * @param request the request being released
+	 * @param plan    the workload plan carrying the configured estimate
+	 */
+	static void applyAdmissionContext(InferenceRequest request, WorkloadPlan plan) {
+		String mode = plan.getAdmissionContextEstimate();
+		int base = request.getInputTokens() + Math.max(1, request.getPredictedOutputTokens());
+		if ("forecast".equals(mode)) {
+			request.setAdmissionContextTokens(base + plan.getAdmissionExpectedReasoningTokens()
+					+ plan.getAdmissionExpectedToolCalls() * plan.getAdmissionExpectedToolResultTokens()
+					+ plan.getAdmissionForecastHeadroomTokens());
+		} else if ("conservative".equals(mode)) {
+			request.setAdmissionContextTokens(base + plan.getAdmissionConservativeTokens());
+		} else {
+			request.setAdmissionContextTokens(-1);
+		}
 	}
 
 	/**
