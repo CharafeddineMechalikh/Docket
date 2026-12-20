@@ -479,6 +479,7 @@ See [trace replay](traces.md) for the column schema.
 | `fidelity.levels` | required for `deadline-ladder` | Comma-separated shares of the requested output in `(0, 1]`, in descending order |
 | `fidelity.margin` | `0` | In `[0, 1)`; slack kept back against a prediction error |
 | `fidelity.minTokens` | `1` | At least 1; the shortest answer the ladder will grant |
+| `fidelity.accountToolCost` | `false` | Boolean; charge tool waits and tool-result prefill in the ladder's prediction |
 
 An unknown name is an error that lists the accepted values. A class key must name a class on the
 run's classpath with a public no-argument constructor; the error names the setting and the class.

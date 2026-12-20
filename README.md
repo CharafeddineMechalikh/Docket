@@ -783,6 +783,7 @@ scenario per trace and a reconciliation script that compares the run with the re
 | `fidelity.levels` | required for `deadline-ladder` | Comma-separated shares of the requested output the ladder may grant |
 | `fidelity.margin` | `0` | Fraction of slack held back against a prediction error, in `[0, 1)` |
 | `fidelity.minTokens` | `1` | Shortest answer the ladder will grant |
+| `fidelity.accountToolCost` | `false` | Charge tool waits and tool-result prefill in the ladder's prediction, so an agentic request is priced over its whole lifecycle |
 
 A custom class is loaded from the classpath of the running simulation, so an external policy needs
 no patch to the simulator: implement `AdmissionPolicy`, `RoutingPolicy`, `SchedulingPolicy` or

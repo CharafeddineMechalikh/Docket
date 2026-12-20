@@ -86,7 +86,11 @@ public class Report {
 			List<Double> means = new ArrayList<>(runs.size());
 			for (RunResult run : runs) {
 				LatencyStats stat = run.stat(metric);
-				means.add(stat.mean());
+				// An empty summary has a NaN mean by design. It means the run produced no
+				// observation of this metric (for example, every request was rejected), not
+				// that the metric took a NaN value, so it must not enter the summary of means.
+				if (!stat.isEmpty())
+					means.add(stat.mean());
 				all.addAll(stat.values());
 			}
 			pooled.put(metric, new LatencyStats(all, runs.size()));

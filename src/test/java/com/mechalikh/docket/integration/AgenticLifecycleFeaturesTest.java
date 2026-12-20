@@ -37,11 +37,14 @@ import com.mechalikh.docket.domain.OutcomeReason;
 import com.mechalikh.docket.domain.RequestState;
 import com.mechalikh.docket.domain.TraceRecord;
 import com.mechalikh.docket.experiment.Experiment;
+import com.mechalikh.docket.experiment.Report;
 import com.mechalikh.docket.experiment.RunResult;
 import com.mechalikh.docket.experiment.RunResult.ReplicaStats;
 import com.mechalikh.docket.policy.AdmissionDecision;
 import com.mechalikh.docket.policy.CacheCapacityAdmission;
 import com.mechalikh.docket.policy.ContextBudgetAdmission;
+import com.mechalikh.docket.policy.DeadlineLadderFidelity;
+import com.mechalikh.docket.policy.FidelityLadder;
 import com.mechalikh.docket.policy.ReplicaLoad;
 import com.mechalikh.docket.policy.StaticOrderRouting;
 import com.mechalikh.docket.support.ScenarioTestSupport;
@@ -139,6 +142,39 @@ class AgenticLifecycleFeaturesTest {
 				"a released cache must be prefilled again after the tool result");
 		assertTrue(prefills(released) > prefills(retained),
 				"releasing should add prefill work, observed " + prefills(released) + " vs " + prefills(retained));
+	}
+
+	@Test
+	void agenticAwareFidelityPricesToolWaitsAndResultPrefill() {
+		InferenceRequest request = new InferenceRequest(1, "m", 1000);
+		request.setOutputTokens(100).setMaxOutputTokens(100).setPredictedOutputTokens(100);
+		request.setAgentic(8, 128, 1.5).setEndToEndDeadline(5.0);
+		List<ReplicaLoad> loads = List.of(
+				new ReplicaLoad(1, "device", "edge", 8, 0, 0, 5000, 10000, 0, 0.5, 0.01, 0));
+		FidelityLadder ladder = new FidelityLadder(List.of(1.0, 0.5, 0.25, 0.1), 1);
+
+		DeadlineLadderFidelity queueOnly = new DeadlineLadderFidelity(ladder, 0, false);
+		DeadlineLadderFidelity toolAware = new DeadlineLadderFidelity(ladder, 0, true);
+
+		assertEquals(0, queueOnly.chooseBudget(request, loads, 0.0),
+				"without tool pricing the full budget fits the five-second slack");
+		assertTrue(toolAware.chooseBudget(request, loads, 0.0) < 100,
+				"tool waits and result prefill should make the ladder shed");
+	}
+
+	@Test
+	void aRunThatRejectsEveryRequestStillProducesAReport() {
+		Scenario scenario = ScenarioTestSupport.load(ScenarioTestSupport.LIGHT,
+				"experiment.durationSeconds=30", "experiment.repetitions=1", "workload.maxRequests=1",
+				"policy.admission=cache-capacity", "policy.cacheCapacity.headroomTokens=100000000");
+		Experiment experiment = new Experiment(scenario);
+		RunResult result = experiment.run().get(0);
+
+		assertEquals(1, result.getArrivedRequests(), "the one request should have arrived");
+		assertEquals(0, result.getCompletedRequests(), "the huge headroom should reject it");
+		Report report = new Report(experiment);
+		assertTrue(report.acrossRepetitions("e2e_s").isEmpty(),
+				"a metric with no observation must yield an empty summary, not a NaN value");
 	}
 
 	@Test

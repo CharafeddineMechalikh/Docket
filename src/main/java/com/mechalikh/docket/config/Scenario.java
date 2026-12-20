@@ -87,7 +87,7 @@ public class Scenario {
 	 * setting that silently meant nothing.
 	 */
 	private static final List<String> FIDELITY_KEYS = List.of("fidelity.levels", "fidelity.minTokens",
-			"fidelity.margin");
+			"fidelity.margin", "fidelity.accountToolCost");
 
 	/** Name written in the artifacts, and used as the run directory. */
 	protected final String name;	/** Simulated seconds the run lasts, which caps the clock of the engine. */
@@ -982,7 +982,8 @@ public class Scenario {
 		if (margin < 0 || margin >= 1)
 			throw new IllegalArgumentException("\"fidelity.margin\" must be in [0, 1), found " + margin);
 		int minTokens = settings.integer("fidelity.minTokens", 1);
-		return new DeadlineLadderFidelity(new FidelityLadder(levels, minTokens), margin);
+		return new DeadlineLadderFidelity(new FidelityLadder(levels, minTokens), margin,
+				settings.flag("fidelity.accountToolCost", false));
 	}
 
 	/**
