@@ -43,6 +43,7 @@ import com.mechalikh.docket.policy.AdmissionDecision;
 import com.mechalikh.docket.policy.CacheCapacityAdmission;
 import com.mechalikh.docket.policy.ContextBudgetAdmission;
 import com.mechalikh.docket.policy.ReplicaLoad;
+import com.mechalikh.docket.policy.StaticOrderRouting;
 import com.mechalikh.docket.support.ScenarioTestSupport;
 
 /**
@@ -138,6 +139,22 @@ class AgenticLifecycleFeaturesTest {
 				"a released cache must be prefilled again after the tool result");
 		assertTrue(prefills(released) > prefills(retained),
 				"releasing should add prefill work, observed " + prefills(released) + " vs " + prefills(retained));
+	}
+
+	@Test
+	void staticOrderPrefersTheFirstFeasibleReplicaInDeclaredOrder() {
+		InferenceRequest request = new InferenceRequest(1, "m", 100);
+		request.setOutputTokens(10).setMaxOutputTokens(10).setPredictedOutputTokens(10);
+		ReplicaLoad edge = new ReplicaLoad(1, "edge", "edge-device", 8, 0, 0, 5000, 10000, 0);
+		ReplicaLoad remote = new ReplicaLoad(2, "remote", "cloud-accelerator", 8, 0, 0, 5000, 10000, 0);
+		StaticOrderRouting routing = new StaticOrderRouting();
+
+		assertEquals(1, routing.choose(List.of(edge, remote), request));
+		ReplicaLoad fullEdge = new ReplicaLoad(1, "edge", "edge-device", 8, 0, 0, 50, 10000, 0);
+		assertEquals(2, routing.choose(List.of(fullEdge, remote), request),
+				"the static order should spill only when the preferred replica cannot hold the request");
+		ReplicaLoad fullRemote = new ReplicaLoad(2, "remote", "cloud-accelerator", 8, 0, 0, 50, 10000, 0);
+		assertEquals(-1, routing.choose(List.of(fullEdge, fullRemote), request));
 	}
 
 	@Test

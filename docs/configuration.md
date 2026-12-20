@@ -470,7 +470,7 @@ See [trace replay](traces.md) for the column schema.
 | `policy.contextBudget.expectedReasoningTokens` | `0` | Zero or more |
 | `policy.contextBudget.headroomTokens` | `0` | Zero or more |
 | `policy.predictedDeadline.tolerance` | `1` | Zero or more; fraction of the slack |
-| `policy.routing` | `least-queued` | `round-robin`, `least-queued`, `least-predicted-work` |
+| `policy.routing` | `least-queued` | `round-robin`, `least-queued`, `least-predicted-work`, `static-order` |
 | `policy.routing.class` | unset | Fully qualified class implementing `RoutingPolicy`; wins over `policy.routing` |
 | `policy.scheduling` | `fcfs` | `fcfs`, `priority`, `shortest-expected-first`, `shortest-oracle-first` |
 | `policy.scheduling.class` | unset | Fully qualified class implementing `SchedulingPolicy`; wins over `policy.scheduling` |

@@ -56,6 +56,7 @@ import com.mechalikh.docket.policy.PriorityFirst;
 import com.mechalikh.docket.policy.PredictedDeadlineAdmission;
 import com.mechalikh.docket.policy.QueueLimitAdmission;
 import com.mechalikh.docket.policy.RoundRobinRouting;
+import com.mechalikh.docket.policy.StaticOrderRouting;
 import com.mechalikh.docket.policy.RoutingPolicy;
 import com.mechalikh.docket.policy.SchedulingPolicy;
 import com.mechalikh.docket.policy.ShortestExpectedFirst;
@@ -897,6 +898,8 @@ public class Scenario {
 			return instantiate(className, RoutingPolicy.class, "policy.routing.class");
 		String name = settings.text("policy.routing", "least-queued");
 		switch (name.toLowerCase(Locale.ROOT)) {
+		case "static-order":
+			return new StaticOrderRouting();
 		case "round-robin":
 			return new RoundRobinRouting();
 		case "least-queued":

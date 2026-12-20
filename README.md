@@ -774,7 +774,7 @@ scenario per trace and a reconciliation script that compares the run with the re
 | `policy.contextBudget.expectedReasoningTokens` | `0` | Reasoning tokens expected at admission |
 | `policy.contextBudget.headroomTokens` | `0` | Tokens kept free beyond the forecast |
 | `policy.predictedDeadline.tolerance` | `1` | Fraction by which the predicted wait may exceed the slack |
-| `policy.routing` | `least-queued` | `round-robin`, `least-queued` or `least-predicted-work` |
+| `policy.routing` | `least-queued` | `round-robin`, `least-queued`, `least-predicted-work` or `static-order` (first feasible replica in declared order) |
 | `policy.routing.class` | unset | Fully qualified class of a custom routing policy; wins over `policy.routing` |
 | `policy.scheduling` | `fcfs` | `fcfs`, `priority`, `shortest-expected-first` or `shortest-oracle-first` |
 | `policy.scheduling.class` | unset | Fully qualified class of a custom scheduling policy; wins over `policy.scheduling` |
