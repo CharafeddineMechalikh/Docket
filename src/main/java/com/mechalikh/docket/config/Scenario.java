@@ -44,6 +44,7 @@ import com.mechalikh.docket.engine.WorkloadPlan;
 import com.mechalikh.docket.network.LinkProfile;
 import com.mechalikh.docket.policy.AdmissionPolicy;
 import com.mechalikh.docket.policy.CacheCapacityAdmission;
+import com.mechalikh.docket.policy.ContextBudgetAdmission;
 import com.mechalikh.docket.policy.CompositeAdmission;
 import com.mechalikh.docket.policy.DeadlineLadderFidelity;
 import com.mechalikh.docket.policy.FirstComeFirstServed;
@@ -631,6 +632,8 @@ public class Scenario {
 		spec.setDraftTokens(settings.integer("replica.draftTokens", 2));
 		spec.setAcceptanceRate(settings.number("replica.acceptanceRate", 0.7));
 		spec.setPrefixCache(settings.flag("replica.prefixCache", false));
+		spec.setToolWaitCachePolicy(ReplicaSpec.ToolWaitCachePolicy.from(
+				settings.text("replica.toolWaitCachePolicy", ReplicaSpec.ToolWaitCachePolicy.RETAIN.label())));
 		return spec;
 	}
 
@@ -693,11 +696,14 @@ public class Scenario {
 			case "prefixCache":
 				spec.setPrefixCache(settings.flag(key, spec.isPrefixCache()));
 				break;
+			case "toolWaitCachePolicy":
+				spec.setToolWaitCachePolicy(ReplicaSpec.ToolWaitCachePolicy.from(value));
+				break;
 			default:
 				throw new IllegalArgumentException("Unknown replica setting \"" + key
 						+ "\"; a profile overrides maxBatchSize, maxPrefillChunkTokens, allowPreemption, victimOrder, executionPolicy, "
 						+ "abortOnDeadlineMiss, tokensPerBlock, runtimeOverheadGiB, reservedActivationSlots, "
-						+ "speculativeDecoding, draftTokens, acceptanceRate or prefixCache");
+						+ "speculativeDecoding, draftTokens, acceptanceRate, prefixCache or toolWaitCachePolicy");
 			}
 		}
 	}
@@ -860,13 +866,20 @@ public class Scenario {
 			case "cache-capacity":
 				policies.add(new CacheCapacityAdmission(settings.integer("policy.cacheCapacity.headroomTokens", 0)));
 				break;
+			case "context-budget":
+				policies.add(new ContextBudgetAdmission(
+						settings.integer("policy.contextBudget.expectedToolCalls", 0),
+						settings.integer("policy.contextBudget.expectedToolResultTokens", 128),
+						settings.integer("policy.contextBudget.expectedReasoningTokens", 0),
+						settings.integer("policy.contextBudget.headroomTokens", 0)));
+				break;
 			case "predicted-deadline":
 				policies.add(new PredictedDeadlineAdmission(
 						settings.number("policy.predictedDeadline.tolerance", 1)));
 				break;
 			default:
 				throw new IllegalArgumentException("Unknown admission policy \"" + name
-						+ "\"; use unlimited, queue-limit, cache-capacity or predicted-deadline");
+						+ "\"; use unlimited, queue-limit, cache-capacity, context-budget or predicted-deadline");
 			}
 		}
 		return policies.size() == 1 ? policies.get(0) : new CompositeAdmission(policies);

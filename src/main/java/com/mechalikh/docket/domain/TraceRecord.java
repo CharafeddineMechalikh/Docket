@@ -59,6 +59,10 @@ public final class TraceRecord {
 	private final int toolResultTokens;
 	/** Reasoning tokens, negative when unspecified. */
 	private final int reasoningTokens;
+	/** Result tokens for each tool call, empty when the trace declares only an aggregate. */
+	private final int[] toolResultTokensPerCall;
+	/** Wait duration for each tool call, empty when the trace declares only a configured value. */
+	private final double[] toolLatencySecondsPerCall;
 
 	/**
 	 * Creates a trace row.
@@ -85,6 +89,21 @@ public final class TraceRecord {
 	public TraceRecord(double arrivalTime, String modelId, int inputTokens, int outputTokens, int priority,
 			String serviceClass, String sessionId, double ttftTarget, double endToEndTarget, double tpotTarget,
 			double cancellationDelay, int toolCalls, int toolResultTokens, int reasoningTokens) {
+		this(arrivalTime, modelId, inputTokens, outputTokens, priority, serviceClass, sessionId, ttftTarget,
+				endToEndTarget, tpotTarget, cancellationDelay, toolCalls, toolResultTokens, reasoningTokens, new int[0],
+				new double[0]);
+	}
+
+	/**
+	 * Creates a trace row that also records the shape of each tool call.
+	 *
+	 * @param toolResultTokensPerCall result size per call, empty when only the aggregate is known
+	 * @param toolLatencySecondsPerCall wait per call, empty when the scenario latency applies
+	 */
+	public TraceRecord(double arrivalTime, String modelId, int inputTokens, int outputTokens, int priority,
+			String serviceClass, String sessionId, double ttftTarget, double endToEndTarget, double tpotTarget,
+			double cancellationDelay, int toolCalls, int toolResultTokens, int reasoningTokens,
+			int[] toolResultTokensPerCall, double[] toolLatencySecondsPerCall) {
 		if (arrivalTime < 0 || Double.isNaN(arrivalTime))
 			throw new IllegalArgumentException("A trace row cannot arrive at time " + arrivalTime);
 		if (inputTokens < 1)
@@ -107,6 +126,18 @@ public final class TraceRecord {
 		this.toolCalls = toolCalls;
 		this.toolResultTokens = toolResultTokens;
 		this.reasoningTokens = reasoningTokens;
+		this.toolResultTokensPerCall = toolResultTokensPerCall == null ? new int[0]
+				: toolResultTokensPerCall.clone();
+		this.toolLatencySecondsPerCall = toolLatencySecondsPerCall == null ? new double[0]
+				: toolLatencySecondsPerCall.clone();
+		for (int tokens : this.toolResultTokensPerCall)
+			if (tokens < 0)
+				throw new IllegalArgumentException("A trace row at t=" + arrivalTime
+						+ " declares a negative per-call tool-result size");
+		for (double seconds : this.toolLatencySecondsPerCall)
+			if (seconds < 0 || Double.isNaN(seconds))
+				throw new IllegalArgumentException("A trace row at t=" + arrivalTime
+						+ " declares a negative per-call tool latency");
 	}
 
 	/**
@@ -237,6 +268,20 @@ public final class TraceRecord {
 	public int toolCalls() { return toolCalls; }
 	public int toolResultTokens() { return toolResultTokens; }
 	public int reasoningTokens() { return reasoningTokens; }
+
+	/**
+	 * Returns the recorded result size of each tool call, in call order.
+	 *
+	 * @return a copy of the per-call sizes, empty when only the aggregate is known
+	 */
+	public int[] toolResultTokensPerCall() { return toolResultTokensPerCall.clone(); }
+
+	/**
+	 * Returns the recorded wait of each tool call, in call order.
+	 *
+	 * @return a copy of the per-call waits, empty when the scenario latency applies
+	 */
+	public double[] toolLatencySecondsPerCall() { return toolLatencySecondsPerCall.clone(); }
 
 	/**
 	 * Returns a one-line summary of the row, with the arrival instant, the model and the two token

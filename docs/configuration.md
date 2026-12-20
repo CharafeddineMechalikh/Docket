@@ -205,6 +205,7 @@ what `replicas` is for.
 | `replica.draftTokens` | `2` | At least 1 when speculative decoding is on |
 | `replica.acceptanceRate` | `0.7` | In `[0, 1)`; expected kept tokens are `(1 - a^(k+1)) / (1 - a)` rounded |
 | `replica.prefixCache` | `false` | Opt-in prompt-prefix reuse; refused under disaggregation |
+| `replica.toolWaitCachePolicy` | `retain` | `retain` keeps KV blocks in `WAITING_TOOL`; `release` frees them and the resumed request re-prefills its context |
 
 All replicas share the same specification. Their identifiers are the device id, with `-1`, `-2`
 and so on appended when there is more than one. Two replicas never share one device object,
@@ -238,6 +239,7 @@ replica.phone.maxBatchSize=1
 | `replica.<profile>.draftTokens` | the `replica.*` value | At least 1 when on |
 | `replica.<profile>.acceptanceRate` | the `replica.*` value | In `[0, 1)` |
 | `replica.<profile>.prefixCache` | the `replica.*` value | Boolean |
+| `replica.<profile>.toolWaitCachePolicy` | the `replica.*` value | `retain` or `release` |
 
 The batch ceiling and the cache block are per-machine choices rather than per-deployment ones: a
 phone runs one sequence at a time and a server batches dozens, so a fleet that shared one ceiling
@@ -463,6 +465,10 @@ See [trace replay](traces.md) for the column schema.
 | `policy.admission.class` | unset | Fully qualified class implementing `AdmissionPolicy`; wins over `policy.admission` |
 | `policy.queueLimit.maxWaitingRequests` | required for `queue-limit` | At least 1; a zero would refuse every arrival |
 | `policy.cacheCapacity.headroomTokens` | `0` | Zero or more |
+| `policy.contextBudget.expectedToolCalls` | `0` | Zero or more; a workload expectation, not the request's realized count |
+| `policy.contextBudget.expectedToolResultTokens` | `128` | Zero or more; expected tokens per call |
+| `policy.contextBudget.expectedReasoningTokens` | `0` | Zero or more |
+| `policy.contextBudget.headroomTokens` | `0` | Zero or more |
 | `policy.predictedDeadline.tolerance` | `1` | Zero or more; fraction of the slack |
 | `policy.routing` | `least-queued` | `round-robin`, `least-queued`, `least-predicted-work` |
 | `policy.routing.class` | unset | Fully qualified class implementing `RoutingPolicy`; wins over `policy.routing` |

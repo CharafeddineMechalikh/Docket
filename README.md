@@ -412,6 +412,11 @@ only when its key is set.
   the reported savings honest. The blocks still occupy the pool, so cache accounting is unchanged;
   only the prefill recompute falls. It is refused under disaggregation, where the prompt cache is
   handed between pools and the shared prefix would have two homes.
+- **Tool-wait cache policy.** By default a request parked in `WAITING_TOOL` keeps its KV blocks,
+  because its context is needed again after the result. With `replica.toolWaitCachePolicy=release`,
+  the blocks return to the pool during the wait and the resumed request prefills its context again.
+  Release is a controlled analytical ablation for measuring the memory-versus-recompute trade-off,
+  not a claim that production stacks should discard state.
 - **Quantized-kernel arithmetic.** With `model.quantizedKernel=true`, storage and compute precision
   are separated: the weights stay at `model.precision` and the matmul runs at `model.computePrecision`,
   so the roofline divides by the device throughput of the compute format, not the stored one.
@@ -551,6 +556,7 @@ device.server.achievedTFLOPS.fp16=100
 | `replica.draftTokens` | `2` | Candidates proposed per sequence beyond the guaranteed token, at least one when on |
 | `replica.acceptanceRate` | `0.7` | Per-candidate acceptance probability, in `[0, 1)`, sets the tokens kept per step |
 | `replica.prefixCache` | `false` | Reuse a prompt another request already cached, keyed on model, length and session |
+| `replica.toolWaitCachePolicy` | `retain` | `retain` holds KV blocks during a tool wait; `release` frees them and forces a re-prefill after the result (controlled ablation) |
 | `replica.<profile>.<key>` | the `replica.*` value | Per-machine limit in a fleet, for any key above except the first two |
 
 Two replicas never share a device instance: each would count the whole memory as its own. Use
@@ -736,6 +742,9 @@ Optional columns, each defaulting to an unstressed single-tenant request:
 | `e2e_target_s` | End-to-end target from arrival |
 | `tpot_target_s` | Per-token target |
 | `cancellation_delay_s` | Client abandonment delay from arrival |
+| `tool_calls`, `tool_result_tokens`, `reasoning_tokens` | Agentic and reasoning shape of the request |
+| `tool_result_tokens_per_call` | Pipe-separated result size per tool call, in call order |
+| `tool_latency_s_per_call` | Pipe-separated tool wait per call, in seconds; missing entries use the scenario wait |
 
 ```properties
 workload.pattern=trace
@@ -760,6 +769,10 @@ scenario per trace and a reconciliation script that compares the run with the re
 | `policy.admission.class` | unset | Fully qualified class of a custom admission policy; wins over `policy.admission` |
 | `policy.queueLimit.maxWaitingRequests` | required when used | Cap on queued requests per replica |
 | `policy.cacheCapacity.headroomTokens` | `0` | Tokens kept free beyond the predicted context |
+| `policy.contextBudget.expectedToolCalls` | `0` | Calls the workload forecast expects, not the arriving request's realized count |
+| `policy.contextBudget.expectedToolResultTokens` | `128` | Result tokens expected per call |
+| `policy.contextBudget.expectedReasoningTokens` | `0` | Reasoning tokens expected at admission |
+| `policy.contextBudget.headroomTokens` | `0` | Tokens kept free beyond the forecast |
 | `policy.predictedDeadline.tolerance` | `1` | Fraction by which the predicted wait may exceed the slack |
 | `policy.routing` | `least-queued` | `round-robin`, `least-queued` or `least-predicted-work` |
 | `policy.routing.class` | unset | Fully qualified class of a custom routing policy; wins over `policy.routing` |
@@ -805,6 +818,7 @@ order and the first refusal wins.
 | `unlimited` | Always admits | none |
 | `queue-limit` | Refuses once the replicas together hold `maxWaitingRequests` queued requests | `admission_queue_limit` |
 | `cache-capacity` | Refuses unless some replica can hold the predicted final context plus the headroom | `admission_no_cache_capacity` |
+| `context-budget` | Refuses unless some replica can hold the prompt, predicted answer and configured workload expectations (tool calls x result size, reasoning, headroom); it does not read the arriving request's realized future tool demand | `admission_no_cache_capacity` |
 | `predicted-deadline` | Refuses when the least pending work exceeds the TTFT slack times `1 + tolerance` | `admission_deadline_infeasible` |
 
 `predicted-deadline` is deliberately conservative: the pending work is a lower bound on the wait,

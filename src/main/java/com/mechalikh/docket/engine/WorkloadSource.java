@@ -218,8 +218,11 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 		if (row != null && row.toolCalls() >= 0 && (plan.getAgenticProbability() > 0 || plan.hasAgenticToolCalls())) {
 			int tc = row.toolCalls();
 			int tr = row.toolResultTokens() >= 0 ? row.toolResultTokens() : plan.getAgenticToolResultTokens();
-			if (tc > 0)
+			if (tc > 0) {
 				request.setAgentic(tc, tr, plan.getAgenticToolLatencySeconds());
+				request.setToolResultTokensPerCall(row.toolResultTokensPerCall());
+				request.setToolLatencySecondsPerCall(row.toolLatencySecondsPerCall());
+			}
 			return;
 		}
 
