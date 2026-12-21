@@ -232,6 +232,22 @@ One row per replica per `metrics.samplingIntervalSeconds`. `energy_j` is cumulat
 `true` when at least one sequence was running during the interval, which makes a duty cycle
 directly computable from the column.
 
+## `replicas.csv` columns
+
+```text
+repetition, replica_id, model_id, device_id, device_type, prefill_steps, decode_iterations,
+mean_batch, peak_batch, preemptions, cache_refusals, stalled_steps, total_blocks,
+peak_cache_occupancy, capacity_tokens, utilisation, active_seconds, idle_seconds,
+energy_j, energy_wh, idle_power_w, active_power_w
+```
+
+One row per replica per repetition. `utilisation` is the simulated share of wall time the replica
+spent executing at least one sequence, `active_seconds / (active_seconds + idle_seconds)`. It is a
+device-activity metric of the model, not a measurement of hardware GPU or CPU utilisation:
+`energy_j` is a simulated estimate from the two-level device power model, and `device_type` is the
+declared profile type. Use this file for per-host comparisons; `summary.csv` keeps the fleet-wide
+mean only.
+
 ## `slo.csv` columns
 
 ```text

@@ -343,6 +343,28 @@ separate columns exist to show how much of a slow answer was the wire. See
 [metrics.md](metrics.md) for the rows and [architecture.md](architecture.md) for where the engine
 holds a prompt between the gateway and the replica.
 
+### Inter-host topology: `topology.*`
+
+By default the prefill-to-decode hand-off crosses the single `deployment.fabric`
+bearer. A scenario can instead declare one bearer per device pair. The devices are
+the fleet identifiers, and the bearer names refer to `link.<name>` blocks.
+
+```
+topology.links=server->cloud,cloud->server
+topology.server.cloud.link=wan
+topology.cloud.server.link=wan
+```
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `topology.links` | empty | Comma-separated `src->dst` pairs. Empty keeps the single fabric. |
+| `topology.<src>.<dst>.link` | required per pair | Name of the `link.<name>` block the cache crosses between those devices. |
+
+The topology applies to the KV hand-off of a disaggregated deployment. A pair that
+is not declared falls back to `deployment.fabric`. This models transfer cost between
+serving machines for the hand-off only; it is not a general network between
+replicas, and it does not model contention between unrelated traffic.
+
 ## `workload.*`
 
 ### Arrival process

@@ -127,6 +127,8 @@ public class Scenario {
 	protected final boolean disaggregated;
 	/** Bearer a prompt cache crosses to reach a decode replica, {@code null} when the hand-off is instant. */
 	protected final LinkProfile kvFabric;
+	/** Bearers between named serving devices, keyed "src->dst", empty when none is declared. */
+	protected final Map<String, LinkProfile> topology = new LinkedHashMap<>();
 	/** The settings this scenario was built from, echoed into the artifacts. */
 	protected final Settings settings;
 
@@ -266,6 +268,7 @@ public class Scenario {
 		Scenario scenario = new Scenario(name, duration, seed, repetitions, output, sampling, model, device, profiles,
 				replicas, workload, admission(settings), routing(settings), scheduling(settings), cost, disaggregated,
 				kvFabric, settings, fidelity(settings));
+		loadTopology(settings, scenario.topology);
 		scenario.validate();
 		return scenario;
 	}
@@ -424,6 +427,19 @@ public class Scenario {
 		LinkProfile cached = links.get(name);
 		if (cached != null)
 			return cached;
+		LinkProfile link = readLink(settings, name);
+		links.put(name, link);
+		return link;
+	}
+
+	/**
+	 * Reads one bearer declaration without caching it.
+	 *
+	 * @param settings the settings
+	 * @param name     the bearer name written in a {@code link.<name>.*} block
+	 * @return the link profile, validated
+	 */
+	private static LinkProfile readLink(Settings settings, String name) {
 		String prefix = "link." + name + ".";
 		LinkProfile link = new LinkProfile();
 		link.setId(name);
@@ -437,8 +453,35 @@ public class Scenario {
 					Provenance.parse(settings.text(prefix + "provenance", "synthetic"), prefix + "provenance"));
 		link.setNote(settings.text(prefix + "note", ""));
 		link.validate();
-		links.put(name, link);
 		return link;
+	}
+
+	/**
+	 * Reads the optional inter-host topology.
+	 * <p>
+	 * Format: {@code topology.links=src->dst,src2->dst2} and
+	 * {@code topology.<src>.<dst>.link=<bearer name>}. Device identifiers are
+	 * those of the fleet. An empty list leaves the topology empty.
+	 *
+	 * @param settings the settings
+	 * @param topology the map to fill, keyed {@code "src->dst"}
+	 */
+	private static void loadTopology(Settings settings, Map<String, LinkProfile> topology) {
+		String list = settings.text("topology.links", "");
+		if (list.isBlank())
+			return;
+		for (String pair : list.split(",")) {
+			String[] ends = pair.trim().split("->");
+			if (ends.length != 2)
+				throw new IllegalArgumentException(
+						"topology.links entries must be src->dst, found \"" + pair.trim() + "\"");
+			String src = ends[0].trim();
+			String dst = ends[1].trim();
+			String name = settings.text("topology." + src + "." + dst + ".link", "");
+			if (name.isEmpty())
+				throw new IllegalArgumentException("topology." + src + "." + dst + ".link is required for \"" + pair.trim() + "\"");
+			topology.put(src + "->" + dst, readLink(settings, name));
+		}
 	}
 
 	/**
@@ -890,9 +933,30 @@ public class Scenario {
 			return new LeastQueuedRouting();
 		case "least-predicted-work":
 			return new LeastPredictedWorkRouting();
+		case "portfolio-risk":
+			// Portfolio policy parameters are read from the scenario and published as JVM
+			// properties because the policy is constructed reflectively with no arguments.
+			System.setProperty("docket.portfolio.lambda", settings.text("policy.portfolio.lambda", "1.0"));
+			System.setProperty("docket.portfolio.gamma", settings.text("policy.portfolio.gamma", "0.5"));
+			System.setProperty("docket.portfolio.mode", settings.text("policy.portfolio.mode", "welford"));
+			System.setProperty("docket.portfolio.window", settings.text("policy.portfolio.window", "10"));
+			System.setProperty("docket.portfolio.alpha", settings.text("policy.portfolio.alpha", "0.1"));
+			System.setProperty("docket.portfolio.minSamples", settings.text("policy.portfolio.minSamples", "3"));
+			System.setProperty("docket.portfolio.horizon", settings.text("policy.portfolio.horizon", "30"));
+			System.setProperty("docket.portfolio.netNormalizer", settings.text("policy.portfolio.netNormalizer", "5"));
+			System.setProperty("docket.portfolio.riskScale", settings.text("policy.portfolio.riskScale", "1"));
+			System.setProperty("docket.portfolio.prediction", settings.text("policy.portfolio.prediction", "oracle"));
+			System.setProperty("docket.portfolio.minResidents", settings.text("policy.portfolio.minResidents", "0"));
+			System.setProperty("docket.portfolio.feasibility", settings.text("policy.portfolio.feasibility", "oracle"));
+			System.setProperty("docket.portfolio.predError", settings.text("policy.portfolio.predError", "0"));
+			System.setProperty("docket.portfolio.weights", settings.text("policy.portfolio.weights", "1,1,1"));
+			String logDir = settings.text("experiment.outputDir", "target/experiments");
+			String logName = settings.text("experiment.name", "run");
+			System.setProperty("docket.portfolio.log", logDir + "/" + logName + "/placement_decisions.csv");
+			return new com.mechalikh.docket.policy.PortfolioRiskRouting();
 		default:
 			throw new IllegalArgumentException(
-					"Unknown routing policy \"" + name + "\"; use round-robin, least-queued or least-predicted-work");
+					"Unknown routing policy \"" + name + "\"; use round-robin, least-queued, least-predicted-work or portfolio-risk");
 		}
 	}
 
@@ -1663,6 +1727,19 @@ public class Scenario {
 	 */
 	public LinkProfile getKvFabric() {
 		return kvFabric;
+	}
+
+	/**
+	 * Returns the bearers between named serving devices, keyed {@code "src->dst"}.
+	 * <p>
+	 * A pair entry overrides the single deployment fabric for the prefill-to-decode
+	 * hand-off between those two devices. An empty map means the deployment fabric is
+	 * used everywhere.
+	 *
+	 * @return the topology, never null
+	 */
+	public Map<String, LinkProfile> getTopology() {
+		return topology;
 	}
 
 	/**

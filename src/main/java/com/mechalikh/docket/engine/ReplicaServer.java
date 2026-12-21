@@ -36,6 +36,7 @@ import com.mechalikh.docket.domain.OutcomeReason;
 import com.mechalikh.docket.domain.RequestState;
 import com.mechalikh.docket.memory.GpuMemoryManager;
 import com.mechalikh.docket.memory.KvCachePool;
+import com.mechalikh.docket.metrics.DemandLedger;
 import com.mechalikh.docket.metrics.ResourceSample;
 import com.mechalikh.docket.network.AccessLink;
 import com.mechalikh.docket.network.LinkProfile;
@@ -290,6 +291,15 @@ public class ReplicaServer extends SimEntity {
 	}
 
 	/**
+	 * Returns the KV capacity of this replica, in tokens.
+	 *
+	 * @return the capacity, for normalizing per-request KV occupancy
+	 */
+	public int kvCapacityTokens() {
+		return pool.capacityTokens();
+	}
+
+	/**
 	 * Returns every request the replica currently holds.
 	 *
 	 * @return waiting, prefilling and running requests together
@@ -454,6 +464,7 @@ public class ReplicaServer extends SimEntity {
 		request.setAllocatedBlocks(pool.allocatedBlocks(request.getRequestId()));
 		CostEstimate estimate = cost.prefillStep(model, device, chunk, already);
 		request.addPrefillSeconds(estimate.seconds());
+		DemandLedger.get().recordCompute(request.getRequestId(), simulation.clock(), estimate.seconds());
 		chargeEnergyOfStep(estimate.seconds(), request);
 		prefillSteps++;
 		schedule(this, estimate.seconds(), PREFILL_DONE, request);
@@ -656,6 +667,8 @@ public class ReplicaServer extends SimEntity {
 		double duration = estimate.seconds();
 		for (InferenceRequest request : batch) {
 			request.addDecodeSeconds(duration / batch.size());
+			DemandLedger.get().recordCompute(request.getRequestId(), simulation.clock(),
+					duration / batch.size());
 			request.setAllocatedBlocks(pool.allocatedBlocks(request.getRequestId()));
 		}
 		chargeEnergyOfStep(duration, batch);

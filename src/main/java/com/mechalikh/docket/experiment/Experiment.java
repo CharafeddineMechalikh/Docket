@@ -30,6 +30,7 @@ import com.mechalikh.docket.engine.InferenceService;
 import com.mechalikh.docket.engine.ReplicaServer;
 import com.mechalikh.docket.engine.WorkloadPlan;
 import com.mechalikh.docket.engine.WorkloadSource;
+import com.mechalikh.docket.metrics.DemandLedger;
 import com.mechalikh.docket.metrics.RequestRecorder;
 import com.mechalikh.pureedgesim.distribution.Randomness;
 import com.mechalikh.pureedgesim.simulationengine.Event;
@@ -98,6 +99,7 @@ public class Experiment {
 		long seed = scenario.getSeed();
 		Randomness.setSeed(seed);
 		Randomness.beginScenario(repetition);
+		DemandLedger.resetForRun();
 		// PureEdgeSim counts generator requests, not draws: a distribution binds the thread
 		// generator once when it is created and then draws from it uncounted. The delta is
 		// therefore the number of samplers this repetition built, which is what proves that
@@ -105,12 +107,13 @@ public class Experiment {
 		long bindingsBefore = Randomness.getDrawCount();
 
 		WorkloadPlan plan = scenario.getWorkload().copyForRun();
+		boolean dumpLedger = "true".equalsIgnoreCase(scenario.getSettings().raw("metrics.dumpLedger"));
 		RequestRecorder recorder = new RequestRecorder(metadata(seed, repetition));
 
 		PureEdgeSim simulation = new PureEdgeSim();
 		InferenceService service = new InferenceService(simulation, scenario.getModel().getId(),
 				scenario.getReplicas(), scenario.getCost(), scenario.getAdmission(), scenario.getRouting(),
-				scenario.getScheduling(), recorder, scenario.getKvFabric(), scenario.getFidelity());
+				scenario.getScheduling(), recorder, scenario.getKvFabric(), scenario.getTopology(), scenario.getFidelity());
 		WorkloadSource source = new WorkloadSource(simulation, plan, service);
 		RunController controller = new RunController(simulation, service, recorder,
 				scenario.getDurationSeconds(), scenario.getSamplingIntervalSeconds());
@@ -138,6 +141,9 @@ public class Experiment {
 			throw new IllegalStateException("Repetition " + repetition + ": " + closed
 					+ " requests were closed when the simulation ended but " + endedByHorizon
 					+ " rows carry that reason");
+		if (dumpLedger)
+			DemandLedger.get().dump(java.nio.file.Path.of(scenario.getOutputDir().toString(),
+					scenario.getName(), "ledger_rep" + repetition + ".csv"));
 		return result;
 	}
 
@@ -252,8 +258,12 @@ public class Experiment {
 			if (e.getTag() != SAMPLE)
 				throw new IllegalArgumentException("RunController received tag " + e.getTag() + ", it only knows " + STOP
 						+ " (STOP) and " + SAMPLE + " (SAMPLE)");
-			for (ReplicaServer replica : service.getReplicas())
+			for (ReplicaServer replica : service.getReplicas()) {
 				recorder.addSample(replica.sample());
+				for (InferenceRequest inside : replica.requestsInside())
+					DemandLedger.get().recordKv(inside.getRequestId(), simulation.clock(),
+							inside.getCachedTokens(), replica.kvCapacityTokens());
+			}
 			if (simulation.clock() + samplingIntervalSeconds < durationSeconds)
 				schedule(this, samplingIntervalSeconds, SAMPLE);
 		}

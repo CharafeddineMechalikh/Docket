@@ -20,6 +20,7 @@ package com.mechalikh.docket.engine;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -91,6 +92,8 @@ public class InferenceService extends SimEntity {
 	 * fabric serving the whole deployment is one bottleneck.
 	 */
 	protected final AccessLink fabric;
+	/** Per-pair bearers between serving devices, keyed "src->dst". */
+	protected final Map<String, AccessLink> topologyLinks = new HashMap<>();
 	/** Replicas by their device identifier, so that two replicas never share a device silently. */
 	protected final Map<String, ReplicaServer> replicasByDeviceId = new LinkedHashMap<>();
 	/** Policy that decides whether a request enters the service. */
@@ -166,6 +169,19 @@ public class InferenceService extends SimEntity {
 			ExecutionCostModel costModel, AdmissionPolicy admissionPolicy, RoutingPolicy routingPolicy,
 			SchedulingPolicy schedulingPolicy, RequestRecorder recorder, LinkProfile fabric,
 			FidelityPolicy fidelityPolicy) {
+		this(simulation, modelId, specs, costModel, admissionPolicy, routingPolicy, schedulingPolicy,
+				recorder, fabric, java.util.Map.of(), fidelityPolicy);
+	}
+
+	/**
+	 * Creates the service with a per-pair topology for the prefill-to-decode hand-off.
+	 *
+	 * @param topology bearer per {@code "src->dst"} device pair, empty to use the fabric
+	 */
+	public InferenceService(PureEdgeSim simulation, String modelId, List<ReplicaSpec> specs,
+			ExecutionCostModel costModel, AdmissionPolicy admissionPolicy, RoutingPolicy routingPolicy,
+			SchedulingPolicy schedulingPolicy, RequestRecorder recorder, LinkProfile fabric,
+			Map<String, LinkProfile> topology, FidelityPolicy fidelityPolicy) {
 		super(simulation);
 		if (modelId == null || modelId.isEmpty())
 			throw new IllegalArgumentException("A service needs the identifier of the model it serves");
@@ -181,6 +197,9 @@ public class InferenceService extends SimEntity {
 		this.schedulingPolicy = schedulingPolicy;
 		this.recorder = recorder;
 		this.fabric = fabric == null ? null : new AccessLink(fabric);
+		if (topology != null)
+			for (Map.Entry<String, LinkProfile> e : topology.entrySet())
+				topologyLinks.put(e.getKey(), new AccessLink(e.getValue()));
 		// One queue per declared bearer, shared by every replica that names it, so two devices
 		// behind one access point wait on each other. The ledgers are built here rather than
 		// carried in the scenario because a repetition starts with empty links.
@@ -424,6 +443,7 @@ public class InferenceService extends SimEntity {
 		// no replica until a decode device adopts it, exactly as a prompt on an access link carries
 		// no owner before it is delivered. finish() then frees nothing on behalf of the prefill
 		// device, because that device holds nothing any more.
+		int sourceId = request.getReplicaId();
 		request.setReplicaId(-1);
 		ReplicaServer target = routeIn(decodeStage, request);
 		if (target == null) {
@@ -433,12 +453,19 @@ public class InferenceService extends SimEntity {
 			return;
 		}
 		request.transitionTo(RequestState.TRANSFERRING);
-		if (fabric == null) {
+		AccessLink bearer = fabric;
+		if (sourceId >= 0) {
+			ReplicaServer source = replicaById(sourceId);
+			if (source != null)
+				bearer = topologyLinks.getOrDefault(
+						source.getDevice().getId() + "->" + target.getDevice().getId(), fabric);
+		}
+		if (bearer == null) {
 			deliverHandoff(request, target);
 			return;
 		}
 		double bytes = request.getCachedTokens() * model.kvBytesPerToken();
-		double delivery = fabric.sendKvTransfer(bytes, clock);
+		double delivery = bearer.sendKvTransfer(bytes, clock);
 		transferPending.put(request.getRequestId(), new PendingDestination(request, target.getId()));
 		schedule(this, delivery - clock, KV_TRANSFER_DONE, request);
 	}
