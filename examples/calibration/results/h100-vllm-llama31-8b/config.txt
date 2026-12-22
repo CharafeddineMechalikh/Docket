@@ -1,0 +1,23 @@
+experiment  h100-vllm-llama31-8b, 90.0 s, seed 1, 1 repetition(s)
+model       llama-3.1-8b: 8030261248 parameters, 32 layers, hidden 4096, kv 1024 scalars/token, fp16, context 131072 tokens [measured]
+device      h100-sxm: 80.0 GiB, 2149 GB/s, achieved [fp16] 539.7492 TFLOPS [measured]
+deployment  1 replica(s), batch <= 1, prefill chunk 2048 tokens, block 16 tokens, preemption off, deadline abort off
+cost        roofline-calibrated [measured, calibrated]
+quality     linear (token weight 0.00, literature)
+workload    fixed, every 30.000 s; lengths: input=constant, output=constant; prediction=oracle; targets=none
+policies    admission unlimited, routing least-queued, scheduling fcfs
+
+# Provenance of the weakest input: measured
+# Cost model: roofline-calibrated, provenance measured, calibrated=yes, source=vLLM 0.6.4.post1 on H100 SXM, Llama-3.1-8B batch 1, measured 2026-11 (examples/calibration/measurements/vllm-gpu-power-2026-11.csv)
+# WARNING roofline-calibrated applies device coefficients measured by this project; the benchmark is named as the calibration source of every artifact
+# WARNING the arithmetic is still the analytical roofline, so coefficients fitted to one model, one backend and one batch range are applied to every model and to larger batches and steps; the measured label covers only the fitted range
+# WARNING the memory bandwidth is an effective figure: it absorbs kernel inefficiency the roofline does not model, so it is not a hardware datasheet value
+# WARNING weights are charged once per step, which assumes a fused kernel; a backend that re-reads them per layer would be slower
+# WARNING the cache is charged as a full read per step; a paged or sliding-window layout moves fewer bytes
+# Pooled ttft_s: n=3 mean=0.062977 p99=0.062977
+# Pooled e2e_s: n=3 mean=3.953977 p99=3.953977
+# Pooled tpot_s: n=3 mean=0.007614 p99=0.007614
+# Pooled mean_itl_s: n=3 mean=0.007614 p99=0.007614
+# Pooled queueing_s: n=3 mean=0.000000 p99=0.000000
+# Pooled prefill_s: n=3 mean=0.062977 p99=0.062977
+# Pooled decode_s: n=3 mean=3.890999 p99=3.890999

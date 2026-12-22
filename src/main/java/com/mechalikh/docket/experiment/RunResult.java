@@ -956,6 +956,10 @@ public class RunResult {
 		public final double idlePowerWatts;
 		/** Power drawn while executing, in watts. */
 		public final double activePowerWatts;
+		/** Power charged for a prefill step, in watts. */
+		public final double prefillPowerWatts;
+		/** Power charged for a decode iteration, in watts. */
+		public final double decodePowerWatts;
 
 		/**
 		 * Reads the counters of a replica after the run ended.
@@ -986,6 +990,8 @@ public class RunResult {
 			idleSeconds = power.getIdleSeconds();
 			idlePowerWatts = power.idlePowerWatts();
 			activePowerWatts = power.activePowerWatts();
+			prefillPowerWatts = power.prefillPowerWatts();
+			decodePowerWatts = power.decodePowerWatts();
 		}
 
 		/**

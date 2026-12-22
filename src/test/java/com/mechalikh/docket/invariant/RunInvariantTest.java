@@ -95,7 +95,8 @@ class RunInvariantTest {
 			assertTrue(replica.totalBlocks >= 1);
 			chargedSeconds += replica.activeSeconds + replica.idleSeconds;
 			idleFloor += replica.idlePowerWatts * duration;
-			activeCeil += replica.activePowerWatts * (replica.activeSeconds + replica.idleSeconds);
+			activeCeil += Math.max(replica.activePowerWatts, Math.max(replica.prefillPowerWatts,
+					replica.decodePowerWatts)) * (replica.activeSeconds + replica.idleSeconds);
 			replicaEnergy += replica.totalEnergyJoule;
 			replicaActiveEnergy += replica.activeEnergyJoule;
 			assertEquals(replica.activeEnergyJoule + replica.idleEnergyJoule, replica.totalEnergyJoule, 1e-6);

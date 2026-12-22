@@ -53,6 +53,10 @@ public class GpuProfile {
 	protected double idlePowerWatts;
 	/** Power drawn while the device executes, in watts. */
 	protected double activePowerWatts;
+	/** Power drawn during a prefill step, in watts, {@code NaN} to use the active power. */
+	protected double prefillPowerWatts = Double.NaN;
+	/** Power drawn during a decode iteration, in watts, {@code NaN} to use the active power. */
+	protected double decodePowerWatts = Double.NaN;
 	/** Time the runtime spends launching the kernels of one decode iteration, in seconds. */
 	protected double kernelLaunchOverheadSeconds = 0;
 	/** Where the numbers of this profile come from. */
@@ -154,8 +158,26 @@ public class GpuProfile {
 		if (activePowerWatts < idlePowerWatts)
 			throw new IllegalArgumentException("Device \"" + id + "\": the active power (" + activePowerWatts
 					+ " W) is below the idle power (" + idlePowerWatts + " W)");
+		if (Double.isNaN(prefillPowerWatts) != Double.isNaN(decodePowerWatts))
+			throw new IllegalArgumentException("Device \"" + id
+					+ "\": declare both prefillPowerWatts and decodePowerWatts, or neither");
+		checkPhasePower("prefill", getPrefillPowerWatts());
+		checkPhasePower("decode", getDecodePowerWatts());
 		if (kernelLaunchOverheadSeconds < 0)
 			throw new IllegalArgumentException("Device \"" + id + "\": overheads cannot be negative");
+	}
+
+	/**
+	 * Checks the power of one phase against the idle floor.
+	 *
+	 * @param phase the phase, for the error message
+	 * @param watts its power
+	 * @throws IllegalArgumentException when the power is not finite or is below the idle power
+	 */
+	private void checkPhasePower(String phase, double watts) {
+		if (Double.isInfinite(watts) || watts < idlePowerWatts)
+			throw new IllegalArgumentException("Device \"" + id + "\": the " + phase + " power (" + watts
+					+ " W) must be finite and not below the idle power (" + idlePowerWatts + " W)");
 	}
 
 	/**
@@ -193,6 +215,8 @@ public class GpuProfile {
 		copy.peakTeraFlopsByPrecision = new LinkedHashMap<>(peakTeraFlopsByPrecision);
 		copy.idlePowerWatts = idlePowerWatts;
 		copy.activePowerWatts = activePowerWatts;
+		copy.prefillPowerWatts = prefillPowerWatts;
+		copy.decodePowerWatts = decodePowerWatts;
 		copy.kernelLaunchOverheadSeconds = kernelLaunchOverheadSeconds;
 		copy.provenance = provenance;
 		copy.note = note;
@@ -377,6 +401,48 @@ public class GpuProfile {
 	 */
 	public GpuProfile setActivePowerWatts(double activePowerWatts) {
 		this.activePowerWatts = activePowerWatts;
+		return this;
+	}
+
+	/**
+	 * Returns the power the device draws during a prefill step, in watts.
+	 *
+	 * @return prefill power in watts, the active power when none was declared
+	 */
+	public double getPrefillPowerWatts() {
+		return Double.isNaN(prefillPowerWatts) ? activePowerWatts : prefillPowerWatts;
+	}
+
+	/**
+	 * Sets the power the device draws during a prefill step.
+	 *
+	 * @param prefillPowerWatts prefill power in watts, not below the idle power, or {@code NaN} to
+	 *                          use the active power
+	 * @return this profile
+	 */
+	public GpuProfile setPrefillPowerWatts(double prefillPowerWatts) {
+		this.prefillPowerWatts = prefillPowerWatts;
+		return this;
+	}
+
+	/**
+	 * Returns the power the device draws during a decode iteration, in watts.
+	 *
+	 * @return decode power in watts, the active power when none was declared
+	 */
+	public double getDecodePowerWatts() {
+		return Double.isNaN(decodePowerWatts) ? activePowerWatts : decodePowerWatts;
+	}
+
+	/**
+	 * Sets the power the device draws during a decode iteration.
+	 *
+	 * @param decodePowerWatts decode power in watts, not below the idle power, or {@code NaN} to
+	 *                         use the active power
+	 * @return this profile
+	 */
+	public GpuProfile setDecodePowerWatts(double decodePowerWatts) {
+		this.decodePowerWatts = decodePowerWatts;
 		return this;
 	}
 

@@ -13,10 +13,10 @@ cache with block rounding, and preemption with recompute.
 
 > **Read the numbers as a check of the mechanics, never as a prediction about hardware.** Almost
 > every figure this repository ships is produced by a synthetic, uncalibrated cost model and a
-> synthetic device; the one exception is the laptop-CPU calibration in
-> [examples/calibration](examples/calibration/README.md), which measures service time on that CPU
-> and nothing on a GPU. No scenario here should be quoted as "what an H100 does". See
-> [Provenance and limits](#provenance-and-limits).
+> synthetic device; the exceptions are the calibrations in
+> [examples/calibration](examples/calibration/README.md), which cover one laptop CPU, one T4 and
+> one H100 scenario, each for one model at batch 1. No scenario here should be quoted as "what an
+> H100 does". See [Provenance and limits](#provenance-and-limits).
 
 Contents:
 
@@ -86,7 +86,8 @@ Supported today:
   storage precision from the compute precision and charges dequantization flops and expansion bytes;
 - per-request metrics: TTFT, TPOT, mean and max inter-token latency, end-to-end, queueing,
   prefill, decode, uplink and downlink time;
-- energy from a two-level power model (idle plus active), integrated over simulated time;
+- energy from a constant-power model (idle, and active or prefill and decode), integrated over
+  simulated time;
 - per-service-class SLO attainment and goodput;
 - five arrival patterns, sixteen length distributions and CSV trace replay, with four public serving
   traces replayed under [examples/real-traces](examples/real-traces/README.md);
@@ -105,10 +106,10 @@ Not in this stage:
 - multi-GPU or multi-node parallelism of one model, tensor or pipeline parallelism;
 - disaggregation across physical nodes: the two pools share one simulated site, so the hand-off is a
   modelled queue on an invented fabric, not a measured inter-node hop;
-- calibration of the roofline or power model against an accelerator, or of power against any
-  engine (the laptop-CPU calibration covers service time on that CPU only), and calibration of a
-  bearer against a measurement campaign. The three opt-in mechanisms above are analytical, so their
-  figures are estimates unless a scenario supplies a measured calibration source.
+- calibration of the roofline or power model beyond the single-model scenarios in
+  [examples/calibration](examples/calibration/README.md), and calibration of a bearer against a
+  measurement campaign. The three opt-in mechanisms above are analytical, so their figures are
+  estimates unless a scenario supplies a measured calibration source.
 
 ## Requirements and build
 
@@ -423,10 +424,12 @@ only when its key is set.
 
 ### Energy
 
-The device is modelled with two constant power levels. Active seconds are charged at
+The device is modelled with constant power levels. Active seconds are charged at
 `device.activePowerWatts`, idle seconds at `device.idlePowerWatts`, and the sum is integrated over
-simulated time. Per-request energy is the share of the active interval during which the request
-occupied the device, so the per-request rows sum to the device total by construction.
+simulated time. A device may declare `device.prefillPowerWatts` and `device.decodePowerWatts` to
+charge the two kinds of step separately. Per-request energy is the share of the active interval
+during which the request occupied the device, so the per-request rows sum to the device total by
+construction.
 
 ### Determinism
 
@@ -509,6 +512,8 @@ invocation.
 | `device.peakTFLOPS.<precision>` | none | Published peak, informational only |
 | `device.idlePowerWatts` | `0` | Power when no sequence runs |
 | `device.activePowerWatts` | `0` | Power while at least one sequence runs |
+| `device.prefillPowerWatts` | `device.activePowerWatts` | Power during a prefill step; declare both phases or neither |
+| `device.decodePowerWatts` | `device.activePowerWatts` | Power during a decode iteration; declare both phases or neither |
 | `device.kernelLaunchOverheadMs` | `0` | Fixed per-step launch cost |
 | `device.provenance` | `synthetic` | `synthetic`, `literature` or `measured` |
 | `device.note` | empty | Free-form note echoed into the artifacts |
@@ -1140,7 +1145,7 @@ Docket/
     │   ├── policy/               admission, routing and scheduling strategies
     │   ├── memory/               memory split and paged KV pool
     │   ├── cost/                 roofline model and its estimate
-    │   ├── power/                two-level power integration
+    │   ├── power/                constant-power integration
     │   ├── metrics/              per-request recording, samples, percentiles, SLO
     │   └── experiment/           runner, run result and report
     └── test/java/com/mechalikh/docket/
@@ -1192,6 +1197,10 @@ effort. Items marked `1.1` shipped after the 1.1.0 release and are part of the c
 - [x] A paged KV cache with whole-block round-up, admission guards and preemption by recompute.
 - [x] Per-request latency metrics, plus per-service-class SLO attainment and goodput.
 - [x] Energy from a two-level power model, integrated over simulated time.
+- [x] Separate prefill and decode power, fitted to vLLM on A100, H100 and H200 and checked on
+      held-out models and boards
+      ([calibration example](examples/calibration/README.md#prefill-and-decode-power)). Batch 1 to 16
+      and one engine version only.
 - [x] Five arrival patterns, sixteen length distributions, and CSV trace replay.
 - [x] Four public serving traces replayed under [examples/real-traces](examples/real-traces/README.md),
       each 2,000 requests long.
@@ -1229,8 +1238,8 @@ place.
 The numbers describe mechanisms, not hardware. Four public traces carry measured arrivals; the
 agentic stream of Example 14 and the example workloads are generated. Latency and throughput come
 from an analytical roofline whose service-time coefficient is fitted to one laptop CPU in one
-example, and no power figure is calibrated. Until the items below are done, no result here,
-including the trace replays and the Example 14 check, is a statement about a deployment.
+example, and power is fitted only in the T4 and H100 calibration scenarios. Until the items below
+are done, no result here, including the trace replays and the Example 14 check, is a statement about a deployment.
 
 The engine underneath is used narrowly but genuinely. Of PureEdgeSim 6.1, Docket imports four
 packages: `simulationengine` (the clock, the event queue and `SimEntity`), `distribution` (the
@@ -1249,8 +1258,6 @@ merely waiting.
 
 ### Next, evidence first
 
-- [ ] Calibrate the power model against one serving engine on one device, so energy figures stop
-      being synthetic and the provenance lattice flips for the whole run.
 - [ ] Publish a sensitivity sweep over the WAN hop, the edge/cloud throughput ratio and the batch
       ceilings, so the Example 14 crossover is a property of the regime and not of round-number
       coefficients.

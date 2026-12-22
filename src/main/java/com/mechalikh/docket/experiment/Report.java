@@ -239,19 +239,20 @@ public class Report {
 		lines.add("repetition,replica_id,model_id,device_id,device_type,prefill_steps,"
 				+ "decode_iterations,mean_batch,peak_batch,preemptions,cache_refusals,stalled_steps,"
 				+ "total_blocks,peak_cache_occupancy,capacity_tokens,utilisation,active_seconds,"
-				+ "idle_seconds,energy_j,energy_wh,idle_power_w,active_power_w");
+				+ "idle_seconds,energy_j,energy_wh,idle_power_w,active_power_w,"
+				+ "prefill_power_w,decode_power_w");
 		for (RunResult run : runs) {
 			for (RunResult.ReplicaStats r : run.getReplicaStats()) {
 				com.mechalikh.docket.domain.GpuProfile dev = scenario.getDeviceProfiles().get(r.deviceId);
 				String type = dev == null ? "" : dev.getDeviceType();
 				lines.add(String.format(Locale.ROOT,
-						"%d,%d,%s,%s,%s,%d,%d,%.3f,%d,%d,%d,%d,%d,%.4f,%d,%.6f,%.3f,%.3f,%.3f,%.6f,%.1f,%.1f",
+						"%d,%d,%s,%s,%s,%d,%d,%.3f,%d,%d,%d,%d,%d,%.4f,%d,%.6f,%.3f,%.3f,%.3f,%.6f,%.1f,%.1f,%.1f,%.1f",
 						run.getRepetition(), r.replicaId, r.modelId, r.deviceId, type,
 						r.prefillSteps, r.decodeIterations, r.meanBatchSize, r.peakBatchSize,
 						r.preemptions, r.cacheRefusals, r.stalledSteps, r.totalBlocks,
 						r.peakCacheOccupancy, r.capacityTokens, r.utilisation, r.activeSeconds,
 						r.idleSeconds, r.totalEnergyJoule, r.totalEnergyJoule / 3600.0,
-						r.idlePowerWatts, r.activePowerWatts));
+						r.idlePowerWatts, r.activePowerWatts, r.prefillPowerWatts, r.decodePowerWatts));
 			}
 		}
 		return lines;

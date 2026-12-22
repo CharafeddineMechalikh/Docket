@@ -141,7 +141,9 @@ Byte-per-scalar defaults: `fp32` and `tf32` 4; `fp16` and `bf16` 2; `fp8` and `i
 | `device.achievedTFLOPS.<precision>` | required, at least one | Positive; `<precision>` must cover `model.precision` |
 | `device.peakTFLOPS.<precision>` | none | Positive; informational, never used as a divisor |
 | `device.idlePowerWatts` | `0` | Zero or more |
-| `device.activePowerWatts` | `0` | Zero or more; if zero, energy is not modelled |
+| `device.activePowerWatts` | `0` | Not below the idle power, even when the phase powers are set; if every power is zero, energy is not modelled |
+| `device.prefillPowerWatts` | `device.activePowerWatts` | Not below the idle power; declared together with `device.decodePowerWatts` |
+| `device.decodePowerWatts` | `device.activePowerWatts` | Not below the idle power; declared together with `device.prefillPowerWatts` |
 | `device.kernelLaunchOverheadMs` | `0` | Zero or more, converted to seconds |
 | `device.provenance` | `synthetic` | `synthetic`, `literature` or `measured` |
 | `device.note` | empty | Free text, echoed into the artifacts |

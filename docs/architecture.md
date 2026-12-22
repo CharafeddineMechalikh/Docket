@@ -217,8 +217,8 @@ state cannot be entered twice. Terminal states are `COMPLETED`, `REJECTED`, `TIM
 Simulated time advances by scheduling the end of the current step. Between two steps the device is
 idle. The replica integrates energy over the intervals it knows about:
 
-- an active interval is charged at `device.activePowerWatts` and split across the sequences that
-  occupied the device during it;
+- an active interval is charged at `device.activePowerWatts`, or at the prefill or decode power when
+  the device declares them, and split across the sequences that occupied the device during it;
 - an idle interval is charged at `device.idlePowerWatts` and attributed to the device, not to a
   request.
 

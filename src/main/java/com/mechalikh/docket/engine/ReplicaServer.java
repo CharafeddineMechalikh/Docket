@@ -977,7 +977,8 @@ public class ReplicaServer extends SimEntity {
 	}
 
 	/**
-	 * Charges the energy of a step to the sequences that took part in it, splitting it equally.
+	 * Charges the energy of a decode iteration to the sequences that took part in it, splitting it
+	 * equally.
 	 * <p>
 	 * A step is charged at the instant it is scheduled, over its whole predicted duration, so no
 	 * interval overlaps another: the device executes one step at a time.
@@ -987,7 +988,7 @@ public class ReplicaServer extends SimEntity {
 	 */
 	protected void chargeEnergyOfStep(double seconds, List<InferenceRequest> participants) {
 		openStep(seconds);
-		double joule = power.recordActive(seconds);
+		double joule = power.recordDecode(seconds);
 		for (InferenceRequest request : participants)
 			request.addEnergyJoule(GpuPowerModel.shareOf(joule, 1, participants.size()));
 	}
@@ -1012,14 +1013,14 @@ public class ReplicaServer extends SimEntity {
 	}
 
 	/**
-	 * Charges the energy of a step to one request.
+	 * Charges the energy of a prefill step to the request it reads.
 	 *
 	 * @param seconds duration of the step
 	 * @param request the request executing
 	 */
 	protected void chargeEnergyOfStep(double seconds, InferenceRequest request) {
 		openStep(seconds);
-		request.addEnergyJoule(power.recordActive(seconds));
+		request.addEnergyJoule(power.recordPrefill(seconds));
 	}
 
 	/**
