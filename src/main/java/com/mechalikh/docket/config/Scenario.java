@@ -791,6 +791,10 @@ public class Scenario {
 		plan.setTpotTargetSeconds(settings.number("workload.tpotTargetSeconds", 0));
 		plan.setCancellationDelaySeconds(settings.number("workload.cancellationDelaySeconds", 0));
 		plan.setReasoningTokens(settings.integer("workload.reasoningTokens", 0));
+		String reasoningDist = settings.text("workload.reasoningDistribution.name", "");
+		if (!reasoningDist.isEmpty())
+			plan.setReasoningDistribution(reasoningDist,
+					settings.distributionAttributes("workload.reasoningDistribution"));
 		plan.setAgenticProbability(settings.number("workload.agentic.probability", 0));
 		plan.setAgenticToolCalls(settings.integer("workload.agentic.toolCalls", 0));
 		String toolCallsDist = settings.text("workload.agentic.toolCallsDistribution.name", "");

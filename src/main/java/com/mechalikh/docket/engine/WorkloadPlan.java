@@ -244,6 +244,12 @@ public class WorkloadPlan {
 	// --- Reasoning / thinking ---
 	/** Hidden reasoning (thinking) tokens generated in addition to visible answer tokens (0 = disabled). */
 	protected int reasoningTokens = 0;
+	/** Name of the reasoning-length distribution, kept so a run can rebuild its sampler. */
+	protected String reasoningDistributionName;
+	/** Attributes of the reasoning-length distribution. */
+	protected Map<String, String> reasoningDistributionAttributes = Collections.emptyMap();
+	/** Sampler of per-request reasoning lengths, {@code null} to use the fixed value. */
+	protected Distribution reasoningLength;
 
 	// --- Agentic (tool-call) workload ---
 	/** Probability that a generated request is agentic (0 disables). */
@@ -442,7 +448,9 @@ public class WorkloadPlan {
 			out.append(outputLength == null ? "trace" : outputLength.getName());
 		out.append("; prediction=").append(prediction.label);
 		out.append("; targets=").append(targetSummary());
-		if (reasoningTokens > 0)
+		if (reasoningDistributionName != null)
+			out.append(", reasoning=").append(reasoningDistributionName);
+		else if (reasoningTokens > 0)
 			out.append(", reasoningTokens=").append(reasoningTokens);
 		if (agenticProbability > 0 && (agenticToolCalls > 0 || agenticToolCallsDistributionName != null)) {
 			String toolTok = agenticToolResultTokensDistributionName == null ? String.valueOf(agenticToolResultTokens)
@@ -769,6 +777,8 @@ public class WorkloadPlan {
 		copy.outputDistributionName = outputDistributionName;
 		copy.outputDistributionAttributes = outputDistributionAttributes;
 		copy.reasoningTokens = reasoningTokens;
+		copy.reasoningDistributionName = reasoningDistributionName;
+		copy.reasoningDistributionAttributes = reasoningDistributionAttributes;
 		copy.agenticProbability = agenticProbability;
 		copy.agenticToolCalls = agenticToolCalls;
 		copy.agenticToolCallsDistributionName = agenticToolCallsDistributionName;
@@ -791,6 +801,8 @@ public class WorkloadPlan {
 				inputDistributionAttributes);
 		copy.outputLength = outputDistributionName == null ? outputLength : build(outputDistributionName,
 				outputDistributionAttributes);
+		copy.reasoningLength = reasoningDistributionName == null ? reasoningLength
+				: build(reasoningDistributionName, reasoningDistributionAttributes);
 		return copy;
 	}
 
@@ -1265,6 +1277,32 @@ public class WorkloadPlan {
 
 	public int getReasoningTokens() { return reasoningTokens; }
 	public WorkloadPlan setReasoningTokens(int v) { this.reasoningTokens = Math.max(0, v); return this; }
+	/**
+	 * Returns the sampler of per-request reasoning lengths.
+	 *
+	 * @return the distribution, {@code null} when every request uses the fixed value
+	 */
+	public Distribution getReasoningLength() { return reasoningLength; }
+	/**
+	 * Declares the reasoning length by distribution name and attributes, rebuilt for each
+	 * repetition as the prompt and output lengths are.
+	 *
+	 * @param name       the PureEdgeSim distribution name
+	 * @param attributes its parameters, copied
+	 * @return this plan
+	 */
+	public WorkloadPlan setReasoningDistribution(String name, Map<String, String> attributes) {
+		this.reasoningDistributionName = name;
+		this.reasoningDistributionAttributes = copy(attributes);
+		this.reasoningLength = build(name, this.reasoningDistributionAttributes);
+		return this;
+	}
+	/** Samples reasoning tokens for one generated request (fixed fallback when no distribution). */
+	public int sampleReasoningTokens() {
+		if (reasoningLength == null)
+			return reasoningTokens;
+		return Math.max(0, (int) Math.round(reasoningLength.sample()));
+	}
 	public double getAgenticProbability() { return agenticProbability; }
 	public WorkloadPlan setAgenticProbability(double v) { this.agenticProbability = v; return this; }
 	public int getAgenticToolCalls() { return agenticToolCalls; }

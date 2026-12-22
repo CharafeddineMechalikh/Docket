@@ -251,7 +251,13 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 
 	/** Stamps reasoning (thinking) and agentic tool-call behavior on a request, preferring trace values when present. */
 	protected void applyReasoningAndAgentic(InferenceRequest request, com.mechalikh.docket.domain.TraceRecord row) {
-		int reasoning = (row != null && row.reasoningTokens() >= 0) ? row.reasoningTokens() : plan.getReasoningTokens();
+		int reasoning;
+		if (row != null && row.reasoningTokens() >= 0)
+			reasoning = row.reasoningTokens();
+		else if (row == null)
+			reasoning = plan.sampleReasoningTokens();
+		else
+			reasoning = plan.getReasoningTokens();
 		if (reasoning > 0)
 			request.setReasoningTokens(reasoning);
 

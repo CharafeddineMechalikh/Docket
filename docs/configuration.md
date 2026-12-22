@@ -393,6 +393,8 @@ The first rate is the default; at minute 1 the rate becomes 30, at minute 2 it b
 | `workload.outputJitterTokens` | `0` | Zero or more; uniform jitter around the correlated length |
 | `workload.maxOutputTokens` | `4096` | At least 1; hard cap applied after every draw |
 | `workload.reasoningTokens` | `0` | Zero or more; hidden thinking/reasoning tokens generated in addition to visible answer tokens (consume decode + KV cache) |
+| `workload.reasoningDistribution.name` | none | Same names as the input/output distributions; when set, each generated request draws its hidden reasoning length from it instead of using the fixed `reasoningTokens` |
+| `workload.reasoningDistribution.<attribute>` | none | Attribute of that distribution, plus optional `min`, `max` |
 
 If an output distribution is given it wins; otherwise the output is `ratio x prompt`, with optional
 jitter, clamped to `[1, maxOutputTokens]`. `reasoningTokens` models hidden chain-of-thought/thinking:
