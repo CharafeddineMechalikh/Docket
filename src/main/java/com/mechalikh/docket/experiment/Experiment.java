@@ -115,8 +115,10 @@ public class Experiment {
 				scenario.getReplicas(), scenario.getCost(), scenario.getAdmission(), scenario.getRouting(),
 				scenario.getScheduling(), recorder, scenario.getKvFabric(), scenario.getTopology(), scenario.getFidelity());
 		WorkloadSource source = new WorkloadSource(simulation, plan, service);
-		RunController controller = new RunController(simulation, service, recorder,
-				scenario.getDurationSeconds(), scenario.getSamplingIntervalSeconds());
+		boolean drain = "true".equalsIgnoreCase(scenario.getSettings().raw("experiment.drainAtHorizon"));
+		double drainMax = scenario.getSettings().number("experiment.drainMaxSeconds", 300.0);
+		RunController controller = new RunController(simulation, service, source, recorder,
+				scenario.getDurationSeconds(), scenario.getSamplingIntervalSeconds(), drain, drainMax);
 
 		simulation.start();
 		double end = simulation.clock();
@@ -205,11 +207,19 @@ public class Experiment {
 		protected static final int STOP = 40;
 		/** Tag that takes one sample from every replica. */
 		protected static final int SAMPLE = 41;
+		/** Tag that checks whether a drain-to-completion run is empty. */
+		protected static final int DRAIN_CHECK = 42;
 
 		/** Service whose replicas are sampled and whose requests are left running at the horizon. */
 		protected final InferenceService service;
+		/** Workload source, closed at the horizon when draining. */
+		protected final WorkloadSource source;
 		/** Sink the samples are added to. */
 		protected final RequestRecorder recorder;
+		/** Whether the run continues past the arrival horizon until all work is terminal. */
+		protected final boolean drain;
+		/** Upper bound on simulated drain time, after which remaining work is censored. */
+		protected final double drainMaxSeconds;
 		/** Simulated instant the repetition ends. */
 		protected final double durationSeconds;
 		/** Period of the samples, zero or NaN when sampling is off. */
@@ -224,13 +234,17 @@ public class Experiment {
 		 * @param durationSeconds        simulated horizon, positive
 		 * @param samplingIntervalSeconds sampling period, zero or negative to disable sampling
 		 */
-		protected RunController(PureEdgeSim simulation, InferenceService service, RequestRecorder recorder,
-				double durationSeconds, double samplingIntervalSeconds) {
+		protected RunController(PureEdgeSim simulation, InferenceService service, WorkloadSource source,
+				RequestRecorder recorder, double durationSeconds, double samplingIntervalSeconds,
+				boolean drain, double drainMaxSeconds) {
 			super(simulation);
 			if (durationSeconds <= 0 || Double.isNaN(durationSeconds))
 				throw new IllegalArgumentException("A repetition needs a positive simulated duration, found "
 						+ durationSeconds);
 			this.service = service;
+			this.source = source;
+			this.drain = drain;
+			this.drainMaxSeconds = drainMaxSeconds;
 			this.recorder = recorder;
 			this.durationSeconds = durationSeconds;
 			this.samplingIntervalSeconds = samplingIntervalSeconds;
@@ -252,12 +266,29 @@ public class Experiment {
 		@Override
 		protected void processEvent(Event e) {
 			if (e.getTag() == STOP) {
-				simulation.terminate();
+				if (!drain) {
+					simulation.terminate();
+					return;
+				}
+				source.closeArrivals();
+				schedule(this, 0.01, DRAIN_CHECK);
+				return;
+			}
+			if (e.getTag() == DRAIN_CHECK) {
+				boolean busy = false;
+				for (ReplicaServer replica : service.getReplicas())
+					busy |= replica.hasWork();
+				boolean terminal = service.getArrivedRequests() == service.getFinishedRequests() && !busy;
+				if (terminal || simulation.clock() >= durationSeconds + drainMaxSeconds)
+					simulation.terminate();
+				else
+					schedule(this, 0.01, DRAIN_CHECK);
 				return;
 			}
 			if (e.getTag() != SAMPLE)
-				throw new IllegalArgumentException("RunController received tag " + e.getTag() + ", it only knows " + STOP
-						+ " (STOP) and " + SAMPLE + " (SAMPLE)");
+				throw new IllegalArgumentException("RunController received tag " + e.getTag()
+						+ ", it only knows " + STOP + " (STOP), " + SAMPLE + " (SAMPLE) and "
+						+ DRAIN_CHECK + " (DRAIN_CHECK)");
 			for (ReplicaServer replica : service.getReplicas()) {
 				recorder.addSample(replica.sample());
 				for (InferenceRequest inside : replica.requestsInside())

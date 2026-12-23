@@ -3,6 +3,7 @@ import com.mechalikh.docket.cost.RooflineAnalyticalCostModel;
 import com.mechalikh.docket.domain.GpuProfile;
 import com.mechalikh.docket.domain.ModelProfile;
 import com.mechalikh.docket.domain.Parallelism;
+import com.mechalikh.docket.memory.GpuMemoryManager;
 import java.util.Locale;
 
 /**
@@ -33,11 +34,13 @@ public class ParallelismProbe {
 		GpuProfile device = device();
 		DecodeBatch batch = DecodeBatch.uniform(4, 512);
 		System.out.println("tp,pp,devices,device_flops,aggregate_flops,device_bytes,aggregate_bytes,"
-				+ "comm_bytes_per_device,step_ms");
+				+ "comm_bytes_per_device,step_ms,weights_bytes_per_device,kv_bytes_per_token_per_device,"
+				+ "pool_bytes_per_device,blocks_per_device,capacity_tokens_per_device,aggregate_capacity_tokens");
 		for (int tp : new int[] { 1, 2, 4 })
 			for (int pp : new int[] { 1, 2 }) {
 				Parallelism p = new Parallelism(tp, pp);
 				ModelProfile model = model(p);
+				p.validate(model);
 				int devices = p.deviceCount();
 				double deviceFlops = cost.decodeFlops(model, batch);
 				double deviceBytes = cost.decodeBytes(model, batch);
@@ -45,8 +48,16 @@ public class ParallelismProbe {
 				double comm = p.allReduceBytes(elements, model.getBytesPerParameter())
 						+ p.pipelineHandoffBytes(batch.sequences(), model);
 				double stepMs = cost.decodeIteration(model, device, batch).seconds() * 1000.0;
-				System.out.printf(Locale.ROOT, "%d,%d,%d,%.6e,%.6e,%.6e,%.6e,%.6e,%.6f%n", tp, pp, devices,
-						deviceFlops, deviceFlops * devices, deviceBytes, deviceBytes * devices, comm, stepMs);
+				GpuMemoryManager memory = GpuMemoryManager.of(device, model);
+				int tokensPerBlock = 16;
+				long blocks = (long) Math.floor(memory.kvPoolBytes()
+						/ (GpuMemoryManager.kvBytesPerToken(model) * tokensPerBlock));
+				System.out.printf(Locale.ROOT,
+						"%d,%d,%d,%.6e,%.6e,%.6e,%.6e,%.6e,%.6f,%.0f,%.0f,%.0f,%d,%d,%d%n",
+						tp, pp, devices, deviceFlops, deviceFlops * devices, deviceBytes,
+						deviceBytes * devices, comm, stepMs, memory.getWeightsBytes(),
+						GpuMemoryManager.kvBytesPerToken(model), memory.kvPoolBytes(), blocks,
+						blocks * tokensPerBlock, blocks * tokensPerBlock * devices);
 			}
 	}
 }
