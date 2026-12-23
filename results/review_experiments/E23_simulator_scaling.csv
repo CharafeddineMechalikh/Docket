@@ -1,0 +1,5 @@
+requests_target,replicas,requests_offered,requests_completed,decode_iterations,prefill_steps,wall_seconds,peak_rss_mb
+2000,1,1961,1921,286885,4359,12.295,177.7
+10000,1,9943,9739,1463634,21933,18.665,272.3
+25000,1,24941,24467,3657255,55134,29.482,385.6
+10000,4,9943,9739,2091142,21933,23.682,271.7
