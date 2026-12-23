@@ -143,6 +143,56 @@ public class ReplicaSpec {
 	}
 
 	/**
+	 * What a request does with its KV reservation while it waits for a tool result.
+	 * <p>
+	 * Retaining models a serving stack that keeps request state across the pause.
+	 * Releasing is a controlled analytical ablation: memory is freed for other
+	 * work, but the resumed request must prefill its context again.
+	 */
+	public enum ToolWaitCachePolicy {
+		/** Keep the KV blocks allocated while the request is parked. */
+		RETAIN("retain"),
+		/** Free the KV blocks while parked and recompute them after the result. */
+		RELEASE("release");
+
+		/** Label written to the artifacts. */
+		private final String label;
+
+		ToolWaitCachePolicy(String label) {
+			this.label = label;
+		}
+
+		/**
+		 * Returns the configuration name.
+		 *
+		 * @return the label
+		 */
+		public String label() {
+			return label;
+		}
+
+		/**
+		 * Finds a policy by its configuration name.
+		 *
+		 * @param value the configured name, case insensitive
+		 * @return the policy
+		 * @throws IllegalArgumentException when no policy matches
+		 */
+		public static ToolWaitCachePolicy from(String value) {
+			for (ToolWaitCachePolicy policy : values())
+				if (policy.label.equalsIgnoreCase(value.trim()))
+					return policy;
+			throw new IllegalArgumentException("Unknown tool-wait cache policy \"" + value
+					+ "\"; use retain or release");
+		}
+
+		@Override
+		public String toString() {
+			return label;
+		}
+	}
+
+	/**
 	 * Which phase the scheduler starts when both a prefill chunk and a decode iteration are ready.
 	 * <p>
 	 * The default prioritises prefill, which is the behaviour the published experiments use. The
@@ -239,6 +289,11 @@ public class ReplicaSpec {
 	 * identical at {@code modelId, promptLength, session}; off by default.
 	 */
 	protected boolean prefixCache = false;
+	/**
+	 * Whether a request keeps its KV reservation while waiting for a tool result.
+	 * Retain is the serving behavior; release is a controlled ablation.
+	 */
+	protected ToolWaitCachePolicy toolWaitCachePolicy = ToolWaitCachePolicy.RETAIN;
 
 	/**
 	 * Checks that the deployment can run.
@@ -690,6 +745,32 @@ public class ReplicaSpec {
 	 */
 	public ReplicaSpec setPrefixCache(boolean prefixCache) {
 		this.prefixCache = prefixCache;
+		return this;
+	}
+
+	/**
+	 * Returns what happens to a request's KV reservation while it waits for a tool.
+	 *
+	 * @return the configured tool-wait cache policy
+	 */
+	public ToolWaitCachePolicy getToolWaitCachePolicy() {
+		return toolWaitCachePolicy;
+	}
+
+	/**
+	 * Chooses whether a tool-waiting request keeps or releases its KV reservation.
+	 * <p>
+	 * Retaining is the default because the context is needed again after the
+	 * result. Releasing is a controlled ablation: it frees memory during the wait
+	 * but forces the resumed request to prefill its context again.
+	 *
+	 * @param toolWaitCachePolicy the policy
+	 * @return this spec
+	 */
+	public ReplicaSpec setToolWaitCachePolicy(ToolWaitCachePolicy toolWaitCachePolicy) {
+		if (toolWaitCachePolicy == null)
+			throw new IllegalArgumentException("A tool-wait cache policy is required");
+		this.toolWaitCachePolicy = toolWaitCachePolicy;
 		return this;
 	}
 

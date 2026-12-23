@@ -158,6 +158,10 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	protected int toolResultTokens;
 	/** Simulated tool execution latency per call, in seconds. */
 	protected double toolLatencySeconds;
+	/** Per-call result sizes, empty when every call uses {@link #toolResultTokens}. */
+	protected int[] toolResultTokensPerCall = new int[0];
+	/** Per-call waits, empty when every call uses {@link #toolLatencySeconds}. */
+	protected double[] toolLatencySecondsPerCall = new double[0];
 	/** Total generation tokens (reasoning+answer) per round before a tool call. */
 	protected int tokensPerToolRound;
 	/** Tool calls completed so far. */
@@ -168,6 +172,12 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	protected int toolContextTokens;
 	/** Total time spent waiting for tool execution, in seconds. */
 	protected double toolWaitSeconds;
+	/**
+	 * Context length the placement feasibility filter may use, set by the workload
+	 * from an oracle, forecast or conservative estimate; negative means unset and
+	 * the filter falls back to the request's planned final context.
+	 */
+	protected int admissionContextTokens = -1;
 
 	/**
 	 * Creates a request for the given model and prompt length.
@@ -258,8 +268,21 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	 */
 	public int finalContextTokens(boolean usePrediction) {
 		int output = Math.min(maxOutputTokens, usePrediction ? predictedOutputTokens : outputTokens);
-		int toolContext = Math.max(0, totalToolCalls) * Math.max(0, toolResultTokens);
-		return inputTokens + Math.max(1, output) + Math.max(0, reasoningTokens) + toolContext;
+		return inputTokens + Math.max(1, output) + Math.max(0, reasoningTokens) + plannedToolContextTokens();
+	}
+
+	/**
+	 * Total context the planned tool results are expected to add, using the per-call
+	 * sizes where the workload recorded them and the aggregate size otherwise.
+	 *
+	 * @return tool-result tokens over all planned calls
+	 */
+	public int plannedToolContextTokens() {
+		int calls = Math.max(0, totalToolCalls);
+		int sum = 0;
+		for (int i = 0; i < calls; i++)
+			sum += Math.max(0, toolResultTokensForCall(i));
+		return sum;
 	}
 
 	/**
@@ -272,8 +295,7 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	 */
 	public int expectedTotalTokens(boolean usePrediction) {
 		int output = Math.min(maxOutputTokens, usePrediction ? predictedOutputTokens : outputTokens);
-		int toolContext = Math.max(0, totalToolCalls) * Math.max(0, toolResultTokens);
-		return inputTokens + Math.max(1, output) + Math.max(0, reasoningTokens) + toolContext;
+		return inputTokens + Math.max(1, output) + Math.max(0, reasoningTokens) + plannedToolContextTokens();
 	}
 
 	/**
@@ -1207,6 +1229,73 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	public double getToolWaitSeconds() { return toolWaitSeconds; }
 	public void addToolWaitSeconds(double s) { if (s > 0) toolWaitSeconds += s; }
 
+	/**
+	 * Returns the context length the placement filter may use.
+	 *
+	 * @return tokens, or a negative value when no estimate was supplied
+	 */
+	public int getAdmissionContextTokens() { return admissionContextTokens; }
+
+	/**
+	 * Sets the context length the placement filter may use.
+	 *
+	 * @param tokens tokens, or a negative value to use the planned final context
+	 */
+	public void setAdmissionContextTokens(int tokens) { this.admissionContextTokens = tokens; }
+
+	/** Sets one result size per tool call, in call order; an empty array disables them. */
+	public InferenceRequest setToolResultTokensPerCall(int[] sizes) {
+		this.toolResultTokensPerCall = sizes == null ? new int[0] : sizes.clone();
+		for (int size : this.toolResultTokensPerCall)
+			if (size < 0)
+				throw new IllegalArgumentException("A per-call tool-result size cannot be negative, found " + size);
+		return this;
+	}
+
+	/** Sets one wait per tool call, in call order; an empty array disables them. */
+	public InferenceRequest setToolLatencySecondsPerCall(double[] waits) {
+		this.toolLatencySecondsPerCall = waits == null ? new double[0] : waits.clone();
+		for (double wait : this.toolLatencySecondsPerCall)
+			if (wait < 0 || Double.isNaN(wait))
+				throw new IllegalArgumentException("A per-call tool wait cannot be " + wait);
+		return this;
+	}
+
+	/**
+	 * Returns the result size of the given zero-based tool call, falling back to
+	 * the aggregate size when the workload recorded none for that position.
+	 *
+	 * @param callIndex zero-based call position
+	 * @return tokens appended when that call returns
+	 */
+	public int toolResultTokensForCall(int callIndex) {
+		if (callIndex >= 0 && callIndex < toolResultTokensPerCall.length)
+			return toolResultTokensPerCall[callIndex];
+		return toolResultTokens;
+	}
+
+	/**
+	 * Returns the wait of the given zero-based tool call, falling back to the
+	 * configured latency when the trace recorded none for that position.
+	 *
+	 * @param callIndex zero-based call position
+	 * @return seconds the call is modeled to take
+	 */
+	public double toolLatencyForCall(int callIndex) {
+		if (callIndex >= 0 && callIndex < toolLatencySecondsPerCall.length)
+			return toolLatencySecondsPerCall[callIndex];
+		return toolLatencySeconds;
+	}
+
+	/**
+	 * Returns the wait of the tool call that is about to be issued.
+	 *
+	 * @return seconds
+	 */
+	public double nextToolLatencySeconds() {
+		return toolLatencyForCall(toolCallsDone);
+	}
+
 	/** Configures agentic tool-call behavior. */
 	public InferenceRequest setAgentic(int toolCalls, int toolResultTokens, double toolLatencySeconds) {
 		this.totalToolCalls = Math.max(0, toolCalls);
@@ -1230,9 +1319,10 @@ public class InferenceRequest extends AbstractQueueElement<InferenceRequest> {
 	/** Records that a tool call was issued (GPU work paused, waiting for tool). */
 	public void beginToolCall() {
 		if (remainingToolCalls <= 0) throw new IllegalStateException("No remaining tool calls for " + label());
+		int callIndex = toolCallsDone;
 		remainingToolCalls--;
 		toolCallsDone++;
-		pendingToolResultTokens = toolResultTokens;
+		pendingToolResultTokens = toolResultTokensForCall(callIndex);
 	}
 
 	/** Tokens to prefill after a tool result arrives; clears the pending amount. */

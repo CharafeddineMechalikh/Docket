@@ -44,6 +44,7 @@ import com.mechalikh.docket.engine.WorkloadPlan;
 import com.mechalikh.docket.network.LinkProfile;
 import com.mechalikh.docket.policy.AdmissionPolicy;
 import com.mechalikh.docket.policy.CacheCapacityAdmission;
+import com.mechalikh.docket.policy.ContextBudgetAdmission;
 import com.mechalikh.docket.policy.CompositeAdmission;
 import com.mechalikh.docket.policy.DeadlineLadderFidelity;
 import com.mechalikh.docket.policy.FirstComeFirstServed;
@@ -55,6 +56,7 @@ import com.mechalikh.docket.policy.PriorityFirst;
 import com.mechalikh.docket.policy.PredictedDeadlineAdmission;
 import com.mechalikh.docket.policy.QueueLimitAdmission;
 import com.mechalikh.docket.policy.RoundRobinRouting;
+import com.mechalikh.docket.policy.StaticOrderRouting;
 import com.mechalikh.docket.policy.RoutingPolicy;
 import com.mechalikh.docket.policy.SchedulingPolicy;
 import com.mechalikh.docket.policy.ShortestExpectedFirst;
@@ -85,7 +87,7 @@ public class Scenario {
 	 * setting that silently meant nothing.
 	 */
 	private static final List<String> FIDELITY_KEYS = List.of("fidelity.levels", "fidelity.minTokens",
-			"fidelity.margin");
+			"fidelity.margin", "fidelity.accountToolCost");
 
 	/** Name written in the artifacts, and used as the run directory. */
 	protected final String name;	/** Simulated seconds the run lasts, which caps the clock of the engine. */
@@ -676,6 +678,8 @@ public class Scenario {
 		spec.setDraftTokens(settings.integer("replica.draftTokens", 2));
 		spec.setAcceptanceRate(settings.number("replica.acceptanceRate", 0.7));
 		spec.setPrefixCache(settings.flag("replica.prefixCache", false));
+		spec.setToolWaitCachePolicy(ReplicaSpec.ToolWaitCachePolicy.from(
+				settings.text("replica.toolWaitCachePolicy", ReplicaSpec.ToolWaitCachePolicy.RETAIN.label())));
 		return spec;
 	}
 
@@ -738,11 +742,14 @@ public class Scenario {
 			case "prefixCache":
 				spec.setPrefixCache(settings.flag(key, spec.isPrefixCache()));
 				break;
+			case "toolWaitCachePolicy":
+				spec.setToolWaitCachePolicy(ReplicaSpec.ToolWaitCachePolicy.from(value));
+				break;
 			default:
 				throw new IllegalArgumentException("Unknown replica setting \"" + key
 						+ "\"; a profile overrides maxBatchSize, maxPrefillChunkTokens, allowPreemption, victimOrder, executionPolicy, "
 						+ "abortOnDeadlineMiss, tokensPerBlock, runtimeOverheadGiB, reservedActivationSlots, "
-						+ "speculativeDecoding, draftTokens, acceptanceRate or prefixCache");
+						+ "speculativeDecoding, draftTokens, acceptanceRate, prefixCache or toolWaitCachePolicy");
 			}
 		}
 	}
@@ -829,6 +836,10 @@ public class Scenario {
 		plan.setTpotTargetSeconds(settings.number("workload.tpotTargetSeconds", 0));
 		plan.setCancellationDelaySeconds(settings.number("workload.cancellationDelaySeconds", 0));
 		plan.setReasoningTokens(settings.integer("workload.reasoningTokens", 0));
+		String reasoningDist = settings.text("workload.reasoningDistribution.name", "");
+		if (!reasoningDist.isEmpty())
+			plan.setReasoningDistribution(reasoningDist,
+					settings.distributionAttributes("workload.reasoningDistribution"));
 		plan.setAgenticProbability(settings.number("workload.agentic.probability", 0));
 		plan.setAgenticToolCalls(settings.integer("workload.agentic.toolCalls", 0));
 		String toolCallsDist = settings.text("workload.agentic.toolCallsDistribution.name", "");
@@ -841,6 +852,16 @@ public class Scenario {
 			plan.setAgenticToolResultTokensDistribution(toolTokDist,
 					settings.distributionAttributes("workload.agentic.toolResultTokensDistribution"));
 		plan.setAgenticToolLatencySeconds(settings.number("workload.agentic.toolLatencySeconds", 0.5));
+		plan.setAdmissionContextEstimate(settings.text("workload.contextEstimate", "oracle"));
+		plan.setAdmissionExpectedToolCalls(settings.integer("workload.contextEstimate.expectedToolCalls", 0));
+		plan.setAdmissionExpectedToolResultTokens(
+				settings.integer("workload.contextEstimate.expectedToolResultTokens", 0));
+		plan.setAdmissionExpectedReasoningTokens(
+				settings.integer("workload.contextEstimate.expectedReasoningTokens", 0));
+		plan.setAdmissionForecastHeadroomTokens(
+				settings.integer("workload.contextEstimate.headroomTokens", 0));
+		plan.setAdmissionConservativeTokens(
+				settings.integer("workload.contextEstimate.conservativeTokens", 0));
 		applyClassTargets(plan, settings);
 		if (plan.isTrace()) {
 			String file = settings.text("workload.traceFile");
@@ -905,13 +926,20 @@ public class Scenario {
 			case "cache-capacity":
 				policies.add(new CacheCapacityAdmission(settings.integer("policy.cacheCapacity.headroomTokens", 0)));
 				break;
+			case "context-budget":
+				policies.add(new ContextBudgetAdmission(
+						settings.integer("policy.contextBudget.expectedToolCalls", 0),
+						settings.integer("policy.contextBudget.expectedToolResultTokens", 128),
+						settings.integer("policy.contextBudget.expectedReasoningTokens", 0),
+						settings.integer("policy.contextBudget.headroomTokens", 0)));
+				break;
 			case "predicted-deadline":
 				policies.add(new PredictedDeadlineAdmission(
 						settings.number("policy.predictedDeadline.tolerance", 1)));
 				break;
 			default:
 				throw new IllegalArgumentException("Unknown admission policy \"" + name
-						+ "\"; use unlimited, queue-limit, cache-capacity or predicted-deadline");
+						+ "\"; use unlimited, queue-limit, cache-capacity, context-budget or predicted-deadline");
 			}
 		}
 		return policies.size() == 1 ? policies.get(0) : new CompositeAdmission(policies);
@@ -929,6 +957,8 @@ public class Scenario {
 			return instantiate(className, RoutingPolicy.class, "policy.routing.class");
 		String name = settings.text("policy.routing", "least-queued");
 		switch (name.toLowerCase(Locale.ROOT)) {
+		case "static-order":
+			return new StaticOrderRouting();
 		case "round-robin":
 			return new RoundRobinRouting();
 		case "least-queued":
@@ -1032,7 +1062,8 @@ public class Scenario {
 		if (margin < 0 || margin >= 1)
 			throw new IllegalArgumentException("\"fidelity.margin\" must be in [0, 1), found " + margin);
 		int minTokens = settings.integer("fidelity.minTokens", 1);
-		return new DeadlineLadderFidelity(new FidelityLadder(levels, minTokens), margin);
+		return new DeadlineLadderFidelity(new FidelityLadder(levels, minTokens), margin,
+				settings.flag("fidelity.accountToolCost", false));
 	}
 
 	/**

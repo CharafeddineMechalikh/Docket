@@ -844,12 +844,19 @@ public class ReplicaServer extends SimEntity {
 	protected boolean maybePauseForToolCall(InferenceRequest request, double clock) {
 		if (!request.isAgentic() || !request.shouldTriggerToolCall())
 			return false;
+		double toolLatency = Math.max(0, request.nextToolLatencySeconds());
 		request.beginToolCall();
 		running.remove(request.getRequestId());
-		// Keep KV cache allocated: the context is still needed after the tool returns.
 		request.transitionTo(RequestState.WAITING_TOOL);
+		if (spec.getToolWaitCachePolicy() == ReplicaSpec.ToolWaitCachePolicy.RELEASE) {
+			// Controlled ablation: free the blocks during the wait. The request keeps its
+			// progress counters, so the result triggers a full re-prefill of its context.
+			pool.release(request.getRequestId());
+			request.setAllocatedBlocks(0);
+			request.setCachedTokens(0);
+		}
+		// The default retains the KV cache: the context is needed again after the result.
 		waitingTool.put(request.getRequestId(), request);
-		double toolLatency = Math.max(0, request.getToolLatencySeconds());
 		request.addToolWaitSeconds(toolLatency);
 		schedule(this, toolLatency, TOOL_RESULT, request);
 		return true;

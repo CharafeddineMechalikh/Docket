@@ -96,7 +96,10 @@ public interface RoutingPolicy {
 	 * @return the feasible candidates, possibly empty
 	 */
 	default List<ReplicaLoad> feasibleCandidates(List<ReplicaLoad> loads, InferenceRequest request) {
-		int needed = request.finalContextTokens(true);
+		// A workload may publish an oracle, forecast or conservative estimate. When it
+		// does not, the historical behavior reads the request's planned final context.
+		int supplied = request.getAdmissionContextTokens();
+		int needed = supplied >= 0 ? supplied : request.finalContextTokens(true);
 		List<ReplicaLoad> candidates = new ArrayList<>();
 		for (ReplicaLoad load : loads)
 			if (load.canHoldContext(needed))

@@ -69,6 +69,15 @@ Each defaults to what an unstressed, single-tenant request looks like.
 | `e2e_target_s` | `0` | End-to-end target, relative to arrival; `0` states none |
 | `tpot_target_s` | `0` | Per-token target; `0` states none |
 | `cancellation_delay_s` | `0` | Client abandonment delay from arrival; `0` means never |
+| `tool_calls` | plan value | Tool calls the request makes; `-1` keeps the plan's count |
+| `tool_result_tokens` | plan value | Tokens appended per result when no per-call size is given |
+| `reasoning_tokens` | plan value | Reasoning tokens; `-1` keeps the plan's budget |
+| `tool_result_tokens_per_call` | empty | Pipe-separated result size per call, in call order, e.g. `64\|128\|256`; missing positions use `tool_result_tokens` |
+| `tool_latency_s_per_call` | empty | Pipe-separated wait per call in seconds; missing positions use `workload.agentic.toolLatencySeconds` |
+
+Per-call values describe the structure of a recorded tool loop; they do not add
+tool semantics or branching to the replay. The tool event is still a scheduled
+wait plus a token-count context append.
 
 A target of `0` means "not stated", so the request is not counted in that objective at all. It is
 not counted as met, and not counted as missed. See [Metrics](metrics.md#service-levels-and-goodput).

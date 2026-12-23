@@ -207,6 +207,7 @@ what `replicas` is for.
 | `replica.draftTokens` | `2` | At least 1 when speculative decoding is on |
 | `replica.acceptanceRate` | `0.7` | In `[0, 1)`; expected kept tokens are `(1 - a^(k+1)) / (1 - a)` rounded |
 | `replica.prefixCache` | `false` | Opt-in prompt-prefix reuse; refused under disaggregation |
+| `replica.toolWaitCachePolicy` | `retain` | `retain` keeps KV blocks in `WAITING_TOOL`; `release` frees them and the resumed request re-prefills its context |
 
 All replicas share the same specification. Their identifiers are the device id, with `-1`, `-2`
 and so on appended when there is more than one. Two replicas never share one device object,
@@ -240,6 +241,7 @@ replica.phone.maxBatchSize=1
 | `replica.<profile>.draftTokens` | the `replica.*` value | At least 1 when on |
 | `replica.<profile>.acceptanceRate` | the `replica.*` value | In `[0, 1)` |
 | `replica.<profile>.prefixCache` | the `replica.*` value | Boolean |
+| `replica.<profile>.toolWaitCachePolicy` | the `replica.*` value | `retain` or `release` |
 
 The batch ceiling and the cache block are per-machine choices rather than per-deployment ones: a
 phone runs one sequence at a time and a server batches dozens, so a fleet that shared one ceiling
@@ -415,6 +417,8 @@ The first rate is the default; at minute 1 the rate becomes 30, at minute 2 it b
 | `workload.outputJitterTokens` | `0` | Zero or more; uniform jitter around the correlated length |
 | `workload.maxOutputTokens` | `4096` | At least 1; hard cap applied after every draw |
 | `workload.reasoningTokens` | `0` | Zero or more; hidden thinking/reasoning tokens generated in addition to visible answer tokens (consume decode + KV cache) |
+| `workload.reasoningDistribution.name` | none | Same names as the input/output distributions; when set, each generated request draws its hidden reasoning length from it instead of using the fixed `reasoningTokens` |
+| `workload.reasoningDistribution.<attribute>` | none | Attribute of that distribution, plus optional `min`, `max` |
 
 If an output distribution is given it wins; otherwise the output is `ratio x prompt`, with optional
 jitter, clamped to `[1, maxOutputTokens]`. `reasoningTokens` models hidden chain-of-thought/thinking:
@@ -428,6 +432,12 @@ total generation = `reasoningTokens + visible answer tokens`.
 | `workload.agentic.toolCalls` | `0` | Zero or more; tool calls per agentic request |
 | `workload.agentic.toolResultTokens` | `128` | Zero or more; tokens appended to context per tool result |
 | `workload.agentic.toolLatencySeconds` | `0.5` | Zero or more; simulated external tool execution time per call |
+| `workload.contextEstimate` | `oracle` | `oracle` reads the request's planned final context in the placement filter; `forecast` uses the expectations below; `conservative` reserves a fixed amount |
+| `workload.contextEstimate.expectedToolCalls` | `0` | Forecast expectation, not the arriving request's realized count |
+| `workload.contextEstimate.expectedToolResultTokens` | `0` | Forecast expectation per call |
+| `workload.contextEstimate.expectedReasoningTokens` | `0` | Forecast expectation |
+| `workload.contextEstimate.headroomTokens` | `0` | Extra tokens kept free by the forecast |
+| `workload.contextEstimate.conservativeTokens` | `0` | Fixed reserve beyond the prompt and predicted answer |
 
 When enabled, a request runs repeated inference rounds: decode -> tool call (`WAITING_TOOL`, KV retained)
 -> tool-result tokens prefetched into context -> resume decode. This simulates agentic workloads whose
@@ -487,8 +497,12 @@ See [trace replay](traces.md) for the column schema.
 | `policy.admission.class` | unset | Fully qualified class implementing `AdmissionPolicy`; wins over `policy.admission` |
 | `policy.queueLimit.maxWaitingRequests` | required for `queue-limit` | At least 1; a zero would refuse every arrival |
 | `policy.cacheCapacity.headroomTokens` | `0` | Zero or more |
+| `policy.contextBudget.expectedToolCalls` | `0` | Zero or more; a workload expectation, not the request's realized count |
+| `policy.contextBudget.expectedToolResultTokens` | `128` | Zero or more; expected tokens per call |
+| `policy.contextBudget.expectedReasoningTokens` | `0` | Zero or more |
+| `policy.contextBudget.headroomTokens` | `0` | Zero or more |
 | `policy.predictedDeadline.tolerance` | `1` | Zero or more; fraction of the slack |
-| `policy.routing` | `least-queued` | `round-robin`, `least-queued`, `least-predicted-work` |
+| `policy.routing` | `least-queued` | `round-robin`, `least-queued`, `least-predicted-work`, `static-order` |
 | `policy.routing.class` | unset | Fully qualified class implementing `RoutingPolicy`; wins over `policy.routing` |
 | `policy.scheduling` | `fcfs` | `fcfs`, `priority`, `shortest-expected-first`, `shortest-oracle-first` |
 | `policy.scheduling.class` | unset | Fully qualified class implementing `SchedulingPolicy`; wins over `policy.scheduling` |
@@ -497,6 +511,7 @@ See [trace replay](traces.md) for the column schema.
 | `fidelity.levels` | required for `deadline-ladder` | Comma-separated shares of the requested output in `(0, 1]`, in descending order |
 | `fidelity.margin` | `0` | In `[0, 1)`; slack kept back against a prediction error |
 | `fidelity.minTokens` | `1` | At least 1; the shortest answer the ladder will grant |
+| `fidelity.accountToolCost` | `false` | Boolean; charge tool waits and tool-result prefill in the ladder's prediction |
 
 An unknown name is an error that lists the accepted values. A class key must name a class on the
 run's classpath with a public no-argument constructor; the error names the setting and the class.

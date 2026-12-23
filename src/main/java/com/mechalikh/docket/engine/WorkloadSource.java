@@ -161,6 +161,7 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 				plan.endToEndTargetFor(plan.getServiceClass()), plan.tpotTargetFor(plan.getServiceClass()),
 				plan.getCancellationDelaySeconds());
 		applyReasoningAndAgentic(request);
+		applyAdmissionContext(request);
 		return request;
 	}
 
@@ -186,7 +187,46 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 				statedOrPlanned(row.tpotTarget(), plan.tpotTargetFor(row.serviceClass())),
 				row.cancellationDelay());
 		applyReasoningAndAgentic(request, row);
+		applyAdmissionContext(request);
 		return request;
+	}
+
+	/**
+	 * Stamps the context estimate the placement feasibility filter may use.
+	 * <p>
+	 * {@code forecast} uses only the workload's configured expectations, never the
+	 * arriving request's realized future tool count or result sizes.
+	 * {@code conservative} reserves a fixed number of tokens. {@code oracle}, the
+	 * default, leaves the estimate unset and reproduces the historical behavior of
+	 * reading the request's planned final context.
+	 *
+	 * @param request the request being released
+	 */
+	protected void applyAdmissionContext(InferenceRequest request) {
+		applyAdmissionContext(request, plan);
+	}
+
+	/**
+	 * Stamps the context estimate from an explicit plan, without an engine.
+	 * <p>
+	 * Exposed to the tests so that the estimate can be checked against a request
+	 * carrying a very different realized future demand.
+	 *
+	 * @param request the request being released
+	 * @param plan    the workload plan carrying the configured estimate
+	 */
+	static void applyAdmissionContext(InferenceRequest request, WorkloadPlan plan) {
+		String mode = plan.getAdmissionContextEstimate();
+		int base = request.getInputTokens() + Math.max(1, request.getPredictedOutputTokens());
+		if ("forecast".equals(mode)) {
+			request.setAdmissionContextTokens(base + plan.getAdmissionExpectedReasoningTokens()
+					+ plan.getAdmissionExpectedToolCalls() * plan.getAdmissionExpectedToolResultTokens()
+					+ plan.getAdmissionForecastHeadroomTokens());
+		} else if ("conservative".equals(mode)) {
+			request.setAdmissionContextTokens(base + plan.getAdmissionConservativeTokens());
+		} else {
+			request.setAdmissionContextTokens(-1);
+		}
 	}
 
 	/**
@@ -211,15 +251,24 @@ public class WorkloadSource extends SimEntity implements OnSimulationStartListen
 
 	/** Stamps reasoning (thinking) and agentic tool-call behavior on a request, preferring trace values when present. */
 	protected void applyReasoningAndAgentic(InferenceRequest request, com.mechalikh.docket.domain.TraceRecord row) {
-		int reasoning = (row != null && row.reasoningTokens() >= 0) ? row.reasoningTokens() : plan.getReasoningTokens();
+		int reasoning;
+		if (row != null && row.reasoningTokens() >= 0)
+			reasoning = row.reasoningTokens();
+		else if (row == null)
+			reasoning = plan.sampleReasoningTokens();
+		else
+			reasoning = plan.getReasoningTokens();
 		if (reasoning > 0)
 			request.setReasoningTokens(reasoning);
 
 		if (row != null && row.toolCalls() >= 0 && (plan.getAgenticProbability() > 0 || plan.hasAgenticToolCalls())) {
 			int tc = row.toolCalls();
 			int tr = row.toolResultTokens() >= 0 ? row.toolResultTokens() : plan.getAgenticToolResultTokens();
-			if (tc > 0)
+			if (tc > 0) {
 				request.setAgentic(tc, tr, plan.getAgenticToolLatencySeconds());
+				request.setToolResultTokensPerCall(row.toolResultTokensPerCall());
+				request.setToolLatencySecondsPerCall(row.toolLatencySecondsPerCall());
+			}
 			return;
 		}
 

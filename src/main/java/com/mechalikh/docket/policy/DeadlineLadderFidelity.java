@@ -55,6 +55,11 @@ public class DeadlineLadderFidelity implements FidelityPolicy {
 	protected final double margin;
 	/** Ladder the policy walks, richest level first. */
 	protected final FidelityLadder ladder;
+	/**
+	 * Whether the prediction also charges the tool waits and the prefill of tool results the
+	 * request will perform. Off by default so a non-agentic scenario keeps its previous prices.
+	 */
+	protected final boolean accountToolCost;
 
 	/**
 	 * Creates the rule with the levels of {@code 1, 0.5, 0.25, 0.1} and no margin.
@@ -70,12 +75,33 @@ public class DeadlineLadderFidelity implements FidelityPolicy {
 	 * @param margin share of the remaining slack kept back, in {@code [0, 1)}
 	 */
 	public DeadlineLadderFidelity(FidelityLadder ladder, double margin) {
+		this(ladder, margin, false);
+	}
+
+	/**
+	 * Creates the rule, optionally charging agentic tool time in its prediction.
+	 *
+	 * @param ladder         the levels to walk, richest first, not {@code null}
+	 * @param margin         share of the remaining slack kept back, in {@code [0, 1)}
+	 * @param accountToolCost {@code true} to charge tool waits and result prefill
+	 */
+	public DeadlineLadderFidelity(FidelityLadder ladder, double margin, boolean accountToolCost) {
 		if (ladder == null)
 			throw new IllegalArgumentException("A deadline ladder needs the levels it walks");
 		if (margin < 0 || margin >= 1)
 			throw new IllegalArgumentException("The kept-back margin must be in [0, 1), found " + margin);
 		this.ladder = ladder;
 		this.margin = margin;
+		this.accountToolCost = accountToolCost;
+	}
+
+	/**
+	 * Returns whether tool waits and result prefill are charged in the prediction.
+	 *
+	 * @return {@code true} when the agentic cost is included
+	 */
+	public boolean accountsToolCost() {
+		return accountToolCost;
 	}
 
 	/**
@@ -92,7 +118,8 @@ public class DeadlineLadderFidelity implements FidelityPolicy {
 	@Override
 	public String describe() {
 		return name() + " (levels " + ladder.describeLevels() + ", floor " + ladder.minTokens() + " tokens, margin "
-				+ String.format(Locale.ROOT, "%.2f", margin) + ")";
+				+ String.format(Locale.ROOT, "%.2f", margin)
+				+ (accountToolCost ? ", tool cost charged" : "") + ")";
 	}
 
 	/**
@@ -186,10 +213,48 @@ public class DeadlineLadderFidelity implements FidelityPolicy {
 			double seconds = load.predictedDelaySeconds(budget);
 			if (Double.isNaN(seconds))
 				return false;
-			if (load.canHoldContext(request.getInputTokens() + budget) && seconds <= allowance)
+			seconds += agenticSeconds(request, load);
+			if (load.canHoldContext(request.getInputTokens() + budget + plannedToolTokens(request))
+					&& seconds <= allowance)
 				return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Returns the tool time the request is expected to spend beyond ordinary prefill and decode.
+	 * <p>
+	 * The configured tool wait is charged once per planned call. Tool-result prefill is priced
+	 * with the replica's prompt-prefill price per token, because the result tokens are prefilled
+	 * like prompt tokens. With the option off, or for a request with no tool calls, this is zero,
+	 * which reproduces the previous prediction exactly.
+	 *
+	 * @param request the request being priced
+	 * @param load    the replica snapshot carrying the prices
+	 * @return extra seconds, zero when not charged
+	 */
+	protected double agenticSeconds(InferenceRequest request, ReplicaLoad load) {
+		if (!accountToolCost)
+			return 0;
+		int calls = Math.max(0, request.getTotalToolCalls());
+		if (calls == 0)
+			return 0;
+		double prefillPerToken = load.requestPrefillSeconds() / Math.max(1, request.getInputTokens());
+		if (Double.isNaN(prefillPerToken))
+			prefillPerToken = 0;
+		return calls * (Math.max(0, request.getToolLatencySeconds())
+				+ Math.max(0, request.getToolResultTokens()) * prefillPerToken);
+	}
+
+	/**
+	 * Returns the context the planned tool results will add, for the cache-feasibility part of the
+	 * check. It is the sum over the planned calls when the workload recorded per-call sizes.
+	 *
+	 * @param request the request being priced
+	 * @return tool-result tokens, zero when the request has no tool calls
+	 */
+	protected static int plannedToolTokens(InferenceRequest request) {
+		return request.isAgentic() ? request.plannedToolContextTokens() : 0;
 	}
 
 	/**

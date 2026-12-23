@@ -81,6 +81,10 @@ public final class TraceLoader {
 	public static final String COL_TOOL_RESULT_TOKENS = "tool_result_tokens";
 	/** Column holding reasoning tokens (optional, -1/empty = use plan). */
 	public static final String COL_REASONING_TOKENS = "reasoning_tokens";
+	/** Column holding one result size per tool call, pipe-separated (optional). */
+	public static final String COL_TOOL_RESULT_TOKENS_PER_CALL = "tool_result_tokens_per_call";
+	/** Column holding one wait per tool call in seconds, pipe-separated (optional). */
+	public static final String COL_TOOL_LATENCY_SECONDS_PER_CALL = "tool_latency_s_per_call";
 
 	/** Not instantiable: the loader is a set of static reads. */
 	private TraceLoader() {
@@ -253,8 +257,45 @@ public final class TraceLoader {
 		int toolCalls = (int) Math.round(Double.parseDouble(field(fields, columns, COL_TOOL_CALLS, "-1")));
 		int toolResultTokens = (int) Math.round(Double.parseDouble(field(fields, columns, COL_TOOL_RESULT_TOKENS, "-1")));
 		int reasoningTokens = (int) Math.round(Double.parseDouble(field(fields, columns, COL_REASONING_TOKENS, "-1")));
+		int[] toolResultTokensPerCall = parseToolResultSizes(
+				field(fields, columns, COL_TOOL_RESULT_TOKENS_PER_CALL, ""));
+		double[] toolLatencySecondsPerCall = parseToolLatencies(
+				field(fields, columns, COL_TOOL_LATENCY_SECONDS_PER_CALL, ""));
 		return new TraceRecord(arrival, model, input, output, priority, serviceClass, session, ttft, e2e, tpot,
-				cancellation, toolCalls, toolResultTokens, reasoningTokens);
+				cancellation, toolCalls, toolResultTokens, reasoningTokens, toolResultTokensPerCall,
+				toolLatencySecondsPerCall);
+	}
+
+	/**
+	 * Reads the pipe-separated per-call result sizes, for example {@code 64|128|256}.
+	 *
+	 * @param value the cell, empty when the column is absent or unstated
+	 * @return the sizes in call order, empty when unstated
+	 */
+	private static int[] parseToolResultSizes(String value) {
+		if (value.isEmpty())
+			return new int[0];
+		String[] parts = value.split("\\|", -1);
+		int[] sizes = new int[parts.length];
+		for (int i = 0; i < parts.length; i++)
+			sizes[i] = (int) Math.round(Double.parseDouble(parts[i].trim()));
+		return sizes;
+	}
+
+	/**
+	 * Reads the pipe-separated per-call waits, in seconds.
+	 *
+	 * @param value the cell, empty when the column is absent or unstated
+	 * @return the waits in call order, empty when unstated
+	 */
+	private static double[] parseToolLatencies(String value) {
+		if (value.isEmpty())
+			return new double[0];
+		String[] parts = value.split("\\|", -1);
+		double[] waits = new double[parts.length];
+		for (int i = 0; i < parts.length; i++)
+			waits[i] = Double.parseDouble(parts[i].trim());
+		return waits;
 	}
 
 	/**
