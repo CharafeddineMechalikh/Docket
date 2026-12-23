@@ -120,7 +120,7 @@ the engine is loaded by name through the class-loading hook; it needs a public n
 
 | Class | Responsibility |
 | --- | --- |
-| `GpuPowerModel` | A two-level power model integrated over simulated time. Extends the engine's `EnergyModelComputingNode`. |
+| `GpuPowerModel` | A constant-power model (idle, and active or prefill and decode) integrated over simulated time. Extends the engine's `EnergyModelComputingNode`. |
 
 ## `metrics`
 

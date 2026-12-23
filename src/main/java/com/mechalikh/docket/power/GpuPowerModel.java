@@ -35,10 +35,11 @@ import com.mechalikh.pureedgesim.energy.EnergyModelComputingNode;
  * is consulted, so the {@code updateStatic*}/{@code updateDynamic*} methods inherited from the
  * engine base are deliberately left unused here.
  * <p>
- * The device is modelled with two constant power levels, idle and active, so the energy is the
+ * The device is modelled with constant power levels, idle and active, so the energy is the
  * exact integral of a piecewise-constant function: each interval the server reports is charged
- * as {@code power * seconds}. No third level is invented for a batch that is only partly full,
- * because that number cannot be known without a measurement of the backend, and a made-up
+ * as {@code power * seconds}. A device may split the active level into a prefill and a decode
+ * power; both default to the active power. No level is invented for a batch that is only partly
+ * full, because that number cannot be known without a measurement of the backend, and a made-up
  * intermediate power would look like a result.
  * <p>
  * Per-request energy comes from {@link #shareOf(double, double, double)}, which splits the
@@ -55,6 +56,10 @@ public class GpuPowerModel extends EnergyModelComputingNode {
 	protected final String deviceId;
 	/** Where the two power figures come from. */
 	protected final Provenance provenance;
+	/** Power drawn during a prefill step, in watts. */
+	protected final double prefillWatts;
+	/** Power drawn during a decode iteration, in watts. */
+	protected final double decodeWatts;
 	/** Time the device was executing, in seconds. */
 	protected double activeSeconds;
 	/** Time the device was idle, in seconds. */
@@ -74,6 +79,8 @@ public class GpuPowerModel extends EnergyModelComputingNode {
 		super(activeWattsOf(device), device.getIdlePowerWatts());
 		this.deviceId = device.getId();
 		this.provenance = device.getProvenance();
+		this.prefillWatts = device.getPrefillPowerWatts();
+		this.decodeWatts = device.getDecodePowerWatts();
 	}
 
 	/**
@@ -92,16 +99,42 @@ public class GpuPowerModel extends EnergyModelComputingNode {
 	}
 
 	/**
-	 * Charges an interval during which the device executed work.
+	 * Charges a prefill step at the prefill power.
+	 *
+	 * @param seconds interval length, zero or more
+	 * @return joules added
+	 * @throws IllegalArgumentException when the interval is negative or not finite
+	 */
+	public double recordPrefill(double seconds) {
+		return chargeActive(seconds, prefillWatts);
+	}
+
+	/**
+	 * Charges a decode iteration at the decode power.
+	 *
+	 * @param seconds interval length, zero or more
+	 * @return joules added
+	 * @throws IllegalArgumentException when the interval is negative or not finite
+	 */
+	public double recordDecode(double seconds) {
+		return chargeActive(seconds, decodeWatts);
+	}
+
+	/**
+	 * Charges an interval during which the device executed work, at the active power.
 	 *
 	 * @param seconds interval length, zero or more
 	 * @return joules added
 	 * @throws IllegalArgumentException when the interval is negative or not finite
 	 */
 	public double recordActive(double seconds) {
+		return chargeActive(seconds, getMaxActiveConsumption());
+	}
+
+	private double chargeActive(double seconds, double watts) {
 		checkInterval(seconds, deviceId);
 		activeSeconds += seconds;
-		double joule = getMaxActiveConsumption() * seconds;
+		double joule = watts * seconds;
 		activeEnergyJoule += joule;
 		return joule;
 	}
@@ -155,6 +188,24 @@ public class GpuPowerModel extends EnergyModelComputingNode {
 	 */
 	public double activePowerWatts() {
 		return getMaxActiveConsumption();
+	}
+
+	/**
+	 * Returns the power charged for a prefill step.
+	 *
+	 * @return prefill power, in watts
+	 */
+	public double prefillPowerWatts() {
+		return prefillWatts;
+	}
+
+	/**
+	 * Returns the power charged for a decode iteration.
+	 *
+	 * @return decode power, in watts
+	 */
+	public double decodePowerWatts() {
+		return decodeWatts;
 	}
 
 	/**

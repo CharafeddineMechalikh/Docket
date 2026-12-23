@@ -30,6 +30,9 @@ import com.mechalikh.docket.cost.CalibratedRooflineCostModel;
 import com.mechalikh.docket.cost.CostEstimate;
 import com.mechalikh.docket.cost.DecodeBatch;
 import com.mechalikh.docket.cost.RooflineAnalyticalCostModel;
+import com.mechalikh.docket.domain.InferenceRequest;
+import com.mechalikh.docket.experiment.Experiment;
+import com.mechalikh.docket.experiment.RunResult;
 import com.mechalikh.docket.support.ScenarioTestSupport;
 
 /**
@@ -47,6 +50,14 @@ import com.mechalikh.docket.support.ScenarioTestSupport;
 class CalibrationTest {
 
 	private static final String SCENARIO = "examples/calibration/scenarios/laptop-cpu-qwen05b.properties";
+
+	private static final String H100_SCENARIO = "examples/calibration/scenarios/h100-vllm-llama31-8b.properties";
+
+	/**
+	 * Joules of one 2,048-token prefill and 511 decode iterations on two pairs of H100 boards the
+	 * scenario was not fitted to: the gpu-energy-workloads rows, then the gpu-energy rows.
+	 */
+	private static final double[] HELD_OUT_REQUEST_J = { 42.5233 + 511 * 3.50154, 43.9223 + 511 * 3.8008 };
 
 	/** llama-bench pp512, the capture in examples/calibration/measurements, in seconds. */
 	private static final double MEASURED_PREFILL_512_S = 5.8146;
@@ -78,6 +89,17 @@ class CalibrationTest {
 				DecodeBatch.uniform(1, 63));
 		assertEquals(MEASURED_DECODE_S, estimate.seconds(), MEASURED_DECODE_S * 0.01,
 				"the fitted bandwidth must reproduce the batch-1 decode it was fitted to");
+	}
+
+	@Test
+	void theH100ScenarioLandsNearTheEnergyOfBoardsItWasNotFittedTo() {
+		Scenario scenario = ScenarioTestSupport.load(H100_SCENARIO);
+		assertEquals("measured", scenario.overallProvenance());
+		RunResult run = new Experiment(scenario).runRepetition(1);
+		assertEquals(3, run.getCompletedRequests());
+		for (InferenceRequest request : run.getRequests())
+			for (double measured : HELD_OUT_REQUEST_J)
+				assertEquals(measured, request.getEnergyJoule(), measured * 0.08);
 	}
 
 	@Test

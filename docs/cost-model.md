@@ -193,6 +193,18 @@ would make it impossible to explore the edge of the envelope deliberately.
 energy = active_power * active_seconds + idle_power * idle_seconds
 ```
 
+A device can split the active level by what the step executes, with `device.prefillPowerWatts` and
+`device.decodePowerWatts`:
+
+```text
+energy = prefill_power * prefill_seconds + decode_power * decode_seconds + idle_power * idle_seconds
+```
+
+A step is either a prefill or a decode iteration, never both, so every active second has one phase.
+When the two keys are absent both phases are charged at `device.activePowerWatts`. On the
+three GPUs of the [calibration example](../examples/calibration/README.md#prefill-and-decode-power)
+the fitted prefill power is 21% to 40% above the fitted decode power.
+
 An interval is active when at least one sequence occupies the device. The per-request share of an
 active interval is proportional to the sequences that took part in it, so every joule of active
 energy is charged exactly once and the per-request rows sum to the active device energy. Idle

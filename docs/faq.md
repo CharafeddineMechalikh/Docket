@@ -76,7 +76,7 @@ cannot instantiate it. See [Contributing](contributing.md) and [API reference](a
 
 ## Why is energy reported when there is no GPU?
 
-Energy comes from a two-level power model integrated over simulated time, not from a measured device.
+Energy comes from a constant-power model integrated over simulated time, not from a measured device.
 It is a modelled quantity with a provenance label, so it is comparable across configurations but is not
 a statement about real hardware. See [Cost model](cost-model.md).
 

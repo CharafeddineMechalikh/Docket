@@ -151,6 +151,40 @@ class MemoryPowerTest {
 	}
 
 	@Test
+	void prefillAndDecodeAreChargedAtTheirOwnPower() {
+		GpuPowerModel power = new GpuPowerModel(
+				device(50, 300).setPrefillPowerWatts(400).setDecodePowerWatts(250));
+		assertEquals(800.0, power.recordPrefill(2.0), 1e-9);
+		assertEquals(1000.0, power.recordDecode(4.0), 1e-9);
+		assertEquals(1800.0, power.activeEnergyJoule(), 1e-9);
+		assertEquals(6.0, power.getActiveSeconds(), 1e-9);
+	}
+
+	@Test
+	void aDeviceWithoutPhasePowersChargesBothPhasesAtTheActivePower() {
+		GpuPowerModel power = new GpuPowerModel(device(50, 300));
+		assertEquals(power.recordActive(2.0), power.recordPrefill(2.0), 0);
+		assertEquals(power.recordActive(2.0), power.recordDecode(2.0), 0);
+	}
+
+	@Test
+	void phasePowersComeInPairsAndStayAboveTheIdleFloor() {
+		assertThrows(IllegalArgumentException.class, () -> device(50, 300).setPrefillPowerWatts(400).validate());
+		assertThrows(IllegalArgumentException.class, () -> device(50, 300).setDecodePowerWatts(250).validate());
+		assertThrows(IllegalArgumentException.class,
+				() -> device(50, 300).setPrefillPowerWatts(400).setDecodePowerWatts(49).validate());
+		assertThrows(IllegalArgumentException.class, () -> device(50, 300)
+				.setPrefillPowerWatts(Double.POSITIVE_INFINITY).setDecodePowerWatts(250).validate());
+	}
+
+	@Test
+	void aCopiedDeviceKeepsItsPhasePowers() {
+		GpuProfile copy = device(50, 300).setPrefillPowerWatts(400).setDecodePowerWatts(250).copy();
+		assertEquals(400.0, copy.getPrefillPowerWatts(), 0);
+		assertEquals(250.0, copy.getDecodePowerWatts(), 0);
+	}
+
+	@Test
 	void averagePowerAndUtilisationUseTheWallDuration() {
 		GpuPowerModel power = new GpuPowerModel(device(50, 300));
 		power.recordActive(1.0);

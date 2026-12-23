@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.mechalikh.docket.config.Scenario;
+import com.mechalikh.docket.domain.InferenceRequest;
 import com.mechalikh.docket.experiment.Experiment;
 import com.mechalikh.docket.experiment.RunResult;
 import com.mechalikh.docket.support.ScenarioTestSupport;
@@ -151,6 +152,27 @@ class ExperimentIntegrationTest {
 		assertTrue(recomputed > 0, "a preempted request must record the tokens its resume recomputes");
 	}
 
+	@Test
+	void phasePowersChargeEachStepByWhatItExecuted() {
+		RunResult run = new Experiment(ScenarioTestSupport.load(ScenarioTestSupport.LOADED,
+				"device.prefillPowerWatts=300", "device.decodePowerWatts=100")).runRepetition(1);
+		double expected = 0;
+		for (InferenceRequest request : run.getRequests())
+			expected += 300 * request.getPrefillSeconds() + 100 * request.getDecodeSeconds();
+		double active = run.getDeviceEnergyJoule() - run.getIdleEnergyJoule();
+		assertEquals(expected, active, expected * 1e-9);
+	}
+
+	@Test
+	void phasePowersEqualToTheActivePowerChangeNothing() {
+		String plain = ScenarioTestSupport.fingerprint(
+				new Experiment(ScenarioTestSupport.load(ScenarioTestSupport.LOADED)).runRepetition(1));
+		String split = ScenarioTestSupport.fingerprint(new Experiment(ScenarioTestSupport.load(
+				ScenarioTestSupport.LOADED, "device.prefillPowerWatts=150", "device.decodePowerWatts=150"))
+				.runRepetition(1));
+		assertEquals(plain, split);
+	}
+
 	private double utilisationAt(int ratePerMinute) {
 		Scenario scenario = ScenarioTestSupport.load(ScenarioTestSupport.LIGHT,
 				"workload.ratePerMinute=" + ratePerMinute, "experiment.repetitions=1");
@@ -162,7 +184,8 @@ class ExperimentIntegrationTest {
 		for (RunResult.ReplicaStats replica : run.getReplicaStats()) {
 			idle += replica.idlePowerWatts * duration;
 			charged += replica.activeSeconds + replica.idleSeconds;
-			active += replica.activePowerWatts * (replica.activeSeconds + replica.idleSeconds);
+			active += Math.max(replica.activePowerWatts, Math.max(replica.prefillPowerWatts,
+					replica.decodePowerWatts)) * (replica.activeSeconds + replica.idleSeconds);
 		}
 		assertTrue(charged + 1e-6 >= duration * run.getReplicaStats().size(), "the run was not fully charged");
 		assertTrue(run.getDeviceEnergyJoule() + 1e-6 >= idle, "energy fell below the idle floor");

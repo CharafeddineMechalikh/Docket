@@ -134,6 +134,71 @@ These are GPU board Watts, not whole-system Watts, so they fit the `device` abst
 compared with a battery discharge figure. The validation is at the device-power level; it does not
 validate Docket's predicted energy for the scenario's request stream, which is a different workload.
 
+## Prefill and decode power
+
+A long or batched prefill draws more GPU power than decode, so one active wattage is too low for the
+first and too high for the second. A device can declare a power for each kind of step:
+
+```properties
+device.prefillPowerWatts=688.7
+device.decodePowerWatts=490.2
+```
+
+`measurements/vllm-gpu-power-2026-11.csv` holds NVML board energy per prefill and per decode
+iteration for vLLM 0.6.4.post1 on A100-80GB, H100 SXM and H200 SXM, at batches of 1, 8 and 16 and
+prompts of 128 and 2,048 tokens. `fit_power.py` fits both phases from Llama-3.1-8B on four boards per
+GPU, then predicts request energy on models and boards that were not in the fit:
+
+```bash
+python examples/calibration/fit_power.py
+```
+
+| GPU | Active | Prefill | Decode | Other models, one power | Other models, two powers | Other boards, one power | Other boards, two powers |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A100-80GB | 334.2 W | 388.9 W | 322.6 W | 9.0% | 6.0% | 7.8% | 4.4% |
+| H100 SXM | 513.9 W | 688.7 W | 490.2 W | 9.6% | 6.1% | 8.3% | 3.7% |
+| H200 SXM | 554.4 W | 683.5 W | 532.7 W | 11.8% | 8.7% | 8.7% | 4.9% |
+
+The errors are mean absolute errors over 16, 128 and 512 output tokens, computed with the measured
+durations, so they are power error only. Every run generated 512 tokens. The 16- and 128-token
+requests are built from the measured prefill and the mean decode iteration of that run. Other models are Llama-2-7B, Llama-2-13B and, on the H200,
+Mixtral-8x7B. No board appears in both the fit and the checks.
+
+The gain depends on the length of the answer. On the H100 with other models it is largest at 16
+output tokens (13.6% to 4.5%) and gone at 512 (7.1% to 7.5%), where decode takes nearly all the time
+and one wattage is already close to decode power.
+
+`scenarios/h100-vllm-llama31-8b.properties` uses the H100 figures. Each request reads 2,048 tokens and
+writes 512, and Docket charges it 1,951 J, or 2,032 J with one active power. Two pairs of boards
+outside the fit measured the same request:
+
+| Rows | Measured | Two powers | One power |
+|---|---:|---:|---:|
+| `gpu-energy-workloads` | 1,832 J | +6.5% | +10.9% |
+| `gpu-energy` | 1,986 J | -1.8% | +2.3% |
+
+These include Docket's timing error. With the measured durations the errors are +4.2% and +8.6% on
+the first pair, and -0.9% and +3.2% on the second. The two pairs differ from each other by 8%, which
+is more than the split changes at this length.
+
+What this does not cover:
+
+- Docket prefills one request at a time, while the batch 8 and 16 rows prefill the whole batch
+  together. A single 128-token prefill draws less than the fitted figure: 427 W on the H100,
+  against the fitted 688.7 W and below the 467 W of its own decode.
+- Decode power rises with batch size and context, from 467 W to 516 W over the H100 fit rows, and one
+  decode figure averages that out.
+- Batches above 16, other engines and other vLLM versions were not measured.
+- The A100 fit boards have a 400 W limit. Two of the held-out A100 pairs include a 500 W board.
+- This is board power, without host, cooling or facility energy.
+
+The runs were made for [MLSys·im](https://github.com/harvard-edge/cs249r_book/tree/7bebbebf8f3f35b3bb44491a8576ce17e56fecdb/mlsysim/paper/data),
+not for Docket. That folder holds the protocol and the summaries, and its README links the raw trials.
+The CSV here keeps the prefill and decode rows of the `gpu-energy`, `gpu-energy-boards` and
+`gpu-energy-workloads` summaries with renamed columns. The source is Copyright 2026 Vijay Janapa Reddi
+and MLSys·im contributors, under the
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
 ## A second capture on one GPU
 
 `examples/calibration/gpu_benchmark.py` measures the same two coefficients with HuggingFace
@@ -175,13 +240,13 @@ keeps the 512-token point as the dressed workload so the artifact carries the ca
 - One engine, one device, one model per capture. The coefficients are effective figures for each
   combination; applying them to another model, backend or card is an assumption the calibrated model
   warns about.
-- Batch 1 and short context. Both scenarios keep to the fitted regime, and the tables above show
-  what happens when they do not.
+- Batch 1 and short context. The laptop and T4 scenarios keep to the fitted regime, and the tables
+  above show what happens when they do not.
 - The GPU bandwidth is an **engine-effective** rate, about one tenth of the T4's datasheet HBM
   bandwidth. It absorbs the Python decode loop's per-token overhead and must not be read as a device
   bandwidth or used to price another engine, another batch size or a wider context.
 - Kaggle offered two T4s; only `cuda:0` was used. The figure describes one card, not the pair.
-- Power coefficients stay at zero in both scenarios: the laptop runs on AC and the notebook had no
-  telemetry, so neither capture calibrates energy.
+- Power coefficients stay at zero in the laptop scenario, which runs on AC, so it does not calibrate
+  energy.
 - The model is a 0.5B decoder. Nothing in the fit depends on model size, but the fitted throughput
   includes the backend's efficiency at this size, and that efficiency is not constant.

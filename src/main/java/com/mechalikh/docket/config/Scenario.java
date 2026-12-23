@@ -384,6 +384,8 @@ public class Scenario {
 			device.addPeakTeraFlops(entry.getKey(), Double.parseDouble(entry.getValue()));
 		device.setIdlePowerWatts(settings.number(prefix + "idlePowerWatts", 0));
 		device.setActivePowerWatts(settings.number(prefix + "activePowerWatts", 0));
+		device.setPrefillPowerWatts(settings.number(prefix + "prefillPowerWatts", Double.NaN));
+		device.setDecodePowerWatts(settings.number(prefix + "decodePowerWatts", Double.NaN));
 		device.setKernelLaunchOverheadSeconds(settings.millisToSeconds(prefix + "kernelLaunchOverheadMs", 0));
 		device.setProvenance(Provenance.parse(settings.text(prefix + "provenance", "synthetic"),
 				prefix + "provenance"));
