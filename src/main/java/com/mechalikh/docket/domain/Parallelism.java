@@ -138,6 +138,37 @@ public final class Parallelism {
 	}
 
 	/**
+	 * Returns the layers one request traverses on one device.
+	 * <p>
+	 * Tensor shards share every layer, so each device computes a slice of each of them. Pipeline
+	 * stages are consecutive and execute one after another for a single request, so the request
+	 * visits every stage's layers and the total is the whole stack. This method therefore returns
+	 * all layers; it differs from {@link #layersPerStage(ModelProfile)}, which is the share held by
+	 * one device and governs memory, not the latency of one request.
+	 *
+	 * @param model the logical model
+	 * @return layers traversed by one request
+	 */
+	public int layersPerRequest(ModelProfile model) {
+		return model.getLayers();
+	}
+
+	/**
+	 * Returns the parameters one request's forward pass touches on one device.
+	 * <p>
+	 * Tensor parallelism splits every layer across {@code tensorSize} devices, so each touches
+	 * 1/T of the parameters. Pipeline stages execute sequentially for one request, so every
+	 * stage's share is visited and the total is the whole model over T. Compare
+	 * {@link #parametersPerDevice(ModelProfile)}, which is the resident share and governs memory.
+	 *
+	 * @param model the logical model
+	 * @return parameters touched by one request on one device
+	 */
+	public double parametersPerRequest(ModelProfile model) {
+		return model.activeParameters() / tensorSize;
+	}
+
+	/**
 	 * Returns the query-head width resident on one tensor shard.
 	 *
 	 * @param model the logical model

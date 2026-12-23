@@ -120,16 +120,16 @@ class CostModelTest {
 	}
 
 	@Test
-	void pipelineParallelismShardsLayersAndAddsHandoff() {
+	void pipelineParallelismKeepsRequestWorkAndAddsHandoff() {
 		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
 		ModelProfile plain = tiny().setLayers(2);
 		ModelProfile staged = tiny().setLayers(2).setParallelism(new Parallelism(1, 2));
 		DecodeBatch batch = DecodeBatch.uniform(1, 4);
-		// Half the layers and half the weights per stage, but the hand-off adds hidden*bytes =
-		// 8*2 = 16 bytes per sequence.
-		assertEquals(cost.decodeFlops(plain, batch) / 2, cost.decodeFlops(staged, batch), 1e-9);
-		assertEquals(plain.weightBytes() / 2 + plain.kvBytesPerToken() / 2 * 5 + 16,
-				cost.decodeBytes(staged, batch), 1e-9);
+		// Stages execute sequentially for one request: every stage's layers are visited, so the
+		// request's arithmetic and bytes are the whole model over T (here T=1), and the only added
+		// term is one hand-off of hidden*bytes = 8*2 = 16 bytes per sequence.
+		assertEquals(cost.decodeFlops(plain, batch), cost.decodeFlops(staged, batch), 1e-9);
+		assertEquals(cost.decodeBytes(plain, batch) + 16, cost.decodeBytes(staged, batch), 1e-9);
 	}
 
 	@Test

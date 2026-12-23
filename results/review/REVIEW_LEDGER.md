@@ -218,8 +218,8 @@ investigation. This file is a working ledger, not a claim of completion.
 - [DONE-CODE] Fabric sensitivity sweep (`E11_transfer.csv`): 1 Gb/s collapses the disaggregated run,
   10 Gb/s and above restore it; latency is second order.
 - [DONE-CODE] Parallelism verification (`E13_parallelism.csv` and Appendix formula table) shows
-  aggregate work invariant across $T\times S$ groups, exact reduction to the unsharded case, and a
-  growing communication term.
+  exact reduction to the unsharded case, per-device memory falling with $T\times S$, a growing
+  communication term, and step time set by $T$ alone because pipeline stages run sequentially.
 - [DONE-CODE] Stale-event regression tests for the cancellation path, plus a unique-identifier check.
   Suite 286 tests.
 - [DONE-CODE] `output_evidence` is now a separate artifact column written by the reporting path

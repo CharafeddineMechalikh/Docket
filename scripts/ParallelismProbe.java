@@ -33,8 +33,8 @@ public class ParallelismProbe {
 		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
 		GpuProfile device = device();
 		DecodeBatch batch = DecodeBatch.uniform(4, 512);
-		System.out.println("tp,pp,devices,device_flops,aggregate_flops,device_bytes,aggregate_bytes,"
-				+ "comm_bytes_per_device,step_ms,weights_bytes_per_device,kv_bytes_per_token_per_device,"
+		System.out.println("tp,pp,devices,step_ms,request_flops,request_bytes,comm_bytes_per_device,"
+				+ "weights_bytes_per_device,kv_bytes_per_token_per_device,"
 				+ "pool_bytes_per_device,blocks_per_device,capacity_tokens_per_device,aggregate_capacity_tokens");
 		for (int tp : new int[] { 1, 2, 4 })
 			for (int pp : new int[] { 1, 2 }) {
@@ -42,8 +42,10 @@ public class ParallelismProbe {
 				ModelProfile model = model(p);
 				p.validate(model);
 				int devices = p.deviceCount();
-				double deviceFlops = cost.decodeFlops(model, batch);
-				double deviceBytes = cost.decodeBytes(model, batch);
+				// Stages execute sequentially for one request, so these are the request's
+				// cumulative figures along one device's throughput path, not one stage's share.
+				double requestFlops = cost.decodeFlops(model, batch);
+				double requestBytes = cost.decodeBytes(model, batch);
 				long elements = (long) model.getHiddenDimension() * batch.sequences();
 				double comm = p.allReduceBytes(elements, model.getBytesPerParameter())
 						+ p.pipelineHandoffBytes(batch.sequences(), model);
@@ -53,11 +55,11 @@ public class ParallelismProbe {
 				long blocks = (long) Math.floor(memory.kvPoolBytes()
 						/ (GpuMemoryManager.kvBytesPerToken(model) * tokensPerBlock));
 				System.out.printf(Locale.ROOT,
-						"%d,%d,%d,%.6e,%.6e,%.6e,%.6e,%.6e,%.6f,%.0f,%.0f,%.0f,%d,%d,%d%n",
-						tp, pp, devices, deviceFlops, deviceFlops * devices, deviceBytes,
-						deviceBytes * devices, comm, stepMs, memory.getWeightsBytes(),
-						GpuMemoryManager.kvBytesPerToken(model), memory.kvPoolBytes(), blocks,
-						blocks * tokensPerBlock, blocks * tokensPerBlock * devices);
+						"%d,%d,%d,%.6f,%.6e,%.6e,%.6e,%.0f,%.0f,%.0f,%d,%d,%d%n",
+						tp, pp, devices, stepMs, requestFlops, requestBytes, comm,
+						memory.getWeightsBytes(), GpuMemoryManager.kvBytesPerToken(model),
+						memory.kvPoolBytes(), blocks, blocks * tokensPerBlock,
+						blocks * tokensPerBlock * devices);
 			}
 	}
 }
