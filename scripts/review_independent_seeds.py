@@ -19,6 +19,10 @@ CASES = {
     "baseline": ("scenarios/loaded-7b-memory-pressure.properties", {}),
     "chunk128": ("scenarios/loaded-7b-memory-pressure.properties",
                  {"replica.maxPrefillChunkTokens": "128"}),
+    "batch8": ("scenarios/loaded-7b-memory-pressure.properties",
+               {"replica.maxBatchSize": "8"}),
+    "no_preempt": ("scenarios/loaded-7b-memory-pressure.properties",
+                   {"replica.allowPreemption": "false"}),
 }
 
 
