@@ -515,6 +515,7 @@ invocation.
 | `device.memoryGiB` | required | Capacity in binary GiB |
 | `device.unusableMemoryFraction` | `0.05` | Fraction reserved by the driver, in `[0, 1)` |
 | `device.memoryBandwidthGBs` | required | Achieved bandwidth, decimal GB/s |
+| `device.interconnectBandwidthGBs` | `device.memoryBandwidthGBs` | Bandwidth that prices collectives and stage hand-offs, decimal GB/s |
 | `device.achievedTFLOPS.<precision>` | required at least one | Achieved throughput per precision, for example `device.achievedTFLOPS.fp16=312` |
 | `device.peakTFLOPS.<precision>` | none | Published peak, informational only |
 | `device.idlePowerWatts` | `0` | Power when no sequence runs |

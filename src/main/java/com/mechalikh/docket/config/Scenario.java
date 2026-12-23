@@ -375,6 +375,9 @@ public class Scenario {
 					+ device.getUnusableMemoryFraction());
 		device.setMemoryBandwidthBytesPerSecond(
 				settings.number(prefix + "memoryBandwidthGBs") * 1e9);
+		double interconnectGBs = settings.number(prefix + "interconnectBandwidthGBs", Double.NaN);
+		if (!Double.isNaN(interconnectGBs))
+			device.setInterconnectBandwidthBytesPerSecond(interconnectGBs * 1e9);
 		Map<String, String> achieved = settings.distributionAttributes(prefix + "achievedTFLOPS");
 		if (achieved.isEmpty())
 			throw new IllegalArgumentException("The device needs at least one achieved throughput, written as \""
@@ -1421,6 +1424,10 @@ public class Scenario {
 		return profile.getId() + ": " + String.format(Locale.ROOT, "%.1f GiB",
 				profile.getMemoryBytes() / (1024.0 * 1024.0 * 1024.0)) + ", "
 				+ String.format(Locale.ROOT, "%.0f GB/s", profile.getMemoryBandwidthBytesPerSecond() / 1e9)
+				+ (profile.hasInterconnectBandwidth()
+						? String.format(Locale.ROOT, " (interconnect %.0f GB/s)",
+								profile.getInterconnectBandwidthBytesPerSecond() / 1e9)
+						: "")
 				+ ", achieved " + profile.declaredPrecisions() + " " + achievedSummary(profile) + " TFLOPS ["
 				+ profile.getProvenance().label() + "]";
 	}

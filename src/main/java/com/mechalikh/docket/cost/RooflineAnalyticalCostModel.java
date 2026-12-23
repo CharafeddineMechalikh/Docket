@@ -100,7 +100,8 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 
 		double flops = prefillFlops(model, promptTokens, cachedPrefixTokens);
 		double bytes = prefillBytes(model, promptTokens, cachedPrefixTokens);
-		return score(model, device, flops, bytes, promptTokens, null);
+		double comm = communicationBytes(model, promptTokens);
+		return score(model, device, flops, bytes, comm, promptTokens, null);
 	}
 
 	/**
@@ -114,7 +115,8 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 
 		double flops = decodeFlops(model, batch);
 		double bytes = decodeBytes(model, batch);
-		return score(model, device, flops, bytes, batch.sequences(), batch);
+		double comm = communicationBytes(model, batch.sequences());
+		return score(model, device, flops, bytes, comm, batch.sequences(), batch);
 	}
 
 	/**
@@ -157,10 +159,11 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 		double kvPerToken = model.kvBytesPerToken() / model.parallelism().tensorSize();
 		double cacheRead = kvPerToken * v * (double) batch.totalContextTokens() * kvReadFraction;
 		double cacheWrite = kvPerToken * batch.sequences() * v;
-		double bytes = weights + cacheRead + cacheWrite + model.getActivationBytesPerSequence() * batch.sequences()
-				+ communicationBytes(model, batch.sequences() * v);
+		double bytes = weights + cacheRead + cacheWrite
+				+ model.getActivationBytesPerSequence() * batch.sequences();
+		double comm = communicationBytes(model, batch.sequences() * v);
 		int stepTokens = batch.sequences() * v;
-		return score(model, device, projections + attention, bytes, stepTokens, batch);
+		return score(model, device, projections + attention, bytes, comm, stepTokens, batch);
 	}
 
 	/**
@@ -180,7 +183,8 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	}
 
 	/**
-	 * Returns the bytes a prefill step moves through the high-bandwidth memory.
+	 * Returns the bytes a prefill step moves through the high-bandwidth memory. Collective and
+	 * stage-transfer traffic is not included; {@link #communicationBytes} reports it separately.
 	 *
 	 * @param model              the served model
 	 * @param tokens             tokens processed by the step
@@ -190,14 +194,14 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	public double prefillBytes(ModelProfile model, int tokens, int cachedPrefixTokens) {
 		double weights = model.weightBytes() / model.parallelism().tensorSize();
 		double cache = model.kvBytesPerToken() / model.parallelism().tensorSize() * (cachedPrefixTokens + tokens);
-		double comm = communicationBytes(model, tokens);
-		return weights + cache + model.getActivationTrafficBytesPerSequence() + comm;
+		return weights + cache + model.getActivationTrafficBytesPerSequence();
 	}
 
 	/**
 	 * Returns the collective and stage-transfer bytes one device pays for a step over {@code sequences}.
 	 * Tensor all-reduce moves the hidden activation of every token; pipeline hand-off sends the same
-	 * activation to the next stage. Both are charged at the device bandwidth in {@link #score}.
+	 * activation to the next stage. Both are priced at the device interconnect bandwidth in
+	 * {@link #score}, which falls back to the memory bandwidth when the profile declares none.
 	 */
 	protected double communicationBytes(ModelProfile model, int elementsPerSequence) {
 		long elements = (long) model.getHiddenDimension() * elementsPerSequence;
@@ -227,7 +231,9 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	}
 
 	/**
-	 * Returns the bytes one decode iteration moves.
+	 * Returns the bytes one decode iteration moves through the high-bandwidth memory. Collective
+	 * and stage-transfer traffic is not included; {@link #communicationBytes} reports it
+	 * separately.
 	 *
 	 * @param model the served model
 	 * @param batch the batch processed by the iteration
@@ -239,8 +245,7 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 		double cacheRead = kvPerToken * batch.totalContextTokens() * kvReadFraction;
 		double cacheWrite = kvPerToken * batch.sequences();
 		return weights + cacheRead + cacheWrite
-				+ model.getActivationTrafficBytesPerSequence() * batch.sequences()
-				+ communicationBytes(model, batch.sequences());
+				+ model.getActivationTrafficBytesPerSequence() * batch.sequences();
 	}
 
 	/**
@@ -249,13 +254,14 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 	 * @param model      the served model
 	 * @param device     the executing device
 	 * @param flops      operations of the step
-	 * @param bytes      bytes of the step
+	 * @param bytes      memory bytes of the step
+	 * @param commBytes  collective and stage-transfer bytes of the step
 	 * @param stepTokens tokens the step processes, used for the extrapolation check
 	 * @param batch      the decode batch, {@code null} for a prefill step
 	 * @return the estimate
 	 */
-	protected CostEstimate score(ModelProfile model, GpuProfile device, double flops, double bytes, int stepTokens,
-			DecodeBatch batch) {
+	protected CostEstimate score(ModelProfile model, GpuProfile device, double flops, double bytes, double commBytes,
+			int stepTokens, DecodeBatch batch) {
 		// Quantized-kernel arithmetic, added only when the model opts into it. With the mechanism off
 		// the overhead and expansion are zero and the compute precision equals the storage precision,
 		// so the two lines reduce to the plain roofline this method computed before the mechanism.
@@ -263,17 +269,20 @@ public class RooflineAnalyticalCostModel implements ExecutionCostModel {
 		double chargedBytes = bytes + model.quantizationExpansionBytes();
 		double computeSeconds = chargedFlops / device.flopsPerSecond(model.effectiveComputePrecision());
 		double memorySeconds = chargedBytes / device.getMemoryBandwidthBytesPerSecond();
+		// Collectives and stage hand-offs move over the interconnect, not the memory bus, so they
+		// are priced at their own rate; the two transfers add because they cannot overlap here.
+		double transferSeconds = memorySeconds + commBytes / device.getInterconnectBandwidthBytesPerSecond();
 		double overhead = device.getKernelLaunchOverheadSeconds();
-		double seconds = Math.max(computeSeconds, memorySeconds) + overhead;
+		double seconds = Math.max(computeSeconds, transferSeconds) + overhead;
 		if (Double.isNaN(seconds) || Double.isInfinite(seconds) || seconds <= 0)
 			throw new IllegalStateException("The roofline produced a duration of " + seconds
 					+ " s for model \"" + model.getId() + "\" on device \"" + device.getId()
 					+ "\"; check the throughput and bandwidth figures");
 
 		CostEstimate.LimitingTerm term = CostEstimate.LimitingTerm.COMPUTE;
-		if (memorySeconds > computeSeconds && memorySeconds >= overhead)
+		if (transferSeconds > computeSeconds && transferSeconds >= overhead)
 			term = CostEstimate.LimitingTerm.MEMORY;
-		else if (overhead > computeSeconds && overhead > memorySeconds)
+		else if (overhead > computeSeconds && overhead > transferSeconds)
 			term = CostEstimate.LimitingTerm.OVERHEAD;
 
 		Set<String> estimateWarnings = new LinkedHashSet<>(warnings);

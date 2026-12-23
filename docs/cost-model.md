@@ -20,6 +20,7 @@ step_seconds = max( F / Φ , B / β ) + δ
 | `B` | Bytes moved through device memory | Model shape and step contents |
 | `Φ` | Achieved throughput, in flops per second | `device.achievedTFLOPS.<precision>` at the compute precision |
 | `β` | Achieved memory bandwidth, in bytes per second | `device.memoryBandwidthGBs` |
+| `β_int` | Interconnect bandwidth that prices collectives and stage hand-offs, in bytes per second | `device.interconnectBandwidthGBs`, falling back to `β` |
 | `δ` | Kernel launch overhead, in seconds | `device.kernelLaunchOverheadMs` |
 
 Only the achieved throughput is used. A published peak may be declared under

@@ -43,6 +43,11 @@ public class GpuProfile {
 	/** Memory bandwidth used by the roofline estimate, in bytes per second. */
 	protected double memoryBandwidthBytesPerSecond;
 	/**
+	 * Interconnect bandwidth used to price collectives and stage hand-offs, in bytes per second,
+	 * {@code NaN} to reuse the memory bandwidth.
+	 */
+	protected double interconnectBandwidthBytesPerSecond = Double.NaN;
+	/**
 	 * Achieved throughput per precision, in Tera floating-point operations per second. These
 	 * are the values the execution model divides by, so they must be achievable, not peak.
 	 */
@@ -150,6 +155,9 @@ public class GpuProfile {
 			throw new IllegalArgumentException("Device \"" + id + "\": unusableMemoryFraction must be in [0, 1)");
 		if (memoryBandwidthBytesPerSecond <= 0)
 			throw new IllegalArgumentException("Device \"" + id + "\": memoryBandwidthBytesPerSecond must be positive");
+		if (!Double.isNaN(interconnectBandwidthBytesPerSecond) && interconnectBandwidthBytesPerSecond <= 0)
+			throw new IllegalArgumentException("Device \"" + id
+					+ "\": interconnectBandwidthBytesPerSecond must be positive when declared");
 		if (achievedTeraFlopsByPrecision.isEmpty())
 			throw new IllegalArgumentException("Device \"" + id
 					+ "\": at least one achieved throughput must be declared");
@@ -211,6 +219,7 @@ public class GpuProfile {
 		copy.memoryBytes = memoryBytes;
 		copy.unusableMemoryFraction = unusableMemoryFraction;
 		copy.memoryBandwidthBytesPerSecond = memoryBandwidthBytesPerSecond;
+		copy.interconnectBandwidthBytesPerSecond = interconnectBandwidthBytesPerSecond;
 		copy.achievedTeraFlopsByPrecision = new LinkedHashMap<>(achievedTeraFlopsByPrecision);
 		copy.peakTeraFlopsByPrecision = new LinkedHashMap<>(peakTeraFlopsByPrecision);
 		copy.idlePowerWatts = idlePowerWatts;
@@ -335,6 +344,42 @@ public class GpuProfile {
 	 */
 	public GpuProfile setMemoryBandwidthBytesPerSecond(double memoryBandwidthBytesPerSecond) {
 		this.memoryBandwidthBytesPerSecond = memoryBandwidthBytesPerSecond;
+		return this;
+	}
+
+	/**
+	 * Returns whether the profile declares its own interconnect bandwidth.
+	 *
+	 * @return {@code true} when one was set, {@code false} when the memory bandwidth is reused
+	 */
+	public boolean hasInterconnectBandwidth() {
+		return !Double.isNaN(interconnectBandwidthBytesPerSecond);
+	}
+
+	/**
+	 * Returns the bandwidth used to price tensor all-reduce and pipeline hand-off traffic, in bytes
+	 * per second.
+	 * <p>
+	 * Collectives and stage transfers move over the device interconnect, not the memory bus. When
+	 * the profile declares no interconnect figure the memory bandwidth is used, which is the
+	 * earlier behaviour and an optimistic assumption for a real fabric.
+	 *
+	 * @return bandwidth in bytes per second, positive
+	 */
+	public double getInterconnectBandwidthBytesPerSecond() {
+		return hasInterconnectBandwidth() ? interconnectBandwidthBytesPerSecond
+				: memoryBandwidthBytesPerSecond;
+	}
+
+	/**
+	 * Sets the bandwidth used to price collectives and stage hand-offs.
+	 *
+	 * @param interconnectBandwidthBytesPerSecond bandwidth in bytes per second, positive, or
+	 *                                            {@code NaN} to reuse the memory bandwidth
+	 * @return this profile
+	 */
+	public GpuProfile setInterconnectBandwidthBytesPerSecond(double interconnectBandwidthBytesPerSecond) {
+		this.interconnectBandwidthBytesPerSecond = interconnectBandwidthBytesPerSecond;
 		return this;
 	}
 

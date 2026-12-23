@@ -138,6 +138,7 @@ Byte-per-scalar defaults: `fp32` and `tf32` 4; `fp16` and `bf16` 2; `fp8` and `i
 | `device.memoryGiB` | required | Positive, binary GiB |
 | `device.unusableMemoryFraction` | `0.05` | In `[0, 1)` |
 | `device.memoryBandwidthGBs` | required | Positive, decimal GB/s |
+| `device.interconnectBandwidthGBs` | `device.memoryBandwidthGBs` | Positive, decimal GB/s; prices tensor all-reduce and pipeline hand-off traffic |
 | `device.achievedTFLOPS.<precision>` | required, at least one | Positive; `<precision>` must cover `model.precision` |
 | `device.peakTFLOPS.<precision>` | none | Positive; informational, never used as a divisor |
 | `device.idlePowerWatts` | `0` | Zero or more |

@@ -111,11 +111,11 @@ class CostModelTest {
 		ModelProfile plain = tiny().setKvHeads(2);
 		ModelProfile sharded = tiny().setKvHeads(2).setParallelism(new Parallelism(2, 1));
 		// Each of two shards holds half the projections and half the cache. The all-reduce is
-		// charged per layer (one here) and per token: 2*(2-1)/2 * hidden(8) * bytes(2) * 4 = 64 B.
+		// priced separately at the interconnect rate, so it is not part of the HBM bytes.
 		assertEquals(cost.prefillFlops(plain, 4, 0) / 2, cost.prefillFlops(sharded, 4, 0), 1e-9);
 		double weightsPlain = plain.weightBytes();
 		double shardedBytes = cost.prefillBytes(sharded, 4, 0);
-		assertEquals(weightsPlain / 2 + plain.kvBytesPerToken() / 2 * 4 + 64, shardedBytes, 1e-9);
+		assertEquals(weightsPlain / 2 + plain.kvBytesPerToken() / 2 * 4, shardedBytes, 1e-9);
 		assertTrue(shardedBytes < cost.prefillBytes(plain, 4, 0), "sharding must reduce per-device traffic");
 	}
 
@@ -126,10 +126,25 @@ class CostModelTest {
 		ModelProfile staged = tiny().setLayers(2).setParallelism(new Parallelism(1, 2));
 		DecodeBatch batch = DecodeBatch.uniform(1, 4);
 		// Stages execute sequentially for one request: every stage's layers are visited, so the
-		// request's arithmetic and bytes are the whole model over T (here T=1), and the only added
-		// term is one hand-off of hidden*bytes = 8*2 = 16 bytes per sequence.
+		// request's arithmetic and HBM bytes are the whole model over T (here T=1). The hand-off
+		// of hidden*bytes = 8*2 = 16 bytes per sequence is charged on top, at the interconnect.
 		assertEquals(cost.decodeFlops(plain, batch), cost.decodeFlops(staged, batch), 1e-9);
-		assertEquals(cost.decodeBytes(plain, batch) + 16, cost.decodeBytes(staged, batch), 1e-9);
+		assertEquals(cost.decodeBytes(plain, batch), cost.decodeBytes(staged, batch), 1e-9);
+		assertTrue(cost.decodeIteration(staged, device(), batch).seconds()
+				> cost.decodeIteration(plain, device(), batch).seconds(), "the hand-off must be charged");
+	}
+
+	@Test
+	void communicationIsPricedAtTheInterconnectBandwidth() {
+		RooflineAnalyticalCostModel cost = new RooflineAnalyticalCostModel();
+		ModelProfile model = tiny().setAttentionHeads(2).setKvHeads(2).setHeadDimension(4)
+				.setParallelism(new Parallelism(2, 1));
+		DecodeBatch batch = DecodeBatch.uniform(1, 4);
+		double fast = cost.decodeIteration(model, device(), batch).seconds();
+		// The collective is 16 B: one layer, hidden 8, 2 B per scalar, ring over two shards.
+		double slow = cost.decodeIteration(model, device().setInterconnectBandwidthBytesPerSecond(100), batch)
+				.seconds();
+		assertEquals(16.0 / 100 - 16.0 / 1000, slow - fast, 1e-9);
 	}
 
 	@Test
@@ -156,9 +171,9 @@ class CostModelTest {
 		assertEquals(cost.decodeBytes(plain, batch), cost.decodeBytes(identity, batch), 1e-9);
 
 		ModelProfile tp2 = tiny().setLayers(4).setKvHeads(2).setParallelism(new Parallelism(2, 1));
-		// Aggregate arithmetic is invariant; the only extra byte term is the declared collective.
+		// Aggregate arithmetic and HBM traffic are invariant; the collective is priced separately.
 		assertEquals(cost.decodeFlops(plain, batch), 2 * cost.decodeFlops(tp2, batch), 1e-9);
-		assertTrue(2 * cost.decodeBytes(tp2, batch) > cost.decodeBytes(plain, batch));
+		assertEquals(cost.decodeBytes(plain, batch), 2 * cost.decodeBytes(tp2, batch), 1e-9);
 	}
 
 	@Test
