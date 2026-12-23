@@ -56,8 +56,8 @@ for token in ("70.1 percent absolute percentage error", "v1.3.0",
 src = (ROOT / "src/main/java/com/mechalikh/docket/cost/RooflineAnalyticalCostModel.java").read_text()
 par = (ROOT / "src/main/java/com/mechalikh/docket/domain/Parallelism.java").read_text()
 checks.append(("source prefill sharding matches appendix",
-               "parametersPerDevice(model) * tokens" in src
-               and "layersPerStage(model)" in src and "queryDimensionPerShard(model)" in src))
+               "parametersPerRequest(model) * tokens" in src
+               and "layersPerRequest(model)" in src and "queryDimensionPerShard(model)" in src))
 checks.append(("source decode byte alpha matches appendix",
                "totalContextTokens() * kvReadFraction" in src))
 checks.append(("source communication formula matches appendix",
