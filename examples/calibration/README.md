@@ -5,8 +5,9 @@ replaces them with two figures fitted to a real serving engine on a real device,
 the simulator reproduces the benchmark it was fitted to.
 
 The first device is the laptop CPU that ran the original benchmark; a second capture below fits the
-same model on one Tesla T4. Both keep to batch 1 and a short context, because the coefficients are
-device-wide and can only be trusted as far as the benchmark and the scenario resemble each other.
+same model on one Tesla T4. A third set has GPU power for vLLM on three data-center GPUs. The first
+two keep to batch 1 and a short context, because the coefficients are device-wide and can only be
+trusted as far as the benchmark and the scenario resemble each other.
 Each section states exactly what was measured and what the result does not cover.
 
 ```mermaid
@@ -128,7 +129,7 @@ SD 5.191) over 21.746 s, giving 1003.58 J measured. A different held-out workloa
 generations from 256-token prompts drew 40.787 W (543 samples, SD 1.732) over 29.039 s, giving 1184.39
 J measured. Applying the two-level model with the fit workload's active watts predicts 1340.15 J for
 the held-out workload, a **13.15% overestimate**: the active level is not constant across workloads,
-and the model's single active wattage cannot express that. The error is reported rather than fitted
+and a single active wattage cannot express that. The error is reported rather than fitted
 away. The fit watts are declared in `t4-gpu-qwen05b.properties`, whose energy column is now nonzero.
 These are GPU board Watts, not whole-system Watts, so they fit the `device` abstraction but cannot be
 compared with a battery discharge figure. The validation is at the device-power level; it does not
@@ -161,12 +162,13 @@ python examples/calibration/fit_power.py
 
 The errors are mean absolute errors over 16, 128 and 512 output tokens, computed with the measured
 durations, so they are power error only. Every run generated 512 tokens. The 16- and 128-token
-requests are built from the measured prefill and the mean decode iteration of that run. Other models are Llama-2-7B, Llama-2-13B and, on the H200,
-Mixtral-8x7B. No board appears in both the fit and the checks.
+requests are built from the measured prefill and the mean decode iteration of that run. Each length
+counts equally. Other models are Llama-2-7B, Llama-2-13B and, on the H200, Mixtral-8x7B. No board appears in both the fit and the checks.
 
 The gain depends on the length of the answer. On the H100 with other models it is largest at 16
-output tokens (13.6% to 4.5%) and gone at 512 (7.1% to 7.5%), where decode takes nearly all the time
-and one wattage is already close to decode power.
+output tokens (13.6% to 4.5%). At 512 tokens two powers are slightly worse (7.1% to 7.5%): better at
+batch 1 (5.9% to 3.7%), worse at batch 8 (4.6% to 7.1%) and batch 16 (10.7% to 11.6%), where the
+fitted decode power is too low for these models.
 
 `scenarios/h100-vllm-llama31-8b.properties` uses the H100 figures. Each request reads 2,048 tokens and
 writes 512, and Docket charges it 1,951 J, or 2,032 J with one active power. Two pairs of boards
@@ -179,7 +181,8 @@ outside the fit measured the same request:
 
 These include Docket's timing error. With the measured durations the errors are +4.2% and +8.6% on
 the first pair, and -0.9% and +3.2% on the second. The two pairs differ from each other by 8%, which
-is more than the split changes at this length.
+is more than the split changes, so this request is too long to test it. The figures average batches of
+1, 8 and 16, which makes them 3.6% high for this request on the boards they were fitted to.
 
 What this does not cover:
 
@@ -191,6 +194,9 @@ What this does not cover:
 - Batches above 16, other engines and other vLLM versions were not measured.
 - The A100 fit boards have a 400 W limit. Two of the held-out A100 pairs include a 500 W board.
 - This is board power, without host, cooling or facility energy.
+
+The MLSys·im plan marks the `gpu-energy-boards` rows as held out from its own model. They are the fit
+set here because they have four boards per GPU, and the other two sets are the check.
 
 The runs were made for [MLSys·im](https://github.com/harvard-edge/cs249r_book/tree/7bebbebf8f3f35b3bb44491a8576ce17e56fecdb/mlsysim/paper/data),
 not for Docket. That folder holds the protocol and the summaries, and its README links the raw trials.
@@ -248,5 +254,6 @@ keeps the 512-token point as the dressed workload so the artifact carries the ca
 - The allocation offered two T4s; only `cuda:0` was used. The figure describes one card, not the pair.
 - Power coefficients stay at zero in the laptop scenario, which runs on AC, so it does not calibrate
   energy.
-- The model is a 0.5B decoder. Nothing in the fit depends on model size, but the fitted throughput
-  includes the backend's efficiency at this size, and that efficiency is not constant.
+- The laptop and T4 model is a 0.5B decoder. Nothing in the fit depends on model size, but the
+  fitted throughput includes the backend's efficiency at this size, and that efficiency is not
+  constant.

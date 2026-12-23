@@ -163,14 +163,18 @@ public class GpuProfile {
 					+ "\": at least one achieved throughput must be declared");
 		if (idlePowerWatts < 0 || activePowerWatts < 0)
 			throw new IllegalArgumentException("Device \"" + id + "\": power figures cannot be negative");
+		if (Double.isInfinite(activePowerWatts))
+			throw new IllegalArgumentException("Device \"" + id + "\": the active power must be finite");
 		if (activePowerWatts < idlePowerWatts)
 			throw new IllegalArgumentException("Device \"" + id + "\": the active power (" + activePowerWatts
 					+ " W) is below the idle power (" + idlePowerWatts + " W)");
 		if (Double.isNaN(prefillPowerWatts) != Double.isNaN(decodePowerWatts))
 			throw new IllegalArgumentException("Device \"" + id
 					+ "\": declare both prefillPowerWatts and decodePowerWatts, or neither");
-		checkPhasePower("prefill", getPrefillPowerWatts());
-		checkPhasePower("decode", getDecodePowerWatts());
+		if (!Double.isNaN(prefillPowerWatts)) {
+			checkPhasePower("prefill", prefillPowerWatts);
+			checkPhasePower("decode", decodePowerWatts);
+		}
 		if (kernelLaunchOverheadSeconds < 0)
 			throw new IllegalArgumentException("Device \"" + id + "\": overheads cannot be negative");
 	}

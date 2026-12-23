@@ -285,8 +285,9 @@ The README quotes three kinds of numbers and marks them:
   pages is computed from the formulas and the scenario settings, not read from a run. Where a run
   and the arithmetic can be compared, they agree; where they cannot, the page says which one it is.
 
-No number in this repository is calibrated against a real accelerator. Every scenario prints
-`overall provenance : synthetic`, and the artifacts carry `cost_calibrated=no` on every row, so a
+Outside `examples/calibration` and `examples/serving_validation`, which reuses the T4 fit, no number
+in this repository is calibrated against a real accelerator. Every other scenario prints
+`overall provenance : synthetic`, and its artifacts carry `cost_calibrated=no` on every row, so a
 number cannot travel far from that label without being questioned.
 
 ## When a run does not do what you expect

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Replays the measured calibration scenarios.
+# Replays the laptop CPU and H100 calibration scenarios.
 #
 # Usage: examples/calibration/run.sh [output root]
 #
