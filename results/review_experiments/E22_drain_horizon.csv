@@ -1,0 +1,9 @@
+arm,metric,n,mean,sd,ci95
+arrival_horizon,completed,20,31.900000,7.055420,3.302000
+arrival_horizon,goodput,20,0.546845,0.130563,0.061105
+arrival_horizon,ttft_p99,20,0.815871,0.562276,0.263150
+arrival_horizon,e2e_p99,20,17.103903,2.398981,1.122745
+drain_to_completion,completed,20,43.250000,10.197394,4.772472
+drain_to_completion,goodput,20,0.740637,0.184662,0.086424
+drain_to_completion,ttft_p99,20,0.815644,0.562343,0.263182
+drain_to_completion,e2e_p99,20,17.458800,2.121338,0.992805
