@@ -1336,6 +1336,10 @@ public class WorkloadPlan {
 			return Math.max(0, agenticToolResultTokens);
 		return Math.max(1, (int) Math.round(agenticToolResultTokensDistribution.sample()));
 	}
+	/** True when each tool call should sample its own result-token size. */
+	public boolean hasAgenticToolResultTokensDistribution() {
+		return agenticToolResultTokensDistribution != null;
+	}
 	public double getAgenticToolLatencySeconds() { return agenticToolLatencySeconds; }
 	public WorkloadPlan setAgenticToolLatencySeconds(double v) { this.agenticToolLatencySeconds = v; return this; }
 
