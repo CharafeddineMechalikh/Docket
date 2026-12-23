@@ -175,6 +175,15 @@ class MemoryPowerTest {
 				() -> device(50, 300).setPrefillPowerWatts(400).setDecodePowerWatts(49).validate());
 		assertThrows(IllegalArgumentException.class, () -> device(50, 300)
 				.setPrefillPowerWatts(Double.POSITIVE_INFINITY).setDecodePowerWatts(250).validate());
+		assertThrows(IllegalArgumentException.class, () -> device(50, Double.POSITIVE_INFINITY).validate());
+	}
+
+	@Test
+	void theSummaryNamesThePowersThatAreCharged() {
+		assertTrue(new GpuPowerModel(device(50, 300)).toString().contains("300.0 W active"));
+		String split = new GpuPowerModel(device(50, 300).setPrefillPowerWatts(400).setDecodePowerWatts(250))
+				.toString();
+		assertTrue(split.contains("400.0 W prefill / 250.0 W decode"), split);
 	}
 
 	@Test

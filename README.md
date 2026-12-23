@@ -519,7 +519,7 @@ invocation.
 | `device.achievedTFLOPS.<precision>` | required at least one | Achieved throughput per precision, for example `device.achievedTFLOPS.fp16=312` |
 | `device.peakTFLOPS.<precision>` | none | Published peak, informational only |
 | `device.idlePowerWatts` | `0` | Power when no sequence runs |
-| `device.activePowerWatts` | `0` | Power while at least one sequence runs |
+| `device.activePowerWatts` | `0` | Power while at least one sequence runs, unless the phase powers are set; never below the idle power |
 | `device.prefillPowerWatts` | `device.activePowerWatts` | Power during a prefill step; declare both phases or neither |
 | `device.decodePowerWatts` | `device.activePowerWatts` | Power during a decode iteration; declare both phases or neither |
 | `device.kernelLaunchOverheadMs` | `0` | Fixed per-step launch cost |
@@ -1032,7 +1032,8 @@ flowchart LR
 | `literature` | Taken from a published specification or paper |
 | `measured` | Produced by a measurement on a real machine or a named device |
 
-Except for the laptop-CPU and T4 calibrations, the cost model is `roofline-analytical` and uncalibrated.
+Except for the laptop-CPU, T4 and H100 calibrations, the cost model is `roofline-analytical` and
+uncalibrated.
 Two consequences follow, and they are stated in every artifact:
 
 - The device reports an *achieved* throughput and bandwidth. Those figures are declared in the
@@ -1050,8 +1051,7 @@ No provider trace is used to claim a latency, an energy figure or a calibrated r
 traces are replayed under [examples/real-traces](examples/real-traces/README.md), and what they
 make measured is the traffic: arrivals and both lengths. The time a step takes still comes from
 the uncalibrated roofline model on a synthetic device, so those runs print `overall provenance :
-synthetic` like every other run here, and no result in this repository should be read as
-reproducing production latency.
+synthetic`, and no result in this repository should be read as reproducing production latency.
 
 ## Reproducing the published numbers
 
@@ -1255,10 +1255,11 @@ place.
 
 The numbers describe mechanisms, not hardware. Four public traces carry measured arrivals; the
 agentic stream of Example 14 and the example workloads are generated. Latency and throughput come
-from an analytical roofline whose service-time coefficient is fitted to one laptop CPU and one T4
-in the calibration examples; power is fitted to one T4 and, for board power, to vLLM on A100-80GB,
-H100 SXM and H200 SXM, with only the H100 scenario using phase-split GPU power. Until the items below
-are done, no result here, including the trace replays and the Example 14 check, is a statement about a deployment.
+from an analytical roofline whose service-time coefficients are fitted to one laptop CPU, one T4 and
+one H100 setup in the calibration examples; power is fitted to one T4 and, for board power, to vLLM
+on A100-80GB, H100 SXM and H200 SXM, with only the H100 scenario using phase-split GPU power. Until
+the items below are done, no result here, including the trace replays and the Example 14 check, is a
+statement about a deployment.
 
 The engine underneath is used narrowly but genuinely. Of PureEdgeSim 6.1, Docket imports four
 packages: `simulationengine` (the clock, the event queue and `SimEntity`), `distribution` (the

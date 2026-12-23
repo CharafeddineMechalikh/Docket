@@ -10,7 +10,7 @@ overall provenance   : measured
 policies             : admission=unlimited, routing=least-queued, scheduling=fcfs
 workload             : fixed, model llama-3.1-8b
 ------------------------------------------------------------------------------
-WARNING roofline-calibrated applies device coefficients measured by this project; the benchmark is named as the calibration source of every artifact
+WARNING roofline-calibrated applies device coefficients fitted to a measurement; the benchmark is named as the calibration source of every artifact
 WARNING the arithmetic is still the analytical roofline, so coefficients fitted to one model, one backend and one batch range are applied to every model and to larger batches and steps; the measured label covers only the fitted range
 WARNING the memory bandwidth is an effective figure: it absorbs kernel inefficiency the roofline does not model, so it is not a hardware datasheet value
 WARNING weights are charged once per step, which assumes a fused kernel; a backend that re-reads them per layer would be slower

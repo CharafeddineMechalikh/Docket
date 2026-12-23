@@ -26,12 +26,12 @@ import com.mechalikh.pureedgesim.energy.EnergyModelComputingNode;
  * Integrates the power declared by a device over the time the replica holds it.
  * <p>
  * This extends the PureEdgeSim {@link EnergyModelComputingNode}, reusing its idle and active
- * power ratings (a device in both simulators is exactly a two-level {@code idle}/{@code active}
- * consumer), but overrides the accounting. PureEdgeSim integrates in watt-hours implicitly, once
+ * power ratings (a device in both simulators has an {@code idle} and an {@code active}
+ * level), but overrides the accounting. PureEdgeSim integrates in watt-hours implicitly, once
  * per simulation tick and per instruction-work unit, and ties the node to a battery. Docket
  * integrates in joules over explicit intervals the batch server reports at step boundaries,
  * attributes each interval across the sequences that shared it, and carries a provenance label on
- * the two power figures. No battery, per-bit network energy or {@code SimulationParameters} tick
+ * the power figures. No battery, per-bit network energy or {@code SimulationParameters} tick
  * is consulted, so the {@code updateStatic*}/{@code updateDynamic*} methods inherited from the
  * engine base are deliberately left unused here.
  * <p>
@@ -54,7 +54,7 @@ public class GpuPowerModel extends EnergyModelComputingNode {
 
 	/** Device the figures belong to, for error messages. */
 	protected final String deviceId;
-	/** Where the two power figures come from. */
+	/** Where the power figures come from. */
 	protected final Provenance provenance;
 	/** Power drawn during a prefill step, in watts. */
 	protected final double prefillWatts;
@@ -309,11 +309,14 @@ public class GpuPowerModel extends EnergyModelComputingNode {
 	 * Returns a one-line summary of the device power levels and of the energy integrated so far,
 	 * with the energy expressed in joules.
 	 *
-	 * @return the device, both power levels and the total energy in joules
+	 * @return the device, its power levels and the total energy in joules
 	 */
 	@Override
 	public String toString() {
-		return "GpuPowerModel[" + deviceId + ", " + getMaxActiveConsumption() + " W active / "
+		String active = prefillWatts == getMaxActiveConsumption() && decodeWatts == getMaxActiveConsumption()
+				? getMaxActiveConsumption() + " W active / "
+				: prefillWatts + " W prefill / " + decodeWatts + " W decode / ";
+		return "GpuPowerModel[" + deviceId + ", " + active
 				+ getIdleConsumption() + " W idle, " + totalJoule() + " J]";
 	}
 }

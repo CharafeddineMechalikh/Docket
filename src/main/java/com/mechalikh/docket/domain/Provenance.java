@@ -32,7 +32,7 @@ public enum Provenance {
 	SYNTHETIC("synthetic"),
 	/** Values read from a published specification, not verified by this project. */
 	LITERATURE("literature"),
-	/** Values measured by this project on real hardware, with the benchmark recorded. */
+	/** Values measured on real hardware, with the benchmark recorded and named. */
 	MEASURED("measured");
 
 	/** Label written into the result artifacts. */

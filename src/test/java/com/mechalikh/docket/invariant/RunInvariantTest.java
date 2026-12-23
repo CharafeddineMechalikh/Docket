@@ -55,6 +55,12 @@ class RunInvariantTest {
 		checkScenario(ScenarioTestSupport.load(ScenarioTestSupport.LOADED));
 	}
 
+	@Test
+	void loadedScenarioWithPhasePowersHoldsEveryInvariant() {
+		checkScenario(ScenarioTestSupport.load(ScenarioTestSupport.LOADED, "device.prefillPowerWatts=300",
+				"device.decodePowerWatts=100"));
+	}
+
 	private void checkScenario(Scenario scenario) {
 		Experiment experiment = new Experiment(scenario);
 		List<RunResult> runs = experiment.run();

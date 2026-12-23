@@ -71,7 +71,7 @@ public class CalibratedRooflineCostModel extends RooflineAnalyticalCostModel {
 	/**
 	 * {@inheritDoc}
 	 * <p>
-	 * The coefficients are measured by this project, so the cost evidence is measured. The
+	 * The coefficients are fitted to a named measurement, so the cost evidence is measured. The
 	 * scenario-level label still takes the weakest of the model, the device and this model, so a
 	 * calibrated cost model cannot lift a synthetic profile to measured.
 	 */
@@ -107,7 +107,7 @@ public class CalibratedRooflineCostModel extends RooflineAnalyticalCostModel {
 	@Override
 	protected Set<String> buildWarnings() {
 		Set<String> set = new LinkedHashSet<>();
-		set.add(NAME + " applies device coefficients measured by this project; the benchmark is named as "
+		set.add(NAME + " applies device coefficients fitted to a measurement; the benchmark is named as "
 				+ "the calibration source of every artifact");
 		set.add("the arithmetic is still the analytical roofline, so coefficients fitted to one model, one "
 				+ "backend and one batch range are applied to every model and to larger batches and steps; "

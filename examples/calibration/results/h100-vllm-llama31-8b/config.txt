@@ -9,7 +9,7 @@ policies    admission unlimited, routing least-queued, scheduling fcfs
 
 # Provenance of the weakest input: measured
 # Cost model: roofline-calibrated, provenance measured, calibrated=yes, source=vLLM 0.6.4.post1 on H100 SXM, Llama-3.1-8B batch 1, measured 2026-11 (examples/calibration/measurements/vllm-gpu-power-2026-11.csv)
-# WARNING roofline-calibrated applies device coefficients measured by this project; the benchmark is named as the calibration source of every artifact
+# WARNING roofline-calibrated applies device coefficients fitted to a measurement; the benchmark is named as the calibration source of every artifact
 # WARNING the arithmetic is still the analytical roofline, so coefficients fitted to one model, one backend and one batch range are applied to every model and to larger batches and steps; the measured label covers only the fitted range
 # WARNING the memory bandwidth is an effective figure: it absorbs kernel inefficiency the roofline does not model, so it is not a hardware datasheet value
 # WARNING weights are charged once per step, which assumes a fused kernel; a backend that re-reads them per layer would be slower
