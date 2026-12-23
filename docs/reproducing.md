@@ -25,7 +25,7 @@ compiled from a local checkout and no environment variable points at one.
 The console captures in this repository were produced on a Windows 11 host with an Intel Core
 i7-8550U (4 physical cores, 4 threads), 7.84 GiB of RAM, Maven 3.8.1 on JDK 17 and a JDK 23 runtime
 for the jar. The CPU calibration capture names its engine and device in
-`examples/calibration/README.md`; the GPU capture names the Kaggle Tesla T4, Transformers 5.20.2 and
+`examples/calibration/README.md`; the GPU capture names one Tesla T4, Transformers 5.20.2 and
 PyTorch 2.11.0+cu130 in `examples/calibration/measurements/`. The JVM was started with default
 settings; no `-X` flags were used. Reproductions on a different JDK can move a boundary case by one
 block because `log` and `exp` come from the platform library, as described under Determinism below.

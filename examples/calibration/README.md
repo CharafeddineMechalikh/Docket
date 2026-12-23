@@ -202,7 +202,7 @@ and MLSys·im contributors, under the
 ## A second capture on one GPU
 
 `examples/calibration/gpu_benchmark.py` measures the same two coefficients with HuggingFace
-Transformers on a CUDA GPU. It ran on Kaggle with a T4x2 allocation but used `cuda:0` only, so the
+Transformers on a CUDA GPU. It ran on a T4x2 allocation but used `cuda:0` only, so the
 result describes **one Tesla T4** (14.56 GiB). The model is the same Qwen2.5-0.5B-Instruct in fp16;
 the engine is Transformers 5.20.2 with PyTorch 2.11.0+cu130; the date is 2026-11-18. Two runs, one
 with 5 repetitions in fixed order and one with 10 in shuffled order, produced the same pattern, so
@@ -245,7 +245,7 @@ keeps the 512-token point as the dressed workload so the artifact carries the ca
 - The GPU bandwidth is an **engine-effective** rate, about one tenth of the T4's datasheet HBM
   bandwidth. It absorbs the Python decode loop's per-token overhead and must not be read as a device
   bandwidth or used to price another engine, another batch size or a wider context.
-- Kaggle offered two T4s; only `cuda:0` was used. The figure describes one card, not the pair.
+- The allocation offered two T4s; only `cuda:0` was used. The figure describes one card, not the pair.
 - Power coefficients stay at zero in the laptop scenario, which runs on AC, so it does not calibrate
   energy.
 - The model is a 0.5B decoder. Nothing in the fit depends on model size, but the fitted throughput

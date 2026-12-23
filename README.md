@@ -14,9 +14,11 @@ cache with block rounding, and preemption with recompute.
 > **Read the numbers as a check of the mechanics, never as a prediction about hardware.** Almost
 > every figure this repository ships is produced by a synthetic, uncalibrated cost model and a
 > synthetic device; the exceptions are the calibrations in
-> [examples/calibration](examples/calibration/README.md), which cover one laptop CPU, one T4 and
-> one H100 scenario, each for one model at batch 1. No scenario here should be quoted as "what an
-> H100 does". See [Provenance and limits](#provenance-and-limits).
+> [examples/calibration](examples/calibration/README.md), which cover one laptop CPU, one Tesla T4,
+> and GPU board power on A100-80GB, H100 SXM and H200 SXM (fitted to vLLM Llama-3.1-8B across
+> batches 1, 8 and 16, with held-out checks on other models and boards), plus one single-request
+> H100 scenario. No scenario here should be quoted as "what an A100, H100 or H200 does". See
+> [Provenance and limits](#provenance-and-limits).
 
 Contents:
 
@@ -1027,9 +1029,9 @@ flowchart LR
 |---|---|
 | `synthetic` | Invented for the scenario; comparable in magnitude, not descriptive of a real part |
 | `literature` | Taken from a published specification or paper |
-| `measured` | Produced by a measurement on this machine or a named device |
+| `measured` | Produced by a measurement on a real machine or a named device |
 
-Except for the laptop-CPU calibration, the cost model is `roofline-analytical` and uncalibrated.
+Except for the laptop-CPU and T4 calibrations, the cost model is `roofline-analytical` and uncalibrated.
 Two consequences follow, and they are stated in every artifact:
 
 - The device reports an *achieved* throughput and bandwidth. Those figures are declared in the
@@ -1252,8 +1254,9 @@ place.
 
 The numbers describe mechanisms, not hardware. Four public traces carry measured arrivals; the
 agentic stream of Example 14 and the example workloads are generated. Latency and throughput come
-from an analytical roofline whose service-time coefficient is fitted to one laptop CPU in one
-example, and power is fitted only in the T4 and H100 calibration scenarios. Until the items below
+from an analytical roofline whose service-time coefficient is fitted to one laptop CPU and one T4
+in the calibration examples; power is fitted to one T4 and, for board power, to vLLM on A100-80GB,
+H100 SXM and H200 SXM, with only the H100 scenario using phase-split GPU power. Until the items below
 are done, no result here, including the trace replays and the Example 14 check, is a statement about a deployment.
 
 The engine underneath is used narrowly but genuinely. Of PureEdgeSim 6.1, Docket imports four
